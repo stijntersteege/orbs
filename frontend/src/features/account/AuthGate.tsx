@@ -74,6 +74,7 @@ function SignInScreen() {
       </div>
     )
   }
+  if (status.data?.desktop) return <DesktopSignedOut />
   const setup = status.data?.setupRequired ?? false
 
   const run = async (action: () => Promise<SignInResult>) => {
@@ -165,6 +166,23 @@ function SignInScreen() {
             )}
           </div>
         )}
+      </Card>
+    </main>
+  )
+}
+
+/** The desktop app signs its window in when it starts; if that session is gone, starting it again fixes it. */
+function DesktopSignedOut() {
+  return (
+    <main className={styles.center}>
+      <Card className={styles.signIn}>
+        <div className={styles.brand}>
+          <Orb size={56} appearance={{ eyes: 'wide', accessory: 'antenna' }} />
+          <h1>You were signed out</h1>
+          <p className={styles.muted}>
+            Quit Orbs and open it again to carry on. Your orbs and chats are still here.
+          </p>
+        </div>
       </Card>
     </main>
   )

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { accountApi, authApi } from '@/api/endpoints'
-import { keys, useAccount } from '@/api/queries'
+import { keys, useAccount, useAuthStatus } from '@/api/queries'
 import { useSettings } from '@/app/SettingsContext'
 import { Button, Card, Chip, ErrorNotice, PageHeader, Spinner, TextField } from '@/components/ui'
 import { Icon } from '@/components/ui/icons'
@@ -15,6 +15,8 @@ const date = (iso: string) => new Date(iso).toLocaleDateString(undefined, { date
 /** The signed-in person: name, password, passkeys and signed-in devices. */
 export function AccountPage() {
   const { data: account, error } = useAccount()
+  // The desktop app signs its window in by itself, so signing out would only lock the person out until a restart.
+  const desktop = useAuthStatus().data?.desktop ?? false
   const client = useQueryClient()
   const { update } = useSettings()
   const refresh = () => client.invalidateQueries({ queryKey: keys.account })
@@ -36,9 +38,11 @@ export function AccountPage() {
         title="Account"
         subtitle={account.user.email}
         actions={
-          <Button onClick={() => signOut.mutate()} disabled={signOut.isPending}>
-            Sign out
-          </Button>
+          desktop ? undefined : (
+            <Button onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+              Sign out
+            </Button>
+          )
         }
       />
       <div className={shared.stack} style={{ maxWidth: 760 }}>

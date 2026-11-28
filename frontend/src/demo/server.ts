@@ -228,7 +228,8 @@ export class DemoServer {
         break
 
       case 'auth':
-        if (id === 'status') return json({ setupRequired: false, passwordSignIn: true, passkeys: false })
+        if (id === 'status')
+          return json({ setupRequired: false, passwordSignIn: true, passkeys: false, desktop: false })
         if (id === 'sign-out') return new Response(null, { status: 204 })
         throw new HttpError(400, 'The live demo has no sign-in: you are always the demo user.')
 

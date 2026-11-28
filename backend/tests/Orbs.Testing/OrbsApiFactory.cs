@@ -40,6 +40,9 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
 
     public bool SeedDemoData { get; init; }
 
+    /// <summary>Runs the server as the desktop app would start it, with this launch token. Empty means a normal server.</summary>
+    public string DesktopLaunchToken { get; init; } = string.Empty;
+
     /// <summary>Sign-in attempts allowed per minute. High by default so tests that sign in a lot are not slowed down.</summary>
     public int SignInPerMinute { get; init; } = 10_000;
 
@@ -64,12 +67,12 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
     private bool _anonymous;
 
     /// <summary>A client that is not signed in.</summary>
-    public HttpClient CreateAnonymousClient()
+    public HttpClient CreateAnonymousClient(WebApplicationFactoryClientOptions? options = null)
     {
         _anonymous = true;
         try
         {
-            return CreateClient();
+            return options is null ? CreateClient() : CreateClient(options);
         }
         finally
         {
@@ -154,6 +157,7 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Orbs", _connectionString);
         builder.UseSetting("Orbs:SeedDemoData", SeedDemoData ? "true" : "false");
         builder.UseSetting("Orbs:ApiToken", ApiToken);
+        builder.UseSetting("Orbs:Desktop:LaunchToken", DesktopLaunchToken);
         builder.UseSetting("Orbs:Jobs:Enabled", "false"); // tests run jobs by hand with JobRunner
         builder.UseSetting("Orbs:RateLimits:SignInPerMinute", SignInPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
 

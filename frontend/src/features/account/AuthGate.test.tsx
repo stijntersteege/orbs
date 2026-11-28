@@ -37,6 +37,18 @@ describe('AuthGate', () => {
     expect(screen.queryByText('secret app')).not.toBeInTheDocument()
   })
 
+  it('asks to reopen the desktop app instead of showing a sign-in form there', async () => {
+    stubFetch({
+      'GET /api/account': () => new Response('', { status: 401 }),
+      'GET /api/auth/status': () =>
+        json({ setupRequired: false, passwordSignIn: true, passkeys: true, desktop: true }),
+    })
+    renderPage(<AuthGate>secret app</AuthGate>)
+
+    expect(await screen.findByRole('heading', { name: 'You were signed out' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
+  })
+
   it('signs in with a password and then shows the app', async () => {
     let signedIn = false
     const fetchMock = stubFetch({

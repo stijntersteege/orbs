@@ -42,6 +42,8 @@ internal static class ApiServiceCollectionExtensions
             o.KnownProxies.Clear();
         });
         services.AddHostedService<JobWorker>();
+        services.AddSingleton<DesktopOptions>();
+        services.AddHostedService<DesktopParentWatcher>();
 
         var origins = configuration.GetSection("Orbs:Cors:Origins").Get<string[]>() ?? [];
         services.AddCors(o => o.AddDefaultPolicy(p =>
@@ -77,7 +79,8 @@ internal static class ApiServiceCollectionExtensions
         services.AddSingleton(new AuthSettings(
             OidcEnabled: oidcEnabled,
             OidcDisplayName: oidc["DisplayName"] is { Length: > 0 } name ? name : "Single sign-on",
-            OidcCreatesAccounts: oidc.GetValue("CreateAccounts", false)));
+            OidcCreatesAccounts: oidc.GetValue("CreateAccounts", false),
+            Desktop: new DesktopOptions(configuration).Enabled));
 
         var authentication = services.AddAuthentication(AuthEndpoints.ExternalCookieScheme)
             .AddCookie(AuthEndpoints.ExternalCookieScheme, o =>
