@@ -34,10 +34,10 @@ export function icon(name, size = 18) {
 }
 
 const NAV = [
-  ['Models', '#models', '#models'],
-  ['Context', '#context', '#context'],
-  ['Use cases', '#jobs', '#jobs'],
-  ['Docs', 'docs/'],
+  ['Ideas', '#jobs', '#jobs'],
+  ['What it does', '#features', '#features'],
+  ['AI models', '#models', '#models'],
+  ['Help', 'docs/guides/desktop-app/'],
   ['Open source', 'open-source/'],
 ]
 
@@ -47,7 +47,7 @@ function header(root, current) {
     const active = current && current !== 'home' && href.startsWith(current) ? ' aria-current="page"' : ''
     return `<a href="${target}"${active}>${label}</a>`
   }).join('')
-  return `<a class="announce" href="${root}changelog/">Orbs 1.0 is here: tools, memory, voice, schedules, channels and group chats. <span>Read the release notes →</span></a>
+  return `<a class="announce" href="${root}get/">New: Orbs for Windows and Mac. <span>Download it free →</span></a>
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="${root}">${orb({ eyes: 'dots', accessory: 'none', blush: false, glow: false, size: 30 })}<span>orbs</span></a>
@@ -55,7 +55,7 @@ function header(root, current) {
     <div class="header-actions">
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch between light and dark mode">${icon('sun', 18).replace('class="icon"', 'class="icon icon-sun"')}${icon('moon', 18).replace('class="icon"', 'class="icon icon-moon"')}</button>
       <a class="v2-btn v2-btn-small v2-btn-quiet ghost" href="${REPO}">${icon('star', 15)}Star on GitHub</a>
-      <a class="v2-btn v2-btn-small v2-btn-solid" href="${root}get/">Get started</a>
+      <a class="v2-btn v2-btn-small v2-btn-solid" href="${root}get/">${icon('download', 15)}Download</a>
     </div>
   </div>
 </header>`
@@ -71,14 +71,13 @@ function footer(root) {
     <div class="footer-cols">
       <div class="footer-about">
         <span class="footer-brand">orbs</span>
-        <p>The open-source home for AI companions.</p>
+        <p>Your own AI helpers, right on your computer.</p>
       </div>
-      ${col('Product', [
-        ['Get started', 'get/'],
-        ['Models', '#models'],
-        ['Context', '#context'],
+      ${col('Orbs', [
+        ['Download', 'get/'],
         ['Live demo', 'demo/'],
-        ['Changelog', 'changelog/'],
+        ['Help', 'docs/guides/desktop-app/'],
+        ["What's new", 'changelog/'],
       ])}
       ${col('Open source', [
         ['GitHub', REPO],
@@ -174,6 +173,7 @@ ${body}
     </main>
     ${footer(root)}
     <script src="${root}theme.js" defer></script>
+    <script src="${root}download.js" defer></script>
     ${mermaidScript}
   </body>
 </html>

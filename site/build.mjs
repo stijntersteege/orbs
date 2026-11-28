@@ -237,13 +237,13 @@ function build() {
   }
   rmSync(out, { recursive: true, force: true })
   mkdirSync(out, { recursive: true })
-  const description = 'Orbs: open-source, self-hosted AI companions. Any model, any context, your own little orbs.'
+  const description = 'Orbs: free, private AI helpers for your Windows PC or Mac. Pick any AI, choose what each orb may read, and give it a face.'
 
   // Hand-made pages
-  write(join(out, 'index.html'), layout({ title: 'Orbs · Little orbs. Big context.', description, root: './', current: 'home', body: home({ root: './' }) }))
+  write(join(out, 'index.html'), layout({ title: 'Orbs · Your own AI helpers, right on your computer', description, root: './', current: 'home', body: home({ root: './' }) }))
   write(
     join(out, 'get/index.html'),
-    layout({ title: 'Get Orbs', description: 'Install Orbs with Docker or from source in about two minutes.', root: '../', current: 'get/', body: get({ root: '../' }) }),
+    layout({ title: 'Download Orbs for Windows and Mac', description: 'Download Orbs for free on your Windows PC or Mac. Install it like any other app and chat with your first orb in minutes.', root: '../', current: 'get/', body: get({ root: '../' }) }),
   )
   write(
     join(out, 'open-source/index.html'),
@@ -328,6 +328,7 @@ function build() {
 
   cpSync(join(here, 'style.css'), join(out, 'style.css'))
   cpSync(join(here, 'theme.js'), join(out, 'theme.js'))
+  cpSync(join(here, 'download.js'), join(out, 'download.js'))
   cpSync(join(repoRoot, 'frontend/public/favicon.svg'), join(out, 'favicon.svg'))
   mkdirSync(join(out, 'assets'), { recursive: true })
   if (existsSync(mermaidBundle)) cpSync(mermaidBundle, join(out, 'assets/mermaid.min.js'))

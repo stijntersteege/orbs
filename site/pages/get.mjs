@@ -1,6 +1,8 @@
+import { downloadButtons, brandIcon } from '../lib/download.mjs'
 import { icon, REPO } from '../lib/layout.mjs'
 import { orb } from '../lib/orb.mjs'
 
+// For people who run Orbs on a server. Kept at the bottom of the page, folded away.
 const METHODS = [
   [
     'compose',
@@ -31,18 +33,11 @@ const METHODS = [
   ],
 ]
 
-/** Desktop downloads: files on the latest GitHub release, named by .github/workflows/desktop.yml. */
-const DOWNLOADS = [
-  ['Orbs-Windows-x64-setup.exe', 'Download for Windows', 'Windows 10 and 11'],
-  ['Orbs-macOS-AppleSilicon.dmg', 'Download for Mac', 'Apple silicon (M1 and newer)'],
-  ['Orbs-macOS-Intel.dmg', 'Mac with Intel', 'macOS 11 or newer'],
-]
-
 export function get({ root }) {
   const steps = [
-    ['1', '#C9B8FF', 'Say hi to Pip', 'A demo orb called Pip and the Echo model are ready, so you can try everything without a key.'],
-    ['2', '#2EE59D', 'Connect a model', 'Under Models, add an OpenRouter or OpenAI key, or a local model from Ollama or LM Studio.'],
-    ['3', '#FF7AC6', 'Make your first orb', 'Choose what it knows, give it a face and start chatting.'],
+    ['1', '#C9B8FF', 'Install it', 'Open the file you downloaded and follow the steps, like any other app.'],
+    ['2', '#2EE59D', 'Say hi to Pip', 'A sample orb called Pip is waiting for you, so you can look around straight away.'],
+    ['3', '#FF7AC6', 'Pick an AI', 'Go to Models and add the AI you want to use, such as ChatGPT, Claude or Gemini. Or use free AI on your own computer.'],
   ]
   const tabs = METHODS.map(
     ([id, label], i) =>
@@ -62,67 +57,85 @@ export function get({ root }) {
 <div class="wrap page">
   <div class="page-hero">
     <div>
-      <h1 class="display-2">Get Orbs running in two minutes</h1>
-      <p class="lead">Download the app for your Windows PC or Mac and start chatting. Everything runs and stays on your own computer. Running a server? Use Docker instead.</p>
+      <h1 class="display-2">Download Orbs</h1>
+      <p class="lead">Free for Windows and Mac. Install it like any other app and chat with your first orb in a few minutes. Everything stays on your own computer.</p>
+      <div id="download">${downloadButtons()}</div>
     </div>
     ${orb({ color: 'mint', shape: 'blob', eyes: 'happy', mouth: 'open', accessory: 'sprout', size: 150, floating: true })}
   </div>
 
-  <section id="download" class="card download" aria-labelledby="download-title">
-    <div class="download-text">
-      <h2 id="download-title" class="h3">Download the desktop app</h2>
-      <p class="muted">No Docker, no terminal: install it, open it, done. Your orbs, chats and keys stay on this computer.</p>
+  <section aria-labelledby="steps-title" class="stack">
+    <h2 id="steps-title" class="h3">Up and running in three steps</h2>
+    <div class="grid-3">
+      ${steps
+        .map(
+          ([n, c, t, d]) =>
+            `<div class="card"><span class="step-num" style="background:${c}">${n}</span><strong class="card-title">${t}</strong><span class="muted">${d}</span></div>`,
+        )
+        .join('')}
     </div>
-    <div class="actions">
-      ${DOWNLOADS.map(
-        ([file, label, detail], i) =>
-          `<a class="button${i < 2 ? ' primary' : ''} download-button" href="${REPO}/releases/latest/download/${file}">${icon('download')}<span><strong>${label}</strong><small>${detail}</small></span></a>`,
-      ).join('')}
-    </div>
-    <p class="muted small">The app is free and not code-signed, so Windows or macOS warns the first time you open it. The <a href="${root}docs/guides/desktop-app/">desktop app guide</a> shows how to open it anyway. All versions are on the <a href="${REPO}/releases">releases page</a>.</p>
   </section>
 
-  <h2 class="h3">Or run it on a server with Docker</h2>
-  <section class="tabs" aria-label="Install method">
-    <div class="tab-list">${tabs}</div>
-    ${panels}
+  <section id="warning" class="card stack" aria-labelledby="warning-title">
+    <div>
+      <h2 id="warning-title" class="h3">Seeing a warning when you open it?</h2>
+      <p class="muted">That is normal. Orbs is free and made by volunteers, and being recognised by Microsoft and Apple costs money every year. So the first time, your computer asks if you trust it. Here is how to continue:</p>
+    </div>
+    <div class="grid-2">
+      <div class="os-help">
+        <strong class="card-title">${brandIcon('windows')} On Windows</strong>
+        <ol class="muted">
+          <li>When you see <em>Windows protected your PC</em>, click <strong>More info</strong>.</li>
+          <li>Click <strong>Run anyway</strong>.</li>
+        </ol>
+      </div>
+      <div class="os-help">
+        <strong class="card-title">${brandIcon('apple')} On a Mac</strong>
+        <ol class="muted">
+          <li>Drag Orbs into your Applications folder and open it. When the Mac says it can't check the app, click <strong>Done</strong>.</li>
+          <li>Open <strong>System Settings</strong>, go to <strong>Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="muted small">You only need to do this once. Want to know more? Read the <a href="${root}docs/guides/desktop-app/">step-by-step guide</a>.</p>
   </section>
-
-  <div class="grid-3">
-    ${steps
-      .map(
-        ([n, c, t, d]) =>
-          `<div class="card"><span class="step-num" style="background:${c}">${n}</span><strong class="card-title">${t}</strong><span class="muted">${d}</span></div>`,
-      )
-      .join('')}
-  </div>
 
   <div class="grid-2 wide-cards">
     <section class="card">
       <h2 class="h3">What you need</h2>
       <ul class="checks">
-        <li>${icon('check')}A Windows 10 or 11 PC or a Mac with macOS 11 or newer, or a computer or server that runs Docker</li>
-        <li>${icon('check')}A model: an API key from OpenRouter, OpenAI or another OpenAI-compatible provider, or Ollama or LM Studio for local models</li>
-        <li>${icon('check')}HTTPS and an API token if Orbs is reachable from the internet</li>
+        <li>${icon('check')}A Windows 10 or 11 computer, or a Mac with macOS 11 (Big Sur) or newer</li>
+        <li>${icon('check')}An account with an AI service, such as OpenRouter, OpenAI (ChatGPT), Anthropic (Claude) or Google (Gemini). Many charge a few cents per day of use.</li>
+        <li>${icon('check')}Or free AI that runs on your own computer, with Ollama or LM Studio. This works best on a newer, fast computer.</li>
       </ul>
-      <p class="muted small">Running models locally needs more memory, depending on the model. The <a href="${root}docs/guides/self-hosting/">self-hosting guide</a> covers backups, HTTPS and updates.</p>
     </section>
-    <section id="mobile" class="card wash-sky borderless">
-      <h2 class="h3">Take your orbs along</h2>
-      <p class="muted">Open your Orbs address on your phone and add it to your home screen. You can also build the iOS and Android apps yourself; they connect to your own server.</p>
-      <a class="button inverse" href="${root}docs/guides/mobile/">Mobile guide</a>
+    <section class="card wash-sky borderless">
+      <h2 class="h3">Just want a look?</h2>
+      <p class="muted">Try Orbs right here in your browser first. Nothing to install, and nothing you type is saved.</p>
+      <a class="button inverse" href="${root}demo/">Try the live demo</a>
     </section>
   </div>
 
+  <details id="server" class="card server-details">
+    <summary><strong>Running Orbs on a server?</strong> <span class="muted">For tech-savvy users: use it from any device, with your family or team.</span></summary>
+    <div class="stack">
+      <p class="muted">Orbs also runs on a home server or cloud machine with Docker. Everyone then opens it in their browser and gets their own account, and you can add it to your phone's home screen. The <a href="${root}docs/guides/self-hosting/">self-hosting guide</a> covers backups, HTTPS and updates.</p>
+      <section class="tabs" aria-label="Install method">
+        <div class="tab-list">${tabs}</div>
+        ${panels}
+      </section>
+    </div>
+  </details>
+
   <section class="help-row">
     <div>
-      <strong>Stuck?</strong>
-      <span class="muted">Orbs is a hobby project, so answers can take a while, but questions are welcome.</span>
+      <strong>Need help?</strong>
+      <span class="muted">Orbs is made by volunteers, so answers can take a little while, but every question is welcome.</span>
     </div>
     <div class="actions">
-      <a class="button ghost" href="${root}docs/">Read the docs</a>
-      <a class="button ghost" href="${REPO}/discussions">Ask in Discussions</a>
-      <a class="button ghost" href="${REPO}/issues/new/choose">Report a bug</a>
+      <a class="button ghost" href="${root}docs/guides/desktop-app/">Read the guide</a>
+      <a class="button ghost" href="${REPO}/discussions">Ask a question</a>
+      <a class="button ghost" href="${REPO}/issues/new/choose">Report a problem</a>
     </div>
   </section>
 </div>

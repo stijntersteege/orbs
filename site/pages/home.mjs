@@ -1,34 +1,35 @@
+import { downloadButtons } from '../lib/download.mjs'
 import { escapeHtml, icon, REPO } from '../lib/layout.mjs'
 import { orb } from '../lib/orb.mjs'
 
 const FAQ = [
   [
     'Is Orbs really free?',
-    'Yes. Orbs is MIT licensed: use it for anything, including at work. You only pay your model provider, or nothing with local models.',
+    'Yes, Orbs itself is free, now and later. Most AI services ask a small fee for each question (often a few cents a day). You can also use free AI that runs on your own computer.',
   ],
   [
-    'Which models can I use?',
-    'OpenAI, Anthropic (Claude) and Google Gemini natively, OpenRouter with hundreds of models on one key, local models via Ollama or LM Studio, and anything else that speaks the OpenAI chat API.',
+    'Do I need to be good with computers?',
+    'No. Download the app, install it like any other program and start chatting. Orbs shows you how to connect an AI service the first time.',
   ],
   [
-    'Can my orbs act for me?',
-    'Yes, with tools: web search, your calendar, email, Home Assistant and any MCP server. Anything that changes something asks you first, per orb, and every call is shown with the reply.',
-  ],
-  [
-    'Can my family or team use it?',
-    'Yes. Everyone gets their own account with a password, a passkey or single sign-on, and sees only their own orbs, models and chats.',
+    'Which AI can I use?',
+    'ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and hundreds more with one OpenRouter account. Or free AI on your own computer with Ollama or LM Studio. Every orb can use a different one.',
   ],
   [
     'Where does my data go?',
-    'It stays on the machine running Orbs. Your questions and the sources linked to an orb go only to the model provider you picked for that orb. No telemetry, no tracking.',
+    'Your orbs, chats and files stay on your computer. Only your question, and what an orb needs to answer it, goes to the AI service you picked. We never see any of it: no tracking, no data collection.',
   ],
   [
-    'Do I need to self-host?',
-    'Yes, for now. One Docker command on a laptop, home server or cloud machine. Want a look first? Try the live demo.',
+    'My computer warns me when I open Orbs. Is it safe?',
+    'Yes. Orbs is free and made by volunteers, and being recognised by Microsoft and Apple costs money every year. So your computer asks once if you trust it. The download page shows how to continue.',
   ],
   [
-    'Can I build a product on it?',
-    'Yes. Keep the license notice, and give your version its own name and logo.',
+    'Can my orbs do things for me?',
+    'Yes. They can search the web, look at your calendar, read your email and more. Whenever something would change, they ask you first.',
+  ],
+  [
+    'Can I use Orbs on my phone?',
+    'The app is for Windows and Mac computers. If someone sets Orbs up on a home server, you can also open it on your phone.',
   ],
 ]
 
@@ -37,20 +38,20 @@ const mini = (color, eyes, shape, size = 30) =>
   orb({ color, eyes, shape, accessory: 'none', blush: false, glow: false, size })
 
 const features = [
-  ['Tools that ask first', 'Web search, calendar, email, Home Assistant and any MCP server. Allow, ask first or block, per orb.'],
-  ['Memory', 'Orbs keep the facts that matter, for one orb or all of them. See and edit everything they remember.'],
-  ['Voice', 'Talk to an orb and hear it answer, each in its own voice.'],
-  ['Schedules', 'A weekly summary, a feed watcher, a reply to new email: orbs work on their own and let you know.'],
-  ['Channels', 'Chat with your orbs in Telegram, Matrix, Discord, Signal or email.'],
-  ['Group chats', 'Mention another orb with @ and let your specialists answer together.'],
-  ['Skills', 'Save a routine once and every orb can follow it. Works with SKILL.md files.'],
-  ['Accounts', 'Passwords, passkeys or single sign-on. Everyone gets their own orbs.'],
+  ['Helps out, asks first', 'Search the web, check your calendar, read your email or switch on the lights. Orbs ask before they change anything.'],
+  ['Remembers', 'Orbs remember what matters to you. You can see and change everything they remember.'],
+  ['Talk out loud', 'Talk to an orb and hear it answer, each one in its own voice.'],
+  ['Works on its own', 'A weekly summary, a heads-up when a website changes, a reply to a new email: orbs can do things on a schedule and let you know.'],
+  ['In your chat apps', 'Chat with your orbs in Telegram, Discord, Signal or by email.'],
+  ['Team up', 'Mention another orb with @ and let them answer together.'],
+  ['Routines', 'Teach a routine once, and every orb can follow it.'],
+  ['Private by design', 'No account with us, no ads, no tracking. Your orbs live on your computer.'],
 ]
 
 export function home({ root }) {
   const roster = [
     ['plasma', 'happy', 'circle', 'Pip', 'Work sidekick', '#2EE59D', true],
-    ['mint', 'visor', 'squircle', 'Byte', 'Explains the docs', '#2EE59D'],
+    ['mint', 'visor', 'squircle', 'Byte', 'Explains websites', '#2EE59D'],
     ['sun', 'wide', 'blob', 'Sunny', 'Recipes and groceries', '#FFC53D'],
     ['sky', 'sleepy', 'circle', 'Echo', 'Study buddy', '#2EE59D'],
     ['bubblegum', 'wink', 'drop', 'Inky', 'Writes like you', '#2EE59D'],
@@ -63,11 +64,11 @@ export function home({ root }) {
   ]
   const jobs = [
     ['plasma', 'Project sidekick', 'Knows the roadmap and your notes. Writes your status updates.', { eyes: 'happy', accessory: 'antenna', shape: 'circle', blush: true }, 1],
-    ['mint', 'Docs explainer', 'Reads your docs site and answers in plain words.', { eyes: 'visor', mouth: 'flat', accessory: 'sprout', shape: 'squircle', blush: false }, 2],
+    ['mint', 'Website explainer', 'Reads a website for you and answers in plain words.', { eyes: 'visor', mouth: 'flat', accessory: 'sprout', shape: 'squircle', blush: false }, 2],
     ['sun', 'Kitchen buddy', 'Plans dinners from what’s in the fridge and your recipes.', { eyes: 'wide', mouth: 'open', accessory: 'halo', shape: 'blob', blush: false }, 3],
     ['sky', 'Study buddy', 'Quizzes you on your notes until it sticks.', { eyes: 'sleepy', accessory: 'headphones', shape: 'circle', blush: true }, 4],
     ['bubblegum', 'Ghostwriter', 'Drafts posts and emails in your voice, from your notes.', { eyes: 'wink', mouth: 'grin', accessory: 'crown', shape: 'drop', blush: false }, 5],
-    ['coral', 'Support helper', 'Answers customers from your docs and help pages.', { eyes: 'dots', accessory: 'headphones', shape: 'squircle', blush: false }, 5],
+    ['coral', 'Homework helper', 'Explains your schoolbooks step by step, without just giving the answer.', { eyes: 'dots', accessory: 'headphones', shape: 'squircle', blush: false }, 5],
     ['ocean', 'Research scout', 'Reads the pages you add and shows where each answer came from.', { eyes: 'wide', accessory: 'ring', shape: 'circle', blush: false }, 1],
     ['mint', 'Meeting prep', 'Turns your meeting notes into a short brief.', { eyes: 'happy', accessory: 'none', shape: 'blob', blush: true }, 2],
   ]
@@ -77,10 +78,10 @@ export function home({ root }) {
     ['GPT', 'OpenAI', '#2EE59D'],
     ['Grok', 'xAI', 'var(--text)'],
     ['Gemini', 'Google', '#4CC9FF'],
-    ['Mistral', 'open weights', '#FFC53D'],
-    ['Llama', 'via Ollama', '#3D5BFF'],
-    ['LM Studio', 'local', '#FF7AC6'],
-    ['Any endpoint', 'OpenAI-compatible', '#A9A1CC'],
+    ['Mistral', 'from Europe', '#FFC53D'],
+    ['Llama', 'free, on your computer', '#3D5BFF'],
+    ['LM Studio', 'free, on your computer', '#FF7AC6'],
+    ['And more', 'new ones every month', '#A9A1CC'],
   ]
   const note = 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h4'
   const globe = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18'
@@ -108,13 +109,10 @@ export function home({ root }) {
     ${orb({ size: 76, glow: false, floating: true })}
     ${orb({ color: 'mint', shape: 'squircle', eyes: 'visor', mouth: 'flat', accessory: 'none', blush: false, glow: false, floating: true, size: 52 })}
   </div>
-  <h1 class="v2-display">The open-source home for AI companions you actually own</h1>
-  <p class="v2-lead">Orbs are little assistants that know your notes and web pages. Run them on any model, host them yourself, and give each one its own face.</p>
-  <div class="v2-actions">
-    <a class="v2-btn v2-btn-primary" href="${root}get/#download">Download for Windows or Mac</a>
-    <a class="v2-btn v2-btn-quiet" href="${root}get/"><span class="v2-mono v2-dim">$</span> docker run orbs</a>
-  </div>
-  <span class="v2-fine">MIT licensed · self-hosted · no account with us required</span>
+  <h1 class="v2-display">Your own AI helpers, right on your computer</h1>
+  <p class="v2-lead">Orbs are friendly AI assistants that know your notes, documents and favourite websites. Give each one a job and a face of its own. Free, private and yours to keep.</p>
+  ${downloadButtons({ buttonClass: 'v2-btn v2-btn-primary v2-btn-large', details: false, align: 'center' })}
+  <span class="v2-fine">Free · Windows and Mac · Your data stays with you · <a href="${root}demo/">Try it in your browser</a></span>
 </section>
 
 <section class="v2-wrap v2-pad">
@@ -163,7 +161,7 @@ export function home({ root }) {
 <section id="jobs" class="v2-wrap v2-section">
   <div class="v2-section-head">
     <h2 class="v2-h2">Give each orb a job</h2>
-    <p class="v2-sub">One orb per task works best. Each gets its own model, its own sources and its own face.</p>
+    <p class="v2-sub">One orb per task works best. Each one gets its own AI, its own things to read and its own face.</p>
   </div>
   <div class="v2-jobs">
     ${jobs
@@ -181,9 +179,9 @@ export function home({ root }) {
 <section id="models" class="v2-band">
   <div class="v2-wrap v2-split">
     <div class="v2-split-text">
-      <span class="v2-eyebrow">01 · Any model</span>
-      <h2 class="v2-h2">Bring your own brain</h2>
-      <p class="v2-body">One OpenRouter key gives you hundreds of models. Or use your own provider keys, or run models locally with Ollama. Pick a different model for every orb, and switch whenever something better comes out.</p>
+      <span class="v2-eyebrow">01 · Any AI</span>
+      <h2 class="v2-h2">Pick the AI you like</h2>
+      <p class="v2-body">Use ChatGPT, Claude, Gemini and hundreds more with one OpenRouter account, or with the account you already have. Prefer free and fully private? Run AI on your own computer. Every orb can use a different one, and you can switch whenever something better comes out.</p>
     </div>
     <div class="v2-models">
       ${models
@@ -206,9 +204,9 @@ export function home({ root }) {
       .join('')}
   </div>
   <div class="v2-split-text">
-    <span class="v2-eyebrow">02 · Any context</span>
-    <h2 class="v2-h2">It knows your stuff. Only the stuff you allow.</h2>
-    <p class="v2-body">Add notes, web pages that stay in sync, and files: PDFs, Word documents, Markdown and pictures. Switch sources on per orb, drop a file into a single chat, and every answer shows where it came from.</p>
+    <span class="v2-eyebrow">02 · Your stuff</span>
+    <h2 class="v2-h2">It knows your stuff. Only what you allow.</h2>
+    <p class="v2-body">Add notes, websites and files like PDFs, Word documents and photos. Choose for each orb what it may read, or drop a file into a single chat. Every answer shows where it came from.</p>
   </div>
 </section>
 
@@ -219,7 +217,7 @@ export function home({ root }) {
     <div class="v2-faces-row" aria-hidden="true">
       ${faces.map(([c, look, size]) => orb({ color: c, glow: false, floating: true, size, ...look })).join('')}
     </div>
-    <p class="v2-body v2-faces-text">4 shapes, 6 eyes, 5 mouths, 7 accessories, 7 colors. Tell your work orb from your kitchen orb at a glance.</p>
+    <p class="v2-body v2-faces-text">Pick a shape, eyes, a mouth, a hat and a colour. Tell your work orb from your kitchen orb at a glance.</p>
   </div>
 </section>
 
@@ -227,7 +225,7 @@ export function home({ root }) {
   <div class="v2-section-head">
     <span class="v2-eyebrow">04 · Does things</span>
     <h2 class="v2-h2">More than a chat box</h2>
-    <p class="v2-sub">Orbs remember, act, keep an eye on things and show up where you already talk. Anything that changes something asks you first.</p>
+    <p class="v2-sub">Orbs remember, help out, keep an eye on things and show up where you already chat. Whenever something would change, they ask you first.</p>
   </div>
   <div class="v2-features">
     ${features
@@ -241,32 +239,32 @@ export function home({ root }) {
 
 <section class="v2-wrap v2-section v2-platforms">
   <div class="v2-card v2-platform">
-    <span class="v2-platform-kicker">Web</span>
-    <span class="v2-platform-title">Runs in your browser</span>
-    <span class="v2-platform-text">Start Orbs and open localhost. Or <a href="${root}demo/">try the live demo</a> first, right in this browser.</span>
+    <span class="v2-platform-kicker">On your computer</span>
+    <span class="v2-platform-title">Windows and Mac</span>
+    <span class="v2-platform-text">Download the app, and everything runs and stays on your own computer. <a href="${root}get/">Download Orbs</a></span>
   </div>
   <div class="v2-card v2-platform">
-    <span class="v2-platform-kicker">Self-hosted</span>
-    <span class="v2-platform-title">One Docker command</span>
-    <code class="v2-cmd">docker run -p 8080:8080 ghcr.io/stijntersteege/orbs</code>
+    <span class="v2-platform-kicker">In your browser</span>
+    <span class="v2-platform-title">Try it first</span>
+    <span class="v2-platform-text">Not ready to install? Try the live demo right here, with nothing to download. <a href="${root}demo/">Open the demo</a></span>
   </div>
   <div class="v2-card v2-platform">
-    <span class="v2-platform-kicker">Mobile</span>
-    <span class="v2-platform-title">Talk on the go</span>
-    <span class="v2-platform-text">Open your Orbs address on your phone and add it to your home screen. <a href="${root}docs/guides/mobile/">Mobile guide</a></span>
+    <span class="v2-platform-kicker">For tech-savvy folks</span>
+    <span class="v2-platform-title">On a home server</span>
+    <span class="v2-platform-text">Run Orbs on a server and use it from any device, with your family or team. <a href="${root}get/#server">How it works</a></span>
   </div>
 </section>
 
 <section class="v2-wrap v2-section">
   <div class="v2-invert">
     <div class="v2-invert-text">
-      <span class="v2-eyebrow v2-invert-kicker">Open source · MIT</span>
-      <h2 class="v2-h2">Every line is on GitHub. Every feature is free.</h2>
-      <p class="v2-body v2-invert-body">Use Orbs at home or at work, change anything, ship your own version. Contributions, connectors and new faces are welcome.</p>
+      <span class="v2-eyebrow v2-invert-kicker">Free and open</span>
+      <h2 class="v2-h2">Free for everyone. No catch.</h2>
+      <p class="v2-body v2-invert-body">Orbs is made by volunteers and shared openly, so anyone can see how it works. No subscription, no ads, no account with us. Use it at home or at work.</p>
     </div>
     <div class="v2-invert-actions">
       <a class="v2-btn v2-btn-invert" href="${REPO}">Star on GitHub</a>
-      <a class="v2-btn v2-btn-invert-quiet" href="${root}open-source/">How to contribute</a>
+      <a class="v2-btn v2-btn-invert-quiet" href="${root}open-source/">Help make Orbs better</a>
     </div>
   </div>
 </section>
@@ -284,11 +282,8 @@ export function home({ root }) {
 <section class="v2-final">
   ${orb({ color: 'sky', eyes: 'happy', mouth: 'open', accessory: 'headphones', glow: false, floating: true, size: 96 })}
   <h2 class="v2-final-title">Meet your first orb</h2>
-  <p class="v2-final-text">Free, open source and running in about two minutes.</p>
-  <div class="v2-actions">
-    <a class="v2-btn v2-btn-primary" href="${root}get/">Get started</a>
-    <a class="v2-btn v2-btn-quiet" href="${root}docs/">Read the docs</a>
-  </div>
+  <p class="v2-final-text">Free, private and ready in a few minutes.</p>
+  ${downloadButtons({ buttonClass: 'v2-btn v2-btn-primary v2-btn-large', details: false, align: 'center' })}
 </section>
 `
 }
