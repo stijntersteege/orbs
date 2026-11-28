@@ -7,8 +7,11 @@ using Orbs.Domain.Users;
 
 namespace Orbs.Application.Accounts;
 
-/// <summary>How people may sign in. Built from configuration by the host.</summary>
-public sealed record AuthSettings(bool OidcEnabled = false, string OidcDisplayName = "Single sign-on", bool OidcCreatesAccounts = false);
+/// <summary>
+/// How people may sign in. Built from configuration by the host.
+/// <paramref name="Desktop"/> is on when Orbs runs as the desktop app: the person at the computer is signed in without a password.
+/// </summary>
+public sealed record AuthSettings(bool OidcEnabled = false, string OidcDisplayName = "Single sign-on", bool OidcCreatesAccounts = false, bool Desktop = false);
 
 /// <summary>Use cases for accounts: first-run setup, signing in and out, passkeys, sessions and user management.</summary>
 public sealed class AccountService(
@@ -24,11 +27,15 @@ public sealed class AccountService(
 {
     private const string WrongCredentials = "That email and password do not match.";
 
+    /// <summary>The address of the account the desktop app creates. People can change their name, not this.</summary>
+    public const string DesktopEmail = "me@this.computer";
+
     public async Task<AuthStatusDto> StatusAsync(CancellationToken cancellationToken = default) => new(
         SetupRequired: !await users.AnyAsync(cancellationToken),
         PasswordSignIn: true,
         Passkeys: true,
-        Oidc: settings.OidcEnabled ? new OidcStatusDto(settings.OidcDisplayName) : null);
+        Oidc: settings.OidcEnabled ? new OidcStatusDto(settings.OidcDisplayName) : null,
+        Desktop: settings.Desktop);
 
     /// <summary>Creates the first account, an admin who also receives any data from before accounts existed.</summary>
     public async Task<SignInResult> SetupAsync(SetupRequest request, string? device, CancellationToken cancellationToken = default)
@@ -123,6 +130,30 @@ public sealed class AccountService(
         }
 
         user.LinkExternalLogin(identity.Issuer, identity.Subject, now);
+        return await StartSessionAsync(user, device, cancellationToken);
+    }
+
+    /// <summary>
+    /// Signs in the person at this computer when Orbs runs as the desktop app: the first admin, created on the first launch
+    /// with no password. The desktop app only calls this after proving it started this server.
+    /// </summary>
+    public async Task<SignInResult> SignInOnThisComputerAsync(string? displayName, string? device, CancellationToken cancellationToken = default)
+    {
+        if (!settings.Desktop)
+        {
+            throw new ForbiddenException("Signing in without a password only works in the desktop app.");
+        }
+
+        var user = await FirstAdminAsync(cancellationToken);
+        if (user is null)
+        {
+            var name = string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim();
+            user = User.Create(DesktopEmail, name, isAdmin: true, clock.GetUtcNow());
+            users.Add(user);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            await ownership.ClaimUnownedAsync(user.Id, cancellationToken);
+        }
+
         return await StartSessionAsync(user, device, cancellationToken);
     }
 

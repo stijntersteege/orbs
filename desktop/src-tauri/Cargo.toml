@@ -1,0 +1,30 @@
+[package]
+name = "orbs-desktop"
+version = "1.0.0"
+description = "Orbs as a desktop app: runs the Orbs server on this computer and shows it in a window."
+license = "MIT"
+repository = "https://github.com/stijntersteege/orbs"
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "orbs_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+
+[dependencies]
+tauri = { version = "2.12", features = [] }
+tauri-plugin-opener = "2.7"
+tauri-plugin-single-instance = "2.5"
+getrandom = "0.3"
+serde_json = "1"
+dunce = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

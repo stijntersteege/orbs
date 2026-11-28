@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Desktop app for Windows and macOS**: download, install and chat, with no Docker or terminal. The app runs the Orbs server on your own computer, signs you in by itself and keeps everything in your app-data folder. Downloads are attached to every release. They are not code-signed yet, so the [desktop app guide](docs/guides/desktop-app.md) explains how to open them the first time.
+
 ## [1.0.0] - 2026-11-28
 
 The first full release. Orbs grows from a place to chat with orbs that know your notes into companions that act for you, remember what matters, work on their own and show up where you already talk. Everything runs on your own server, for everyone in your household or team.

@@ -2,8 +2,8 @@ using Orbs.Domain.Users;
 
 namespace Orbs.Application.Accounts;
 
-/// <summary>What the sign-in screen needs to know before anyone is signed in.</summary>
-public sealed record AuthStatusDto(bool SetupRequired, bool PasswordSignIn, bool Passkeys, OidcStatusDto? Oidc);
+/// <summary>What the sign-in screen needs to know before anyone is signed in. <c>Desktop</c>: Orbs runs as the desktop app.</summary>
+public sealed record AuthStatusDto(bool SetupRequired, bool PasswordSignIn, bool Passkeys, OidcStatusDto? Oidc, bool Desktop = false);
 
 public sealed record OidcStatusDto(string DisplayName);
 

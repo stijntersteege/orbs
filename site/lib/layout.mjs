@@ -19,6 +19,7 @@ const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   server: '<path d="M3 5h18v11H3z M8 20h8 M12 16v4"/>',
   lock: '<path d="M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>',
@@ -33,10 +34,10 @@ export function icon(name, size = 18) {
 }
 
 const NAV = [
-  ['Models', '#models', '#models'],
-  ['Context', '#context', '#context'],
-  ['Use cases', '#jobs', '#jobs'],
-  ['Docs', 'docs/'],
+  ['Ideas', '#jobs', '#jobs'],
+  ['What it does', '#features', '#features'],
+  ['AI models', '#models', '#models'],
+  ['Help', 'docs/guides/desktop-app/'],
   ['Open source', 'open-source/'],
 ]
 
@@ -46,7 +47,7 @@ function header(root, current) {
     const active = current && current !== 'home' && href.startsWith(current) ? ' aria-current="page"' : ''
     return `<a href="${target}"${active}>${label}</a>`
   }).join('')
-  return `<a class="announce" href="${root}changelog/">Orbs 1.0 is here: tools, memory, voice, schedules, channels and group chats. <span>Read the release notes →</span></a>
+  return `<a class="announce" href="${root}get/">New: Orbs for Windows and Mac. <span>Download it free →</span></a>
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="${root}">${orb({ eyes: 'dots', accessory: 'none', blush: false, glow: false, size: 30 })}<span>orbs</span></a>
@@ -54,7 +55,7 @@ function header(root, current) {
     <div class="header-actions">
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch between light and dark mode">${icon('sun', 18).replace('class="icon"', 'class="icon icon-sun"')}${icon('moon', 18).replace('class="icon"', 'class="icon icon-moon"')}</button>
       <a class="v2-btn v2-btn-small v2-btn-quiet ghost" href="${REPO}">${icon('star', 15)}Star on GitHub</a>
-      <a class="v2-btn v2-btn-small v2-btn-solid" href="${root}get/">Get started</a>
+      <a class="v2-btn v2-btn-small v2-btn-solid" href="${root}get/">${icon('download', 15)}Download</a>
     </div>
   </div>
 </header>`
@@ -70,14 +71,13 @@ function footer(root) {
     <div class="footer-cols">
       <div class="footer-about">
         <span class="footer-brand">orbs</span>
-        <p>The open-source home for AI companions.</p>
+        <p>Your own AI helpers, right on your computer.</p>
       </div>
-      ${col('Product', [
-        ['Get started', 'get/'],
-        ['Models', '#models'],
-        ['Context', '#context'],
+      ${col('Orbs', [
+        ['Download', 'get/'],
         ['Live demo', 'demo/'],
-        ['Changelog', 'changelog/'],
+        ['Help', 'docs/guides/desktop-app/'],
+        ["What's new", 'changelog/'],
       ])}
       ${col('Open source', [
         ['GitHub', REPO],
@@ -173,6 +173,7 @@ ${body}
     </main>
     ${footer(root)}
     <script src="${root}theme.js" defer></script>
+    <script src="${root}download.js" defer></script>
     ${mermaidScript}
   </body>
 </html>

@@ -292,6 +292,8 @@ export interface AuthStatus {
   passwordSignIn: boolean
   passkeys: boolean
   oidc?: { displayName: string }
+  /** Orbs runs as the desktop app: the person at the computer is signed in by the app. */
+  desktop?: boolean
 }
 
 export interface User {

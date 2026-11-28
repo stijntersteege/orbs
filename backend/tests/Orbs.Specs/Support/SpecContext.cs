@@ -45,5 +45,8 @@ public sealed class SpecContext : IDisposable
 
     public void SignInAsOwner() => _ = Api;
 
+    /// <summary>From now on, "I" am whoever this client is signed in as.</summary>
+    public void UseApi(ApiClient api) => _api = api;
+
     public void Dispose() => _factory.Dispose();
 }

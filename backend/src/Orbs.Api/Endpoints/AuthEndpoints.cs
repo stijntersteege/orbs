@@ -77,6 +77,19 @@ internal static class AuthEndpoints
             })
             .ExcludeFromDescription();
 
+        auth.MapGet("/desktop", async (string? token, HttpContext http, DesktopOptions desktop, AccountService accounts, CancellationToken ct) =>
+            {
+                if (!desktop.IsLaunchToken(token))
+                {
+                    return Results.NotFound();
+                }
+
+                SignedIn(http, await accounts.SignInOnThisComputerAsync(ComputerUserName(), Device(http), ct));
+                return Results.Redirect("/");
+            })
+            .RequireRateLimiting(RateLimits.SignIn)
+            .ExcludeFromDescription();
+
         var account = api.MapGroup("/account").WithTags("Account");
 
         account.MapGet("/", (HttpContext http, AccountService accounts, CancellationToken ct) => accounts.GetAccountAsync(AuthMiddleware.ReadToken(http), ct))
@@ -154,6 +167,13 @@ internal static class AuthEndpoints
     };
 
     private static string Device(HttpContext http) => http.Request.Headers.UserAgent.ToString();
+
+    /// <summary>The name the person uses on this computer, as a first display name for the desktop account.</summary>
+    private static string? ComputerUserName()
+    {
+        var name = Environment.UserName;
+        return string.IsNullOrWhiteSpace(name) ? null : name[..Math.Min(name.Length, Orbs.Domain.Users.User.MaxNameLength)];
+    }
 
     /// <summary>Only same-site paths, so the sign-in flow cannot be used to redirect anywhere else.</summary>
     private static string SafeReturn(string? returnTo) =>

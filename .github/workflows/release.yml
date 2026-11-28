@@ -39,12 +39,23 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  desktop:
+    name: Desktop app
+    uses: ./.github/workflows/desktop.yml
+    with:
+      version: ${{ github.ref_name }}
+
   github-release:
     name: GitHub release
     runs-on: ubuntu-latest
-    needs: image
+    needs: [image, desktop]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: desktop-*
+          path: desktop-downloads
+          merge-multiple: true
       - name: Take the release notes from the changelog
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -55,10 +66,22 @@ jobs:
             on { print }
           ' CHANGELOG.md > release-notes.md
           image="ghcr.io/${GITHUB_REPOSITORY,,}:${version}"
-          printf '\n## Run it\n\n```bash\ndocker pull %s\n```\n' "$image" >> release-notes.md
+          cat >> release-notes.md <<'NOTES'
+
+          ## Download
+
+          - **Windows:** Orbs-Windows-x64-setup.exe
+          - **Mac with Apple silicon (M1 and newer):** Orbs-macOS-AppleSilicon.dmg
+          - **Mac with Intel:** Orbs-macOS-Intel.dmg
+
+          The apps are not code-signed, so Windows and macOS warn the first time you open them.
+          [Install the desktop app](https://stijntersteege.github.io/orbs/docs/guides/desktop-app/) explains how to open them anyway.
+          NOTES
+          printf '\n## Run it with Docker\n\n```bash\ndocker pull %s\n```\n' "$image" >> release-notes.md
           test -s release-notes.md
           cat release-notes.md
       - uses: softprops/action-gh-release@v2
         with:
           body_path: release-notes.md
           generate_release_notes: true
+          files: desktop-downloads/*
