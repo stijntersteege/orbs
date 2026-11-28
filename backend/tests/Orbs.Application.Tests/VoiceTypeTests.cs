@@ -22,4 +22,16 @@ public class VoiceTypeTests
     [InlineData("", "audio/mpeg")]
     public void Spoken_audio_is_never_served_as_something_else(string answered, string expected) =>
         VoiceService.SpokenType(answered).ShouldBe(expected);
+
+    [Theory]
+    [InlineData("nl", "nl")]
+    [InlineData(" EN ", "en")]
+    [InlineData("yue", "yue")]
+    [InlineData(null, null)]
+    [InlineData("", null)]
+    [InlineData("klingon", null)]
+    [InlineData("<script>alert(1)</script>", null)]
+    [InlineData("en\r\nInjected: yes", null)]
+    public void Recording_languages_come_from_a_fixed_list(string? sent, string? expected) =>
+        VoiceService.RecordingLanguage(sent).ShouldBe(expected);
 }
