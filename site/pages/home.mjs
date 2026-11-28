@@ -111,7 +111,7 @@ export function home({ root }) {
   <h1 class="v2-display">The open-source home for AI companions you actually own</h1>
   <p class="v2-lead">Orbs are little assistants that know your notes and web pages. Run them on any model, host them yourself, and give each one its own face.</p>
   <div class="v2-actions">
-    <a class="v2-btn v2-btn-primary" href="${root}get/">Get started free</a>
+    <a class="v2-btn v2-btn-primary" href="${root}get/#download">Download for Windows or Mac</a>
     <a class="v2-btn v2-btn-quiet" href="${root}get/"><span class="v2-mono v2-dim">$</span> docker run orbs</a>
   </div>
   <span class="v2-fine">MIT licensed · self-hosted · no account with us required</span>

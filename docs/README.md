@@ -6,6 +6,7 @@
 | **[Decisions (ADRs)](adr/README.md)** | Why the important choices were made, one record per decision |
 | **Guides** | |
 | [Using Orbs](guides/using-orbs.md) | A tour of every feature: orbs, chats, context, tools, memory, skills, schedules, channels and voice |
+| [Desktop app](guides/desktop-app.md) | Install Orbs on your Windows PC or Mac, no Docker needed |
 | [Self-hosting](guides/self-hosting.md) | Run Orbs with Docker, back it up, put it behind HTTPS |
 | [Configuration](guides/configuration.md) | Every setting and its default |
 | [Development](guides/development.md) | Local setup, databases, migrations, debugging |

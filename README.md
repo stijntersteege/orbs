@@ -88,7 +88,11 @@ A tour of everything is in [Using Orbs](docs/guides/using-orbs.md).
 
 ## Quick start
 
-### With Docker (recommended)
+### Desktop app (Windows and Mac)
+
+Not a developer? Download Orbs for your computer from the [latest release](https://github.com/stijntersteege/orbs/releases/latest): `Orbs-Windows-x64-setup.exe` for Windows, or `Orbs-macOS-AppleSilicon.dmg` / `Orbs-macOS-Intel.dmg` for a Mac. Install it, open it and start chatting; everything stays on your computer. The app is not code-signed, so Windows and macOS warn the first time. The [desktop app guide](docs/guides/desktop-app.md) shows how to open it anyway.
+
+### With Docker (recommended for servers)
 
 ```bash
 git clone https://github.com/stijntersteege/orbs.git
@@ -170,6 +174,7 @@ orbs/
 │       ├── Orbs.Architecture.Tests/    dependency rules (NetArchTest)
 │       ├── Orbs.Specs/                 Gherkin features bound with Reqnroll
 │       └── Orbs.Testing/               shared test host and API client
+├── desktop/                 Windows and macOS app (Tauri) around the server
 ├── frontend/                React app for web and mobile
 │   ├── src/  api/ app/ components/ features/ lib/ styles/
 │   └── e2e/                 Playwright tests

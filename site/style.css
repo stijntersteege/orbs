@@ -772,6 +772,28 @@ h3 {
   gap: 20px;
 }
 
+.download {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.download-button {
+  min-height: 60px;
+}
+
+.download-button span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.download-button small {
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
 .tabs {
   display: flex;
   flex-direction: column;

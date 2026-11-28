@@ -1,0 +1,113 @@
+name: Desktop app
+
+# Builds the Windows and macOS downloads. The release workflow calls this for every tag and attaches
+# the files to the GitHub release; run it by hand (Actions > Desktop app > Run workflow) to try a build.
+# The apps are not code-signed, so Windows SmartScreen and macOS Gatekeeper warn on first launch.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version to stamp on the app, such as 1.2.0
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to stamp on the app (empty uses the one in backend/Directory.Build.props)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (x64)
+            os: windows-latest
+            rid: win-x64
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+            file: Orbs-Windows-x64-setup.exe
+          - name: macOS (Apple silicon)
+            os: macos-latest
+            rid: osx-arm64
+            target: aarch64-apple-darwin
+            bundle: dmg
+            file: Orbs-macOS-AppleSilicon.dmg
+          - name: macOS (Intel)
+            os: macos-latest
+            rid: osx-x64
+            target: x86_64-apple-darwin
+            bundle: dmg
+            file: Orbs-macOS-Intel.dmg
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            frontend/pnpm-lock.yaml
+            desktop/pnpm-lock.yaml
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: backend/global.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+          key: ${{ matrix.target }}
+
+      - name: Pick the version
+        id: version
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          version="$REQUESTED"
+          version="${version#v}"
+          if [ -z "$version" ]; then
+            version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' backend/Directory.Build.props)"
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "Not a version: $version"; exit 1; fi
+          echo "Building Orbs $version"
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+
+      - run: pnpm install --frozen-lockfile
+        working-directory: frontend
+      - run: pnpm install --frozen-lockfile
+        working-directory: desktop
+
+      - name: Build the bundled server (${{ matrix.rid }})
+        run: node desktop/scripts/prepare-server.mjs --rid ${{ matrix.rid }}
+
+      - name: Build the app
+        working-directory: desktop
+        run: pnpm tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} --config '{"version":"${{ steps.version.outputs.value }}"}'
+
+      - name: Give the download a stable name
+        run: |
+          mkdir -p dist
+          found=$(find desktop/src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle }} -maxdepth 1 -type f \( -name '*.exe' -o -name '*.dmg' \) | head -n 1)
+          test -n "$found"
+          cp "$found" "dist/${{ matrix.file }}"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ matrix.rid }}
+          path: dist/${{ matrix.file }}
+          if-no-files-found: error

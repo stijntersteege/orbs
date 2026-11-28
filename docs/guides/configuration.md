@@ -26,6 +26,8 @@ The first account you create becomes the admin. Admins add other accounts under 
 | `Orbs:Auth:Oidc:Scopes` | `openid profile email` | Scopes to ask for, separated by spaces. |
 | `Orbs:Auth:Oidc:DisplayName` | `Single sign-on` | The provider's name on the button. |
 | `Orbs:Auth:Oidc:CreateAccounts` | `false` | `true` creates an account for anyone the provider signs in. Otherwise only existing accounts (matched by verified email) can use it. |
+| `Orbs:Desktop:LaunchToken` | empty | Set by the [desktop app](desktop-app.md), never by hand. Its window uses this secret once to sign in as the first admin without a password. Empty turns that off. |
+| `Orbs:Desktop:ParentProcessId` | empty | Set by the desktop app: the server stops when this process exits. |
 
 ## Security
 

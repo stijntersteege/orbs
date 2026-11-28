@@ -28,6 +28,10 @@ flowchart LR
 
 `docker run -p 8080:8080 -v orbs-data:/data ghcr.io/stijntersteege/orbs` stores everything in `/data/orbs.db`. Good for one person on one machine.
 
+## Desktop app (Windows, macOS)
+
+A Tauri shell (`desktop/`) bundles a self-contained build of the API with the web client in `wwwroot`. On launch it starts that server as a child process on `127.0.0.1` (port 47800, or any free port), with SQLite in the per-user app-data folder, and points its window at it. A random launch token, passed in `Orbs:Desktop:LaunchToken`, signs the window in once (`GET /api/auth/desktop`) as the first admin, which is created without a password. `Orbs:Desktop:ParentProcessId` makes the server stop when the app is gone. See the [desktop app guide](../guides/desktop-app.md).
+
 ## Development
 
 | Process | Command | Port |
@@ -42,4 +46,4 @@ The Capacitor shells bundle the built web app (`frontend/dist`) and talk to the 
 
 ## Releases
 
-A `v*.*.*` tag runs the release workflow: multi-architecture image (amd64, arm64) to GHCR, tagged with the version, `major.minor` and `latest`, plus GitHub release notes.
+A `v*.*.*` tag runs the release workflow: multi-architecture image (amd64, arm64) to GHCR, tagged with the version, `major.minor` and `latest`, plus GitHub release notes. The same tag builds the desktop app (`desktop.yml`): an NSIS installer for Windows x64 and DMGs for Apple silicon and Intel Macs, attached to the release. They are not code-signed.

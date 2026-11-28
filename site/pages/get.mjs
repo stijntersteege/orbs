@@ -31,6 +31,13 @@ const METHODS = [
   ],
 ]
 
+/** Desktop downloads: files on the latest GitHub release, named by .github/workflows/desktop.yml. */
+const DOWNLOADS = [
+  ['Orbs-Windows-x64-setup.exe', 'Download for Windows', 'Windows 10 and 11'],
+  ['Orbs-macOS-AppleSilicon.dmg', 'Download for Mac', 'Apple silicon (M1 and newer)'],
+  ['Orbs-macOS-Intel.dmg', 'Mac with Intel', 'macOS 11 or newer'],
+]
+
 export function get({ root }) {
   const steps = [
     ['1', '#C9B8FF', 'Say hi to Pip', 'A demo orb called Pip and the Echo model are ready, so you can try everything without a key.'],
@@ -56,11 +63,26 @@ export function get({ root }) {
   <div class="page-hero">
     <div>
       <h1 class="display-2">Get Orbs running in two minutes</h1>
-      <p class="lead">Orbs runs on your laptop, a home server or any cloud machine. Pick how you'd like to install it.</p>
+      <p class="lead">Download the app for your Windows PC or Mac and start chatting. Everything runs and stays on your own computer. Running a server? Use Docker instead.</p>
     </div>
     ${orb({ color: 'mint', shape: 'blob', eyes: 'happy', mouth: 'open', accessory: 'sprout', size: 150, floating: true })}
   </div>
 
+  <section id="download" class="card download" aria-labelledby="download-title">
+    <div class="download-text">
+      <h2 id="download-title" class="h3">Download the desktop app</h2>
+      <p class="muted">No Docker, no terminal: install it, open it, done. Your orbs, chats and keys stay on this computer.</p>
+    </div>
+    <div class="actions">
+      ${DOWNLOADS.map(
+        ([file, label, detail], i) =>
+          `<a class="button${i < 2 ? ' primary' : ''} download-button" href="${REPO}/releases/latest/download/${file}">${icon('download')}<span><strong>${label}</strong><small>${detail}</small></span></a>`,
+      ).join('')}
+    </div>
+    <p class="muted small">The app is free and not code-signed, so Windows or macOS warns the first time you open it. The <a href="${root}docs/guides/desktop-app/">desktop app guide</a> shows how to open it anyway. All versions are on the <a href="${REPO}/releases">releases page</a>.</p>
+  </section>
+
+  <h2 class="h3">Or run it on a server with Docker</h2>
   <section class="tabs" aria-label="Install method">
     <div class="tab-list">${tabs}</div>
     ${panels}
@@ -79,7 +101,7 @@ export function get({ root }) {
     <section class="card">
       <h2 class="h3">What you need</h2>
       <ul class="checks">
-        <li>${icon('check')}A computer or server that runs Docker</li>
+        <li>${icon('check')}A Windows 10 or 11 PC or a Mac with macOS 11 or newer, or a computer or server that runs Docker</li>
         <li>${icon('check')}A model: an API key from OpenRouter, OpenAI or another OpenAI-compatible provider, or Ollama or LM Studio for local models</li>
         <li>${icon('check')}HTTPS and an API token if Orbs is reachable from the internet</li>
       </ul>
