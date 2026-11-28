@@ -1,0 +1,21 @@
+{
+  "name": "orbs-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orbs as a desktop app for Windows and macOS (Tauri shell around the Orbs server).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "prepare-server": "node scripts/prepare-server.mjs",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6"
+  },
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=24"
+  }
+}
