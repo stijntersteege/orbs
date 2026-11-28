@@ -178,6 +178,8 @@ internal static class AuthEndpoints
     /// <summary>Only same-site paths, so the sign-in flow cannot be used to redirect anywhere else.</summary>
     private static string SafeReturn(string? returnTo) =>
         returnTo is { Length: > 0 } && returnTo.StartsWith('/') && !returnTo.StartsWith("//", StringComparison.Ordinal) && !returnTo.Contains('\\', StringComparison.Ordinal)
+        // Browsers drop tabs and line breaks from URLs, so "/\t/evil.example" would become "//evil.example".
+        && !returnTo.Any(c => char.IsControl(c) || char.IsWhiteSpace(c))
             ? returnTo
             : "/";
 

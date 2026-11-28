@@ -173,6 +173,16 @@ function SourceView({ source }: { source: ContextSource }) {
   )
 }
 
+/** Only http(s) addresses become links, so a saved location such as javascript: can never run. */
+function isWebAddress(location: string): boolean {
+  try {
+    const { protocol } = new URL(location)
+    return protocol === 'http:' || protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 /** The source's contents: a picture, formatted Markdown, code-like text, or the plain text orbs read. */
 function Contents({ source, content }: { source: ContextSource; content: ContextContent }) {
   if (content.contentType?.startsWith('image/'))
@@ -182,9 +192,13 @@ function Contents({ source, content }: { source: ContextSource; content: Context
       {source.kind === 'url' && (
         <p className={shared.muted}>
           Read from{' '}
-          <a href={source.location} target="_blank" rel="noopener noreferrer nofollow">
-            {source.location}
-          </a>
+          {isWebAddress(source.location) ? (
+            <a href={source.location} target="_blank" rel="noopener noreferrer nofollow">
+              {source.location}
+            </a>
+          ) : (
+            source.location
+          )}
           {source.lastSyncedAt && ` · ${new Date(source.lastSyncedAt).toLocaleString()}`}
         </p>
       )}
