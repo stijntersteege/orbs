@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Security
+
+- The language sent with a recording for transcription now comes from a fixed list of language codes, sign-in return paths reject hidden characters that could lead to another site, and a web page source's address only becomes a link when it is an http(s) address.
+
 ## [1.1.0] - 2026-11-28
 
 Orbs now comes as an app for your own computer. Download it, install it like any other program and start chatting. No Docker, no terminal, and everything stays on your computer.
