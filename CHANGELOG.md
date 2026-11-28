@@ -5,9 +5,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-28
+
+Orbs now comes as an app for your own computer. Download it, install it like any other program and start chatting. No Docker, no terminal, and everything stays on your computer.
+
 ### Added
 
-- **Desktop app for Windows and macOS**: download, install and chat, with no Docker or terminal. The app runs the Orbs server on your own computer, signs you in by itself and keeps everything in your app-data folder. Downloads are attached to every release. They are not code-signed yet, so the [desktop app guide](docs/guides/desktop-app.md) explains how to open them the first time.
+- **Desktop app for Windows and macOS.** The app runs Orbs on your own computer, signs you in by itself and keeps your orbs, chats and files in your personal app folder. Local AI from Ollama and LM Studio works out of the box.
+- **Downloads on every release:** a Windows installer and Mac versions for Apple silicon and Intel.
+- **Download button on the website** that shows the right version for your computer.
+- **[Desktop app guide](https://stijntersteege.github.io/orbs/docs/guides/desktop-app/):** installing, opening the app the first time, where your data is, updating and uninstalling.
+
+### Changed
+
+- The website is rewritten in plain language for everyone, not just developers. Server setup with Docker is still there for tech-savvy users.
+
+### Good to know
+
+- The apps are not code-signed yet, so Windows and macOS warn the first time you open them. On Windows click **More info > Run anyway**. On a Mac open **System Settings > Privacy & Security > Open Anyway**.
+- Nothing changes for servers running Docker: no migrations, no new settings.
 
 ## [1.0.0] - 2026-11-28
 
@@ -141,7 +157,8 @@ A makeover: a cleaner look for the app and the website, your orbs always at hand
 - Documentation: arc42 architecture, ADRs, guides, contribution and security policies.
 - Project website on GitHub Pages with a landing page, the changelog and a live demo that runs on sample data in the browser.
 
-[Unreleased]: https://github.com/stijntersteege/orbs/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/stijntersteege/orbs/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/stijntersteege/orbs/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/stijntersteege/orbs/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/stijntersteege/orbs/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/stijntersteege/orbs/releases/tag/v0.1.0
