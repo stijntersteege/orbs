@@ -717,6 +717,7 @@
     "noModel": "Orbs draait op het model dat jij kiest. <a>Verbind een model</a> om te beginnen: OpenRouter, OpenAI, een lokale Ollama of een ander compatibel endpoint.",
     "loadingEarlier": "Laden…",
     "loadEarlier": "Eerdere berichten laden",
+    "jumpToLatest": "Naar nieuwste",
     "usingTool": "Gebruikt {{tool}}…",
     "thinking": "Denkt na…",
     "sendFailed": "Versturen mislukt.",

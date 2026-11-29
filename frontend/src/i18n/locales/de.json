@@ -717,6 +717,7 @@
     "noModel": "Orbs läuft mit dem Modell deiner Wahl. <a>Verbinde ein Modell</a>, um zu starten: OpenRouter, OpenAI, ein lokales Ollama oder ein anderer kompatibler Endpunkt.",
     "loadingEarlier": "Wird geladen…",
     "loadEarlier": "Frühere Nachrichten laden",
+    "jumpToLatest": "Zum Neuesten",
     "usingTool": "Nutzt {{tool}}…",
     "thinking": "Denkt nach…",
     "sendFailed": "Senden fehlgeschlagen.",

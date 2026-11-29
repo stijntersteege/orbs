@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Install and restart.** The desktop app installs a new version itself: one click downloads it, checks its signature, installs it and opens Orbs again. Your data stays. This works from the next version on; this one you download once more.
 - **Replies keep going in the background.** Open another chat or close the page while an orb answers: it finishes and saves its reply anyway. Come back while it is still writing and you see the reply from its start. Stop still stops it.
 
+### Fixed
+
+- **Scrolling while an orb answers.** You can scroll up and read while a reply is still being written; the chat only follows new text while you are at the bottom, and **Jump to latest** brings you back.
+
 ## [1.2.0] - 2026-11-29
 
 Orbs now speaks your language, and settings are easier to find. Pick English, Nederlands, Deutsch, Français or Español in the app and on the website, and find everything from your account to your models in one settings window.

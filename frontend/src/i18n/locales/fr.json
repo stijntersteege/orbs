@@ -717,6 +717,7 @@
     "noModel": "Orbs fonctionne avec le modèle de votre choix. <a>Connectez un modèle</a> pour commencer : OpenRouter, OpenAI, un Ollama local ou tout point d'accès compatible.",
     "loadingEarlier": "Chargement…",
     "loadEarlier": "Charger les messages précédents",
+    "jumpToLatest": "Aller au plus récent",
     "usingTool": "Utilise {{tool}}…",
     "thinking": "Réflexion…",
     "sendFailed": "L'envoi a échoué.",

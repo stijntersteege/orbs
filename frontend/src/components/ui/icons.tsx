@@ -24,6 +24,7 @@ const PATHS = {
   check: 'M5 12l5 5L20 7',
   close: 'M6 6l12 12 M18 6L6 18',
   up: 'M12 19V5 M5 12l7-7 7 7',
+  down: 'M12 5v14 M19 12l-7 7-7-7',
   more: 'M5 12h.01 M12 12h.01 M19 12h.01',
   pulse: 'M3 12h4l3-8 4 16 3-8h4',
   file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5',

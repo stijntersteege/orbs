@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -225,7 +225,12 @@ export function ChatPage() {
   const [pendingModel, setPendingModel] = useState<ModelRef | undefined>()
   const [error, setError] = useState<unknown>(null)
   const [activityOpen, setActivityOpen] = useState(false)
-  const endRef = useRef<HTMLDivElement>(null)
+  const pageRef = useRef<HTMLDivElement>(null)
+  // Follow the newest text only while you are at the bottom; scrolling up to read stops following.
+  const pinned = useRef(true)
+  // The chat in which you scrolled up, so another chat starts without the jump button.
+  const [scrolledUpIn, setScrolledUpIn] = useState<string | null>(null)
+  const showJump = scrolledUpIn === (conversationId ?? '')
   const voiceStatus = useVoiceStatus()
   const formRef = useRef<HTMLFormElement>(null)
   // What was said goes into the message box and is sent right away.
@@ -241,12 +246,59 @@ export function ChatPage() {
     if (orb && orb.id !== settings.lastOrbId) update({ lastOrbId: orb.id })
   }, [orb, settings.lastOrbId, update])
 
-  // Keep the newest text in view whenever a message arrives or the reply grows.
-  // Keyed on the newest message, so loading earlier messages does not jump to the end.
-  const lastActivity = `${chat.messages.at(-1)?.id ?? ''}:${chat.streaming?.length ?? -1}`
+  const scrollToEnd = useCallback(() => {
+    const page = pageRef.current
+    if (page) page.scrollTop = page.scrollHeight
+  }, [])
+
+  /** Where you are: near the bottom keeps following the reply, anywhere else leaves you be. */
+  const onPageScroll = () => {
+    const page = pageRef.current
+    if (!page) return
+    const atEnd = page.scrollHeight - page.scrollTop - page.clientHeight < 32
+    pinned.current = atEnd
+    setScrolledUpIn(atEnd ? null : (conversationId ?? ''))
+  }
+
+  // Scrolling up (wheel or keys) stops following at once, even while the reply keeps growing.
   useEffect(() => {
-    if (lastActivity) endRef.current?.scrollIntoView?.({ block: 'end' })
-  }, [lastActivity])
+    const page = pageRef.current
+    if (!page) return
+    const stop = () => {
+      pinned.current = false
+    }
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY < 0) stop()
+    }
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (['ArrowUp', 'PageUp', 'Home'].includes(e.key) && e.target === page) stop()
+    }
+    page.addEventListener('wheel', onWheel, { passive: true })
+    page.addEventListener('keydown', onKey)
+    return () => {
+      page.removeEventListener('wheel', onWheel)
+      page.removeEventListener('keydown', onKey)
+    }
+  })
+
+  const jumpToLatest = () => {
+    pinned.current = true
+    setScrolledUpIn(null)
+    scrollToEnd()
+  }
+
+  // Keep the newest text in view whenever a message arrives or the reply grows, unless you scrolled up.
+  // Keyed on the newest message, so loading earlier messages does not jump to the end.
+  const lastActivity = `${chat.messages.at(-1)?.id ?? ''}:${chat.streaming?.length ?? -1}:${chat.activity.at(-1)?.tools.length ?? 0}`
+  // A chat you open starts at its newest message.
+  const followedChat = useRef(conversationId)
+  useEffect(() => {
+    if (followedChat.current !== conversationId) {
+      followedChat.current = conversationId
+      pinned.current = true
+    }
+    if (lastActivity && pinned.current) scrollToEnd()
+  }, [lastActivity, conversationId, scrollToEnd])
 
   // Read each new reply aloud when voice replies are on. Replies already there when the chat opened stay quiet.
   const lastMessage = chat.messages.at(-1)
@@ -379,6 +431,8 @@ export function ChatPage() {
     } finally {
       setAttaching(false)
     }
+    // Sending brings you back to the newest message.
+    pinned.current = true
     await chat.send(text, targetId)
   }
 
@@ -581,7 +635,7 @@ export function ChatPage() {
 
   return (
     <div className={styles.layout}>
-      <div className={styles.page}>
+      <div ref={pageRef} className={styles.page} onScroll={onPageScroll}>
         <header className={styles.header}>
           {orb && (
             <Orb
@@ -733,10 +787,15 @@ export function ChatPage() {
                     onDecide={(d) => void chat.decide(d)}
                   />
                 )}
-                <div ref={endRef} />
               </div>
             </div>
             <div className={styles.dock}>
+              {showJump && (
+                <button type="button" className={styles.jump} onClick={jumpToLatest}>
+                  <Icon name="down" size={14} />
+                  {t('chat.jumpToLatest')}
+                </button>
+              )}
               <ErrorNotice
                 error={
                   error ?? (chat.error ? new Error(chat.error) : voice.error ? new Error(voice.error) : null)
