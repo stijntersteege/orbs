@@ -60,7 +60,7 @@ public sealed class VoiceService(IModelProviderRepository providers, IOrbReposit
             ?? throw new ModelUnavailableException("No provider has a speech-to-text model. Set one under Models.");
         try
         {
-            var text = await adapter.TranscribeAsync(providerService.ConnectionFor(provider), provider.SpeechToTextModel!, audio, RecordingType(contentType), language, cancellationToken);
+            var text = await adapter.TranscribeAsync(providerService.ConnectionFor(provider), provider.SpeechToTextModel!, audio, RecordingType(contentType), RecordingLanguage(language), cancellationToken);
             return new TranscriptionDto(text.Trim());
         }
         catch (HttpRequestException ex)
@@ -99,6 +99,23 @@ public sealed class VoiceService(IModelProviderRepository providers, IOrbReposit
     /// </summary>
     public static string RecordingType(string? contentType) =>
         KnownAudioTypes.TryGetValue(BareType(contentType), out var known) ? known : "audio/webm";
+
+    /// <summary>
+    /// The language of a recording as a known ISO 639 code (the ones Whisper understands), or null to let the
+    /// provider detect it. The value sent on comes from a fixed list, never straight from the request.
+    /// </summary>
+    public static string? RecordingLanguage(string? language) =>
+        !string.IsNullOrWhiteSpace(language) && KnownLanguages.TryGetValue(language.Trim(), out var known) ? known : null;
+
+    private static readonly HashSet<string> KnownLanguages = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "af", "am", "ar", "as", "az", "ba", "be", "bg", "bn", "bo", "br", "bs", "ca", "cs", "cy", "da", "de", "el",
+        "en", "es", "et", "eu", "fa", "fi", "fo", "fr", "gl", "gu", "ha", "haw", "he", "hi", "hr", "ht", "hu", "hy",
+        "id", "is", "it", "ja", "jw", "ka", "kk", "km", "kn", "ko", "la", "lb", "ln", "lo", "lt", "lv", "mg", "mi",
+        "mk", "ml", "mn", "mr", "ms", "mt", "my", "ne", "nl", "nn", "no", "oc", "pa", "pl", "ps", "pt", "ro", "ru",
+        "sa", "sd", "si", "sk", "sl", "sn", "so", "sq", "sr", "su", "sv", "sw", "ta", "te", "tg", "th", "tk", "tl",
+        "tr", "tt", "uk", "ur", "uz", "vi", "yi", "yo", "yue", "zh",
+    };
 
     /// <summary>
     /// The type Orbs serves spoken audio as. Only known audio types pass, so a provider can never make the app

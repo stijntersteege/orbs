@@ -16,6 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Settings open in one window** over your chat, with every section in a sidebar: your account, notifications and general preferences; your orbs, models, context, tools, skills, schedules and channels; and, for admins, the people on the server.
 - **Clearer accounts.** "Account" is now **My account** (your profile, password, passkeys and devices) and "Accounts" is now **People** (who can sign in to this server, for admins). Notifications have their own section.
 
+### Security
+
+- The language sent with a recording for transcription now comes from a fixed list of language codes, sign-in return paths reject hidden characters that could lead to another site, and a web page source's address only becomes a link when it is an http(s) address.
+
 ## [1.1.0] - 2026-11-28
 
 Orbs now comes as an app for your own computer. Download it, install it like any other program and start chatting. No Docker, no terminal, and everything stays on your computer.
