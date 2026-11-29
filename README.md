@@ -243,7 +243,7 @@ npx cap add android   # or: npx cap add ios (macOS)
 pnpm cap:android      # opens Android Studio
 ```
 
-On first launch, set your server address under **Settings > Server**. Details in the [mobile guide](docs/guides/mobile.md).
+On first launch, set your server address under **Settings > General > Server**. Details in the [mobile guide](docs/guides/mobile.md).
 
 ## Extending Orbs
 
@@ -251,22 +251,11 @@ On first launch, set your server address under **Settings > Server**. Details in
 - [Add a context connector](docs/guides/adding-a-context-connector.md): implement `IContextConnector` for a new kind of source (a repository, a calendar, an API).
 - [Add tools, apps and channels](docs/guides/adding-tools-apps-and-channels.md): implement `ITool`, `IIntegrationKind` or `IChannelAdapter` to let orbs act in other apps and talk in messaging apps.
 
-## Roadmap
-
-1.0 brings everything on the original roadmap: accounts, retrieval, files, native adapters, tools with approvals, voice and scheduled sync, and much more. Things I'd like to add some day (no dates or promises, Orbs is a hobby project):
-
-- [ ] Native apps in the App Store and Google Play
-- [ ] More connected apps and channels (contributions welcome)
-- [ ] Translations of the app
-- [ ] pgvector or sqlite-vec for very large knowledge bases
-
-Deliberately not planned: payments, phone calls and a browser-automation sidecar.
-
-Ideas welcome in [Discussions](https://github.com/stijntersteege/orbs/discussions).
-
 ## Contributing
 
 Contributions of every size are welcome: bug reports, docs, tests, connectors, design. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and look for issues labelled **good first issue**. Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Ideas welcome in [Discussions](https://github.com/stijntersteege/orbs/discussions).
 
 Orbs is a hobby project that I work on in my spare time, so replies and reviews can take a while.
 
