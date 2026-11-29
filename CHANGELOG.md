@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Update notices.** When a new version of Orbs is out, admins see a notice in the corner with a download for their computer (desktop app) or the upgrade steps (server), the release notes and a **Later** button. **Settings > General > Updates** shows your version, checks on request and turns automatic checks off. The server asks GitHub at most twice a day and sends nothing about you; `Orbs:Updates:Check=false` turns it off for the whole server.
 - **Install and restart.** The desktop app installs a new version itself: one click downloads it, checks its signature, installs it and opens Orbs again. Your data stays. This works from the next version on; this one you download once more.
+- **Replies keep going in the background.** Open another chat or close the page while an orb answers: it finishes and saves its reply anyway. Come back while it is still writing and you see the reply from its start. Stop still stops it.
 
 ## [1.2.0] - 2026-11-29
 

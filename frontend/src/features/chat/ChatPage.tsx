@@ -209,6 +209,7 @@ export function ChatPage() {
     conversation.data?.messages,
     conversation.data?.hasMoreMessages,
     conversation.data?.pendingApproval ?? null,
+    conversation.data?.replying ?? false,
   )
   const [draft, setDraft] = useState('')
   const [voiceHelp, setVoiceHelp] = useState(false)

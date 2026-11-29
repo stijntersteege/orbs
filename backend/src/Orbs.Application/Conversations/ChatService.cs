@@ -24,6 +24,7 @@ public sealed class ChatService(
     ContextRetriever retriever,
     FileContextService files,
     IUnitOfWork unitOfWork,
+    ReplyHub hub,
     TimeProvider clock)
 {
     public const int RecentLimit = 50;
@@ -48,6 +49,7 @@ public sealed class ChatService(
             Messages = messages,
             HasMoreMessages = hasMore,
             PendingApproval = pending is null ? null : new ApprovalDto(pending.Id, pending.CallId, pending.Tool, pending.Arguments),
+            Replying = hub.IsReplying(id),
         };
     }
 
@@ -274,6 +276,23 @@ public sealed class ChatService(
         var toolSet = await tools.ForOrbAsync(orb, adapter.SupportsTools, cancellationToken);
         var reply = new ReplyContext(conversation, orb, adapter, providerService.ConnectionFor(provider), toolSet);
         return engine.RunAsync(reply, state, ChatEvent.Resume(state.Model, provider.Name), cancellationToken);
+    }
+
+    /// <summary>
+    /// The reply an orb is writing in this chat right now, from its start, or null when none is running.
+    /// Lets a page that was closed or switched away pick the reply up again.
+    /// </summary>
+    public async Task<IAsyncEnumerable<ChatEvent>?> WatchAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        _ = await LoadAsync(id, cancellationToken);
+        return hub.Find(id)?.ReadAsync(cancellationToken);
+    }
+
+    /// <summary>Stops the reply an orb is writing in this chat. What it wrote so far is not saved.</summary>
+    public async Task StopAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        _ = await LoadAsync(id, cancellationToken);
+        hub.Stop(id);
     }
 
     private async Task<Conversation> LoadAsync(Guid id, CancellationToken cancellationToken) =>

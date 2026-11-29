@@ -235,6 +235,8 @@ export interface Conversation extends ConversationSummary {
   pendingApproval?: Approval
   /** Context sources (usually files) that only this chat reads. */
   attachedSourceIds?: string[]
+  /** True while an orb is writing a reply; follow it with `conversationsApi.follow`. */
+  replying?: boolean
 }
 
 export interface MessagePage {

@@ -142,6 +142,8 @@ export class DemoServer {
   private readonly wordDelay: number
   private readonly now: () => Date
   /** Tool calls waiting for an answer, per conversation. Kept in memory only. */
+  /** Replies being written right now, by conversation. */
+  private readonly replies = new Map<string, RunningReply>()
   private readonly pending = new Map<
     string,
     { approvalId: string; tool: { name: string; args: string }; model: string; provider: string }
@@ -153,10 +155,13 @@ export class DemoServer {
     this.state = this.load()
   }
 
-  /** Routes one request. Returns a Response like fetch would. */
-  async handle(method: string, url: URL, body: unknown, signal?: AbortSignal): Promise<Response> {
+  /**
+   * Routes one request. Returns a Response like fetch would. Aborting a request only stops reading its response:
+   * replies carry on in the background, like on the real server.
+   */
+  async handle(method: string, url: URL, body: unknown, _signal?: AbortSignal): Promise<Response> {
     try {
-      return await this.route(method.toUpperCase(), url, body, signal)
+      return await this.route(method.toUpperCase(), url, body)
     } catch (error) {
       if (error instanceof HttpError) {
         return json({ title: error.message, detail: error.message, status: error.status }, error.status)
@@ -170,7 +175,7 @@ export class DemoServer {
     this.save()
   }
 
-  private async route(method: string, url: URL, body: unknown, signal?: AbortSignal): Promise<Response> {
+  private async route(method: string, url: URL, body: unknown): Promise<Response> {
     const parts = url.pathname
       .replace(/^.*?\/api\//, '')
       .split('/')
@@ -337,13 +342,24 @@ export class DemoServer {
           return new Response(null, { status: 204 })
         }
         if (action === 'messages' && method === 'GET') return json(this.olderMessages(id, url))
-        if (action === 'approvals') return this.decide(id, parts[3], body, signal)
-        if (action === 'messages') return this.send(id, body, signal)
+        if (action === 'approvals') return this.decide(id, parts[3], body)
+        if (action === 'messages') return this.send(id, body)
+        if (action === 'reply' && method === 'DELETE') {
+          this.find(s.conversations, id, 'conversation')
+          this.replies.get(id)?.controller.abort()
+          return new Response(null, { status: 204 })
+        }
+        if (action === 'reply') {
+          this.find(s.conversations, id, 'conversation')
+          const running = this.replies.get(id)
+          return running ? sse(follow(running)) : new Response(null, { status: 204 })
+        }
         if (method === 'GET') {
           const found = this.find(s.conversations, id, 'conversation')
           const waiting = this.pending.get(id)
           return json({
             ...found,
+            replying: this.replies.has(id),
             pendingApproval: waiting
               ? {
                   id: waiting.approvalId,
@@ -753,7 +769,34 @@ export class DemoServer {
     }))
   }
 
-  private send(id: string, body: unknown, signal?: AbortSignal): Response {
+  /**
+   * Runs a reply in the background, like the real server: leaving the chat only stops listening, and
+   * GET .../reply picks it up again from its start.
+   */
+  private live(id: string, make: (signal: AbortSignal) => AsyncGenerator<ChatEvent>): Response {
+    if (this.replies.has(id)) throw new HttpError(409, 'The orb is still answering in this chat.')
+    const running: RunningReply = { events: [], done: false, controller: new AbortController(), wake: [] }
+    this.replies.set(id, running)
+    const notify = () => running.wake.splice(0).forEach((wake) => wake())
+    void (async () => {
+      try {
+        for await (const e of make(running.controller.signal)) {
+          running.events.push(e)
+          notify()
+        }
+      } catch (error) {
+        if (!running.controller.signal.aborted)
+          running.events.push({ type: 'error', text: error instanceof Error ? error.message : String(error) })
+      } finally {
+        this.replies.delete(id)
+        running.done = true
+        notify()
+      }
+    })()
+    return sse(follow(running))
+  }
+
+  private send(id: string, body: unknown): Response {
     const conversation = this.find(this.state.conversations, id, 'conversation')
     const content = required((body as { content?: string })?.content, 'content')
     const orb = this.find(this.state.orbs, conversation.orbId, 'orb')
@@ -771,7 +814,7 @@ export class DemoServer {
         c.id === id ? { ...c, orbIds: ids } : c,
       )
       this.append(conversation, 'user', content)
-      return sse(this.groupReply(conversation, mentioned, content, signal))
+      return this.live(id, (signal) => this.groupReply(conversation, mentioned, content, signal))
     }
 
     const { provider, model } = this.resolve(orb)
@@ -789,7 +832,7 @@ export class DemoServer {
     if (tool && access === 'ask') {
       const approvalId = newId()
       this.pending.set(id, { approvalId, tool, model, provider: provider.name })
-      return sse(
+      return this.live(id, () =>
         (async function* (): AsyncGenerator<ChatEvent> {
           yield { type: 'start', model, provider: provider.name, sources }
           yield {
@@ -805,11 +848,13 @@ export class DemoServer {
 
     const start: ChatEvent = { type: 'start', model, provider: provider.name, sources }
     const fallback = provider.kind === ECHO_KIND ? `You said: ${content}` : OFFLINE_REPLY
-    return sse(this.reply(conversation, model, start, tool, tool ? 'allowed' : undefined, fallback, signal))
+    return this.live(id, (signal) =>
+      this.reply(conversation, model, start, tool, tool ? 'allowed' : undefined, fallback, signal),
+    )
   }
 
   /** Answers a waiting tool call, like POST /api/conversations/{id}/approvals/{approvalId}. */
-  private decide(id: string, approvalId: string | undefined, body: unknown, signal?: AbortSignal): Response {
+  private decide(id: string, approvalId: string | undefined, body: unknown): Response {
     const conversation = this.find(this.state.conversations, id, 'conversation')
     const waiting = this.pending.get(id)
     if (!waiting || waiting.approvalId !== approvalId) {
@@ -832,7 +877,9 @@ export class DemoServer {
       resumed: true,
     }
     const verdict = decision === 'deny' ? 'denied' : 'approved'
-    return sse(this.reply(conversation, waiting.model, start, waiting.tool, verdict, '', signal))
+    return this.live(id, (signal) =>
+      this.reply(conversation, waiting.model, start, waiting.tool, verdict, '', signal),
+    )
   }
 
   /** Each mentioned orb echoes in turn, like a group chat with the Echo provider. */
@@ -1005,6 +1052,24 @@ function delay(ms: number, signal?: AbortSignal): Promise<void> {
       { once: true },
     )
   })
+}
+
+/** A reply running in the background: what it said so far, and who waits for more. */
+interface RunningReply {
+  events: ChatEvent[]
+  done: boolean
+  controller: AbortController
+  wake: (() => void)[]
+}
+
+/** Every event of a running reply from its start, then new ones until it ends. */
+async function* follow(reply: RunningReply): AsyncGenerator<ChatEvent> {
+  let next = 0
+  while (true) {
+    while (next < reply.events.length) yield reply.events[next++]!
+    if (reply.done) return
+    await new Promise<void>((resolve) => reply.wake.push(resolve))
+  }
 }
 
 /** Wraps chat events as a server-sent events response, like the real API. */

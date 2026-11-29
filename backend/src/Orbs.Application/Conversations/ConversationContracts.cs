@@ -23,7 +23,10 @@ public sealed record DecideRequest(ApprovalDecision Decision);
 
 public sealed record ConversationSummaryDto(Guid Id, Guid OrbId, string Title, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, IReadOnlyList<Guid>? OrbIds = null);
 
-/// <summary>A conversation with its newest messages. <see cref="HasMoreMessages"/> says whether older ones exist.</summary>
+/// <summary>
+/// A conversation with its newest messages. <see cref="HasMoreMessages"/> says whether older ones exist;
+/// <see cref="Replying"/> says whether an orb is writing a reply right now (follow it at <c>GET .../reply</c>).
+/// </summary>
 public sealed record ConversationDto(
     Guid Id,
     Guid OrbId,
@@ -34,7 +37,8 @@ public sealed record ConversationDto(
     bool HasMoreMessages = false,
     ApprovalDto? PendingApproval = null,
     IReadOnlyList<Guid>? OrbIds = null,
-    IReadOnlyList<Guid>? AttachedSourceIds = null);
+    IReadOnlyList<Guid>? AttachedSourceIds = null,
+    bool Replying = false);
 
 /// <summary>A page of older messages, oldest first.</summary>
 public sealed record MessagePageDto(IReadOnlyList<MessageDto> Messages, bool HasMore);

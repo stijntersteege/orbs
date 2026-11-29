@@ -47,6 +47,46 @@ describe('DemoServer', () => {
     expect(result.body.detail).toBe('The name is required.')
   })
 
+  it('keeps replying after the page stops listening, and lets it pick the reply up again', async () => {
+    const server = new DemoServer({ wordDelay: 5 })
+    const conversation = await call<Conversation>(server, 'POST', '/api/conversations', {
+      orbId: 'demo-orb-pip',
+    })
+    const path = `/api/conversations/${conversation.body.id}`
+    const sent = await server.handle('POST', new URL(`${path}/messages`, base), { content: 'one two three' })
+    await sent.body!.cancel()
+
+    expect((await call<Conversation>(server, 'GET', path)).body.replying).toBe(true)
+    const followed = await server.handle('GET', new URL(`${path}/reply`, base), undefined)
+    const events: ChatEvent[] = []
+    for await (const event of readServerSentEvents<ChatEvent>(followed.body!)) events.push(event)
+
+    expect(events[0]!.type).toBe('start')
+    expect(events.at(-1)!.type).toBe('done')
+    const after = await call<Conversation>(server, 'GET', path)
+    expect(after.body.replying).toBe(false)
+    expect(after.body.messages.at(-1)!.role).toBe('assistant')
+    expect((await server.handle('GET', new URL(`${path}/reply`, base), undefined)).status).toBe(204)
+  })
+
+  it('stops a reply on request without saving it', async () => {
+    const server = new DemoServer({ wordDelay: 20 })
+    const conversation = await call<Conversation>(server, 'POST', '/api/conversations', {
+      orbId: 'demo-orb-pip',
+    })
+    const path = `/api/conversations/${conversation.body.id}`
+    const sent = await server.handle('POST', new URL(`${path}/messages`, base), {
+      content: 'one two three four',
+    })
+    expect((await call(server, 'DELETE', `${path}/reply`)).status).toBe(204)
+    for await (const _ of readServerSentEvents<ChatEvent>(sent.body!)) {
+      // Drain until the stopped reply ends.
+    }
+    const after = await call<Conversation>(server, 'GET', path)
+    expect(after.body.replying).toBe(false)
+    expect(after.body.messages.map((m) => m.role)).toEqual(['user'])
+  })
+
   it('asks before a tool call and continues once approved', async () => {
     const server = new DemoServer({ wordDelay: 0 })
     const conversation = await call<Conversation>(server, 'POST', '/api/conversations', {
