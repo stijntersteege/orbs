@@ -21,6 +21,10 @@ export interface Settings {
   lastOrbId: string
   /** Read replies aloud. */
   voiceReplies: boolean
+  /** Look for new versions on start and show a notice when one is out (admins only). */
+  updateChecks: boolean
+  /** A version whose notice was closed with "Later": it stays quiet until a newer one comes out. */
+  skippedUpdate: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -32,6 +36,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sessionToken: '',
   lastOrbId: '',
   voiceReplies: false,
+  updateChecks: true,
+  skippedUpdate: '',
 }
 
 const STORAGE_KEY = 'orbs.settings.v1'

@@ -7,6 +7,7 @@ import type { ThemePreference } from '@/lib/settings'
 import { Button, Card, PageHeader, SelectField, Switch, TextField } from '@/components/ui'
 import styles from '../shared.module.css'
 import { JobsCard } from './JobsCard'
+import { UpdatesCard } from './UpdatesCard'
 
 const THEMES: ThemePreference[] = ['light', 'dark', 'system']
 
@@ -112,6 +113,8 @@ export function SettingsPage() {
             </div>
           </form>
         </Card>
+
+        <UpdatesCard />
 
         <JobsCard />
 

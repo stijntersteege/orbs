@@ -53,17 +53,50 @@
     }
   },
   "nav": {
-    "account": { "label": "Mi cuenta", "hint": "Tu nombre, contraseña, llaves de acceso y dispositivos" },
-    "notifications": { "label": "Notificaciones", "hint": "Notificaciones push y horas de silencio" },
-    "general": { "label": "General", "hint": "Idioma, tema, animaciones y servidor" },
-    "orbs": { "label": "Gestionar orbs", "hint": "Caras, instrucciones, eliminar" },
-    "models": { "label": "Modelos", "hint": "Proveedores y claves de API" },
-    "context": { "label": "Contexto", "hint": "Notas y páginas web" },
-    "tools": { "label": "Herramientas", "hint": "Lo que pueden hacer los orbs, servidores MCP" },
-    "skills": { "label": "Habilidades", "hint": "Rutinas que cualquier orb puede seguir" },
-    "schedules": { "label": "Programaciones", "hint": "Orbs que trabajan por su cuenta" },
-    "channels": { "label": "Canales", "hint": "Telegram y otras apps" },
-    "people": { "label": "Personas", "hint": "Quién puede iniciar sesión en este servidor" }
+    "account": {
+      "label": "Mi cuenta",
+      "hint": "Tu nombre, contraseña, llaves de acceso y dispositivos"
+    },
+    "notifications": {
+      "label": "Notificaciones",
+      "hint": "Notificaciones push y horas de silencio"
+    },
+    "general": {
+      "label": "General",
+      "hint": "Idioma, tema, animaciones y servidor"
+    },
+    "orbs": {
+      "label": "Gestionar orbs",
+      "hint": "Caras, instrucciones, eliminar"
+    },
+    "models": {
+      "label": "Modelos",
+      "hint": "Proveedores y claves de API"
+    },
+    "context": {
+      "label": "Contexto",
+      "hint": "Notas y páginas web"
+    },
+    "tools": {
+      "label": "Herramientas",
+      "hint": "Lo que pueden hacer los orbs, servidores MCP"
+    },
+    "skills": {
+      "label": "Habilidades",
+      "hint": "Rutinas que cualquier orb puede seguir"
+    },
+    "schedules": {
+      "label": "Programaciones",
+      "hint": "Orbs que trabajan por su cuenta"
+    },
+    "channels": {
+      "label": "Canales",
+      "hint": "Telegram y otras apps"
+    },
+    "people": {
+      "label": "Personas",
+      "hint": "Quién puede iniciar sesión en este servidor"
+    }
   },
   "notFound": {
     "title": "Aquí no hay nada",
@@ -332,16 +365,34 @@
         "name": "OpenRouter",
         "hint": "Una sola clave para modelos de todos los grandes laboratorios."
       },
-      "ollama": { "name": "Ollama", "hint": "Ejecuta modelos en tu propio equipo. Privado y gratis." },
-      "lmstudio": { "name": "LM Studio", "hint": "Modelos locales con una app de escritorio." },
-      "openai": { "name": "OpenAI", "hint": "Modelos GPT con tu propia clave." },
-      "anthropic": { "name": "Anthropic", "hint": "Modelos Claude, API nativa con uso de herramientas." },
-      "gemini": { "name": "Google Gemini", "hint": "Modelos Gemini, API nativa con llamadas a funciones." },
+      "ollama": {
+        "name": "Ollama",
+        "hint": "Ejecuta modelos en tu propio equipo. Privado y gratis."
+      },
+      "lmstudio": {
+        "name": "LM Studio",
+        "hint": "Modelos locales con una app de escritorio."
+      },
+      "openai": {
+        "name": "OpenAI",
+        "hint": "Modelos GPT con tu propia clave."
+      },
+      "anthropic": {
+        "name": "Anthropic",
+        "hint": "Modelos Claude, API nativa con uso de herramientas."
+      },
+      "gemini": {
+        "name": "Google Gemini",
+        "hint": "Modelos Gemini, API nativa con llamadas a funciones."
+      },
       "custom": {
         "name": "Endpoint propio",
         "hint": "Cualquier URL compatible con OpenAI: vLLM, LiteLLM, tu propia pasarela."
       },
-      "echo": { "name": "Echo (demo)", "hint": "Repite lo que dices. Prueba Orbs sin clave." }
+      "echo": {
+        "name": "Echo (demo)",
+        "hint": "Repite lo que dices. Prueba Orbs sin clave."
+      }
     },
     "picker": {
       "loading": "Cargando modelos…",
@@ -670,5 +721,30 @@
     "thinking": "Pensando…",
     "sendFailed": "No se pudo enviar.",
     "loadFailed": "No se pudo cargar."
+  },
+  "updates": {
+    "title": "Actualizaciones",
+    "current": "Tienes Orbs {{version}}.",
+    "new": "Nueva versión",
+    "available": "Orbs {{version}} está disponible",
+    "youHave": "Tienes la {{version}}.",
+    "upToDate": "Tienes la última versión.",
+    "notChecked": "Aún no se ha comprobado.",
+    "failed": "No se pudo contactar con GitHub para comprobarlo. Orbs lo intentará más tarde.",
+    "off": "Este servidor nunca busca actualizaciones (Orbs:Updates:Check está desactivado).",
+    "checkedAt": "comprobado {{when}}",
+    "automatic": "Buscar actualizaciones automáticamente",
+    "automaticHint": "Orbs pregunta a GitHub una o dos veces al día si hay una versión nueva, y muestra un aviso en la esquina. No se envía nada sobre ti. Si lo desactivas, Orbs solo comprueba cuando pulsas Comprobar ahora.",
+    "checkNow": "Comprobar ahora",
+    "checking": "Comprobando…",
+    "download": "Descargar",
+    "howTo": "Cómo actualizar",
+    "whatsNew": "Novedades",
+    "later": "Más tarde",
+    "how": {
+      "desktop": "Instálala sobre esta versión; tus orbs y chats se conservan.",
+      "container": "Actualiza el servidor para obtenerla; tus datos se conservan.",
+      "server": "Actualiza el servidor para obtenerla; tus datos se conservan."
+    }
   }
 }

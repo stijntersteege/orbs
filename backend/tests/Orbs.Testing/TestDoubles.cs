@@ -20,3 +20,21 @@ public sealed class FakeFeedReader : IFeedReader
     public Task<IReadOnlyList<FeedItem>> ReadAsync(string url, bool restrictNetwork, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<FeedItem>>([.. Items]);
 }
+
+/// <summary>The newest release a test pretends GitHub has published, and how often it was asked.</summary>
+public sealed class FakeReleaseFeed : Orbs.Application.Updates.IReleaseFeed
+{
+    public Orbs.Application.Updates.ReleaseInfo? Latest { get; set; }
+
+    public int Calls { get; private set; }
+
+    public void Publish(string version, params string[] files) =>
+        Latest = new(version, new Uri($"https://github.com/stijntersteege/orbs/releases/tag/{version}"), DateTimeOffset.UtcNow,
+            [.. files.Select(f => new Orbs.Application.Updates.ReleaseAsset(f, new Uri($"https://github.com/stijntersteege/orbs/releases/download/{version}/{f}")))]);
+
+    public Task<Orbs.Application.Updates.ReleaseInfo?> LatestAsync(CancellationToken cancellationToken = default)
+    {
+        Calls++;
+        return Task.FromResult(Latest);
+    }
+}

@@ -721,5 +721,30 @@
     "thinking": "Thinking…",
     "sendFailed": "Sending failed.",
     "loadFailed": "Loading failed."
+  },
+  "updates": {
+    "title": "Updates",
+    "current": "You have Orbs {{version}}.",
+    "new": "New version",
+    "available": "Orbs {{version}} is available",
+    "youHave": "You have {{version}}.",
+    "upToDate": "You have the latest version.",
+    "notChecked": "Not checked yet.",
+    "failed": "Could not reach GitHub to check. Orbs tries again later.",
+    "off": "This server never looks for updates (Orbs:Updates:Check is off).",
+    "checkedAt": "checked {{when}}",
+    "automatic": "Check for updates automatically",
+    "automaticHint": "Orbs asks GitHub once or twice a day whether there is a new version, and shows a notice in the corner. Nothing about you is sent. Turned off, Orbs only checks when you press Check now.",
+    "checkNow": "Check now",
+    "checking": "Checking…",
+    "download": "Download",
+    "howTo": "How to update",
+    "whatsNew": "What's new",
+    "later": "Later",
+    "how": {
+      "desktop": "Install it over this version; your orbs and chats stay.",
+      "container": "Update the server to get it; your data stays.",
+      "server": "Update the server to get it; your data stays."
+    }
   }
 }

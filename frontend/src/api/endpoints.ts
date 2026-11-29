@@ -1,6 +1,7 @@
 import { http, request } from './client'
 import { readServerSentEvents } from './sse'
 import type {
+  UpdateStatus,
   ContextContent,
   ApprovalDecision,
   ChatEvent,
@@ -274,6 +275,10 @@ export const channelsApi = {
     ).json() as Promise<{
       note?: string
     }>,
+}
+
+export const updatesApi = {
+  status: (refresh = false) => http.get<UpdateStatus>(`/api/updates${refresh ? '?refresh=true' : ''}`),
 }
 
 export const voiceApi = {

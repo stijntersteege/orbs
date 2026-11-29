@@ -85,3 +85,7 @@ Everyone on a server has their own orbs, models, context and chats. Sign in with
 ## Language and theme
 
 **Settings and more** at the bottom of the sidebar switches the language (English, Nederlands, Deutsch, Français, Español, or the language of your device) and the theme (light, dark or automatic). Both are remembered on the device.
+
+## Updates
+
+Admins see a notice in the corner when a new version of Orbs is out, with a download or the upgrade steps and the release notes. **Settings > General > Updates** shows your version, checks on request, and turns the automatic check off.

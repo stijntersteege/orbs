@@ -58,7 +58,9 @@ The data folder holds `orbs.db`: your orbs, chats, files and (encrypted) keys. T
 
 ## Update
 
-Download the new version and install it over the old one, the same way as the first time. Your data stays where it is. The [changelog](../../CHANGELOG.md) lists what changed.
+When a new version is out, Orbs shows a notice in the bottom-right corner. **Download** gets the installer for your computer; open it and install it over the old version, the same way as the first time. Your data stays where it is. **What's new** opens the release notes, and **Later** keeps that version quiet until the next one.
+
+Under **Settings > General > Updates** you see which version you have, can **Check now**, and can turn the automatic check off. Orbs then only looks for updates when you ask. The check asks GitHub which version is the newest; nothing about you is sent.
 
 ## Uninstall
 

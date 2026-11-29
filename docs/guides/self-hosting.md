@@ -86,9 +86,21 @@ Restore into an empty database with `psql`. For the single-container SQLite setu
 
 ## Upgrading
 
+Admins see a notice in the app when a new release is out (**Settings > General > Updates** to check by hand or turn it off; `Orbs__Updates__Check=false` stops the check entirely).
+
+With Docker Compose from the repository:
+
 ```bash
 git pull
 docker compose up -d --build
+```
+
+With the single container image:
+
+```bash
+docker pull ghcr.io/stijntersteege/orbs:latest
+docker rm -f orbs
+docker run -d --name orbs -p 8080:8080 -v orbs-data:/data ghcr.io/stijntersteege/orbs:latest
 ```
 
 Database migrations run automatically on start. Read the [changelog](../../CHANGELOG.md) before upgrading across minor versions.

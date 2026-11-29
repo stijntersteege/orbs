@@ -37,6 +37,15 @@ The first account you create becomes the admin. Admins add other people under **
 | `Orbs:RateLimits:SignInPerMinute` | `10` | Sign-in, first-run setup, passkey sign-in and password-change attempts per address per minute. |
 | `Orbs:RateLimits:HooksPerMinute` | `60` | Webhook calls per address per minute. |
 
+## Updates
+
+Admins see a notice when a newer Orbs is out, with a download (desktop app) or the upgrade steps (server). The server asks GitHub at most twice a day and sends nothing about the people using it.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `Orbs:Updates:Check` | `true` | `false` stops the server from ever asking GitHub for the latest release. The notice and **Check now** then stay off. |
+| `Orbs:Updates:Repository` | `stijntersteege/orbs` | The GitHub repository (`owner/name`) whose releases count as updates, for forks that publish their own. |
+
 ## What Orbs may fetch
 
 Web pages, feeds and push endpoints, plus model providers, apps, channels and MCP servers added by people who are not admins, may not reach private, loopback or link-local addresses.

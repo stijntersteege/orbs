@@ -43,6 +43,7 @@ internal static class ApiServiceCollectionExtensions
         });
         services.AddHostedService<JobWorker>();
         services.AddSingleton<DesktopOptions>();
+        services.AddSingleton(sp => UpdateSettingsFor.This(configuration, sp.GetRequiredService<DesktopOptions>()));
         services.AddHostedService<DesktopParentWatcher>();
 
         var origins = configuration.GetSection("Orbs:Cors:Origins").Get<string[]>() ?? [];

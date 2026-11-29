@@ -31,6 +31,12 @@ public static class DependencyInjection
     /// <summary>The version of this build, from <c>Directory.Build.props</c>, such as 1.0.0.</summary>
     public static string OrbsVersion { get; } = typeof(DependencyInjection).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
+    /// <summary>The GitHub repository ("owner/name") whose releases are the updates; the Orbs project unless a fork sets its own.</summary>
+    private static string ReleaseRepository(string? configured) =>
+        configured is { Length: > 0 } repo && System.Text.RegularExpressions.Regex.IsMatch(repo, "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
+            ? repo
+            : Updates.GitHubReleaseFeed.DefaultRepository;
+
     /// <summary>
     /// Registers the database, repositories, model adapters, context connectors and secret storage.
     /// <c>Database:Provider</c> picks <c>Sqlite</c> (default, zero setup) or <c>Postgres</c>.
@@ -80,6 +86,10 @@ public static class DependencyInjection
         services.AddHttpClient(WebPushSender.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(30))
             .ConfigurePrimaryHttpMessageHandler(sp => SafeHttp.CreateHandler(sp.GetRequiredService<NetworkPolicy>()));
         services.AddSingleton<ICronCalculator, CronCalculator>();
+        services.AddHttpClient(Updates.GitHubReleaseFeed.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(15));
+        services.AddSingleton<Application.Updates.IReleaseFeed>(sp => new Updates.GitHubReleaseFeed(
+            sp.GetRequiredService<IHttpClientFactory>(),
+            ReleaseRepository(configuration["Orbs:Updates:Repository"])));
         services.AddSingleton<IFeedReader, FeedReader>();
         services.AddSingleton<IDocumentReader, DocumentReader>();
         services.AddSingleton<IIntegrationKind, WebSearchIntegration>();

@@ -571,3 +571,22 @@ export interface VoiceStatus {
   canSpeak: boolean
   voices: string[]
 }
+
+/** How this copy of Orbs was installed, which decides how it is updated. */
+export type InstallKind = 'desktop' | 'container' | 'server'
+
+/** The running version and whether a newer release is out. Only admins can ask. */
+export interface UpdateStatus {
+  /** False when the server never looks for updates (Orbs:Updates:Check). */
+  enabled: boolean
+  currentVersion: string
+  install: InstallKind
+  latestVersion?: string
+  updateAvailable: boolean
+  releaseUrl?: string
+  /** The installer for this computer, for the desktop app. */
+  downloadUrl?: string
+  publishedAt?: string
+  checkedAt?: string
+  checkFailed: boolean
+}

@@ -55,6 +55,7 @@ api.MapScheduleEndpoints();
 api.MapNotificationEndpoints();
 api.MapChannelEndpoints();
 api.MapVoiceEndpoints();
+api.MapUpdateEndpoints();
 
 // Single-page app: any other path that is not a file goes to the web client, when it is bundled.
 app.MapFallbackToFile("index.html");

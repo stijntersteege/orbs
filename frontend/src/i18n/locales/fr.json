@@ -53,17 +53,50 @@
     }
   },
   "nav": {
-    "account": { "label": "Mon compte", "hint": "Votre nom, mot de passe, clés d'accès et appareils" },
-    "notifications": { "label": "Notifications", "hint": "Notifications push et heures calmes" },
-    "general": { "label": "Général", "hint": "Langue, thème, animations et serveur" },
-    "orbs": { "label": "Gérer les orbs", "hint": "Visages, instructions, suppression" },
-    "models": { "label": "Modèles", "hint": "Fournisseurs et clés d'API" },
-    "context": { "label": "Contexte", "hint": "Notes et pages web" },
-    "tools": { "label": "Outils", "hint": "Ce que les orbs peuvent faire, serveurs MCP" },
-    "skills": { "label": "Compétences", "hint": "Routines que chaque orb peut suivre" },
-    "schedules": { "label": "Planifications", "hint": "Des orbs qui travaillent seuls" },
-    "channels": { "label": "Canaux", "hint": "Telegram et autres applications" },
-    "people": { "label": "Personnes", "hint": "Qui peut se connecter à ce serveur" }
+    "account": {
+      "label": "Mon compte",
+      "hint": "Votre nom, mot de passe, clés d'accès et appareils"
+    },
+    "notifications": {
+      "label": "Notifications",
+      "hint": "Notifications push et heures calmes"
+    },
+    "general": {
+      "label": "Général",
+      "hint": "Langue, thème, animations et serveur"
+    },
+    "orbs": {
+      "label": "Gérer les orbs",
+      "hint": "Visages, instructions, suppression"
+    },
+    "models": {
+      "label": "Modèles",
+      "hint": "Fournisseurs et clés d'API"
+    },
+    "context": {
+      "label": "Contexte",
+      "hint": "Notes et pages web"
+    },
+    "tools": {
+      "label": "Outils",
+      "hint": "Ce que les orbs peuvent faire, serveurs MCP"
+    },
+    "skills": {
+      "label": "Compétences",
+      "hint": "Routines que chaque orb peut suivre"
+    },
+    "schedules": {
+      "label": "Planifications",
+      "hint": "Des orbs qui travaillent seuls"
+    },
+    "channels": {
+      "label": "Canaux",
+      "hint": "Telegram et autres applications"
+    },
+    "people": {
+      "label": "Personnes",
+      "hint": "Qui peut se connecter à ce serveur"
+    }
   },
   "notFound": {
     "title": "Rien ici",
@@ -336,8 +369,14 @@
         "name": "Ollama",
         "hint": "Faites tourner des modèles sur votre propre machine. Privé et gratuit."
       },
-      "lmstudio": { "name": "LM Studio", "hint": "Des modèles locaux avec une application de bureau." },
-      "openai": { "name": "OpenAI", "hint": "Les modèles GPT avec votre propre clé." },
+      "lmstudio": {
+        "name": "LM Studio",
+        "hint": "Des modèles locaux avec une application de bureau."
+      },
+      "openai": {
+        "name": "OpenAI",
+        "hint": "Les modèles GPT avec votre propre clé."
+      },
       "anthropic": {
         "name": "Anthropic",
         "hint": "Les modèles Claude, API native avec utilisation d'outils."
@@ -350,7 +389,10 @@
         "name": "Point d'accès personnalisé",
         "hint": "Toute URL compatible OpenAI : vLLM, LiteLLM, votre propre passerelle."
       },
-      "echo": { "name": "Echo (démo)", "hint": "Répète ce que vous dites. Essayez Orbs sans clé." }
+      "echo": {
+        "name": "Echo (démo)",
+        "hint": "Répète ce que vous dites. Essayez Orbs sans clé."
+      }
     },
     "picker": {
       "loading": "Chargement des modèles…",
@@ -679,5 +721,30 @@
     "thinking": "Réflexion…",
     "sendFailed": "L'envoi a échoué.",
     "loadFailed": "Le chargement a échoué."
+  },
+  "updates": {
+    "title": "Mises à jour",
+    "current": "Vous avez Orbs {{version}}.",
+    "new": "Nouvelle version",
+    "available": "Orbs {{version}} est disponible",
+    "youHave": "Vous avez la version {{version}}.",
+    "upToDate": "Vous avez la dernière version.",
+    "notChecked": "Pas encore vérifié.",
+    "failed": "Impossible de joindre GitHub pour vérifier. Orbs réessaiera plus tard.",
+    "off": "Ce serveur ne cherche jamais de mises à jour (Orbs:Updates:Check est désactivé).",
+    "checkedAt": "vérifié {{when}}",
+    "automatic": "Rechercher les mises à jour automatiquement",
+    "automaticHint": "Orbs demande à GitHub une ou deux fois par jour s'il existe une nouvelle version, et affiche alors un avis dans le coin. Rien vous concernant n'est envoyé. Désactivé, Orbs ne vérifie que lorsque vous appuyez sur Vérifier maintenant.",
+    "checkNow": "Vérifier maintenant",
+    "checking": "Vérification…",
+    "download": "Télécharger",
+    "howTo": "Comment mettre à jour",
+    "whatsNew": "Nouveautés",
+    "later": "Plus tard",
+    "how": {
+      "desktop": "Installez-la par-dessus cette version ; vos orbs et vos chats sont conservés.",
+      "container": "Mettez le serveur à jour pour l'obtenir ; vos données sont conservées.",
+      "server": "Mettez le serveur à jour pour l'obtenir ; vos données sont conservées."
+    }
   }
 }

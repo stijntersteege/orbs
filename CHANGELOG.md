@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Update notices.** When a new version of Orbs is out, admins see a notice in the corner with a download for their computer (desktop app) or the upgrade steps (server), the release notes and a **Later** button. **Settings > General > Updates** shows your version, checks on request and turns automatic checks off. The server asks GitHub at most twice a day and sends nothing about you; `Orbs:Updates:Check=false` turns it off for the whole server.
+
 ## [1.2.0] - 2026-11-29
 
 Orbs now speaks your language, and settings are easier to find. Pick English, Nederlands, Deutsch, Français or Español in the app and on the website, and find everything from your account to your models in one settings window.
