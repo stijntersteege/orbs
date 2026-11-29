@@ -86,8 +86,8 @@ Write Gherkin scenarios in the language of the product (orbs, sources, models), 
 ## Releasing
 
 1. Update [CHANGELOG.md](CHANGELOG.md): move items from *Unreleased* to the new version.
-2. Bump the version in `backend/Directory.Build.props`, `frontend/package.json`, `desktop/package.json`, `desktop/src-tauri/tauri.conf.json` and `desktop/src-tauri/Cargo.toml` (then `cargo update -p orbs-desktop` in `desktop/src-tauri`). Merge, then tag the latest commit on `main`: `git tag v1.1.0 && git push origin v1.1.0`.
-3. The release workflow publishes the image to GHCR (`1.1.0`, `1.1` and `latest`), builds the desktop downloads for Windows and macOS, and creates the GitHub release from the changelog section with the downloads attached. Try the desktop build first with **Actions > Desktop app > Run workflow**.
+2. Bump the version in `backend/Directory.Build.props`, `frontend/package.json`, `desktop/package.json`, `desktop/src-tauri/tauri.conf.json` and `desktop/src-tauri/Cargo.toml` (then `cargo update -p orbs-desktop` in `desktop/src-tauri`). Merge, then tag the latest commit on `main`: `git tag v1.2.0 && git push origin v1.2.0`.
+3. The release workflow publishes the image to GHCR (`1.2.0`, `1.2` and `latest`), builds the desktop downloads for Windows and macOS, and creates the GitHub release from the changelog section with the downloads attached. Try the desktop build first with **Actions > Desktop app > Run workflow**.
 
 ## License
 

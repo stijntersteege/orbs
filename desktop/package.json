@@ -1,6 +1,6 @@
 {
   "name": "orbs-desktop",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Orbs as a desktop app for Windows and macOS (Tauri shell around the Orbs server).",
   "license": "MIT",

@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-29
+
+Orbs now speaks your language, and settings are easier to find. Pick English, Nederlands, Deutsch, Français or Español in the app and on the website, and find everything from your account to your models in one settings window.
+
 ### Added
 
 - **Orbs speaks your language.** The app and the website are now available in English, Nederlands, Deutsch, Français and Español. Pick one under Settings and more, or let Orbs follow your device.
@@ -172,7 +176,8 @@ A makeover: a cleaner look for the app and the website, your orbs always at hand
 - Documentation: arc42 architecture, ADRs, guides, contribution and security policies.
 - Project website on GitHub Pages with a landing page, the changelog and a live demo that runs on sample data in the browser.
 
-[Unreleased]: https://github.com/stijntersteege/orbs/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/stijntersteege/orbs/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/stijntersteege/orbs/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/stijntersteege/orbs/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/stijntersteege/orbs/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/stijntersteege/orbs/compare/v0.1.0...v0.2.0

@@ -106,7 +106,7 @@ Open **http://localhost:8080** and create the first account. A demo orb called *
 ### Just the container (SQLite)
 
 ```bash
-docker run -p 8080:8080 -v orbs-data:/data ghcr.io/stijntersteege/orbs:1.1.0
+docker run -p 8080:8080 -v orbs-data:/data ghcr.io/stijntersteege/orbs:1.2.0
 ```
 
 Or build it yourself: `docker build -t orbs . && docker run -p 8080:8080 -v orbs-data:/data orbs`.
