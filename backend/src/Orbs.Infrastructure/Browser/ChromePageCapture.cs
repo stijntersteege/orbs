@@ -57,12 +57,20 @@ internal sealed class ChromePageCapture(BrowserOptions options, NetworkPolicy po
                 throw new TimeoutException($"{address} took longer than {options.Timeout.TotalSeconds:0} seconds to load.");
             }
 
-            await output;
             if (!File.Exists(file))
             {
-                var detail = (await errors).Trim();
-                throw new InvalidOperationException($"The browser could not take a screenshot of {address}." +
-                                                    (detail.Length > 0 ? $" {detail.Split('\n')[^1].Trim()}" : string.Empty));
+                var said = await output + "\n" + await errors;
+                var detail = Explain(said);
+                if (said.Contains("No usable sandbox", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException(
+                        $"The browser ({executable}) cannot start its sandbox on this system. Use Google Chrome from its package, " +
+                        "or set Orbs:Browser:NoSandbox to true if this server runs only trusted work.");
+                }
+
+                throw new InvalidOperationException(
+                    $"The browser ({Path.GetFileName(executable)}, exit code {process.ExitCode}) could not take a screenshot of {address}." +
+                    (detail.Length > 0 ? $" It said: {detail}" : string.Empty));
             }
 
             return new PageCapture(await File.ReadAllBytesAsync(file, cancellationToken), width, height, address);
@@ -104,6 +112,16 @@ internal sealed class ChromePageCapture(BrowserOptions options, NetworkPolicy po
         yield return address.AbsoluteUri;
     }
 
+    /// <summary>The lines of the browser's output that say what went wrong, clipped. Chromium logs a lot of noise.</summary>
+    internal static string Explain(string output)
+    {
+        var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var telling = lines.Where(l => l.Contains("ERROR", StringComparison.Ordinal) || l.Contains("FATAL", StringComparison.Ordinal)
+                                       || l.Contains("sandbox", StringComparison.OrdinalIgnoreCase) || l.Contains("snap", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var text = string.Join(" | ", (telling.Length > 0 ? telling : lines).TakeLast(3));
+        return text.Length > 600 ? text[..600] : text;
+    }
+
     private static void TryDelete(DirectoryInfo folder)
     {
         try
@@ -124,7 +142,8 @@ internal sealed class ChromePageCapture(BrowserOptions options, NetworkPolicy po
 /// <summary>Which browser takes screenshots, from configuration or found on this machine.</summary>
 internal sealed record BrowserOptions(string? Executable, TimeSpan Timeout, bool NoSandbox)
 {
-    private static readonly string[] LinuxNames = ["chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "microsoft-edge"];
+    // Google Chrome first: Ubuntu's chromium is often a snap, whose private /tmp hides the screenshot from Orbs.
+    private static readonly string[] LinuxNames = ["google-chrome-stable", "google-chrome", "chromium", "chromium-browser", "microsoft-edge"];
 
     public static BrowserOptions From(IConfiguration configuration)
     {
@@ -174,9 +193,36 @@ internal sealed record BrowserOptions(string? Executable, TimeSpan Timeout, bool
         else
         {
             var path = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
-            candidates = LinuxNames.SelectMany(name => path.Select(dir => Path.Combine(dir, name)));
+            candidates = LinuxNames.SelectMany(name => path.Select(dir => Path.Combine(dir, name))).Where(f => File.Exists(f) && !IsSnap(f));
         }
 
         return candidates.FirstOrDefault(File.Exists);
+    }
+
+    /// <summary>
+    /// True for a snap browser, or a wrapper that starts one. Snaps get a private /tmp, so the browser would save the
+    /// screenshot where Orbs cannot see it.
+    /// </summary>
+    internal static bool IsSnap(string executable)
+    {
+        try
+        {
+            var target = new FileInfo(executable).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? executable;
+            if (target.StartsWith("/snap/", StringComparison.Ordinal) || target.EndsWith("/snap", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            // Ubuntu's chromium-browser is a small shell script that hands over to the snap.
+            using var file = File.OpenRead(target);
+            var head = new byte[Math.Min(4096, file.Length)];
+            file.ReadExactly(head);
+            var text = System.Text.Encoding.UTF8.GetString(head);
+            return text.StartsWith("#!", StringComparison.Ordinal) && text.Contains("snap", StringComparison.Ordinal);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 }

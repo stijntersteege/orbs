@@ -69,6 +69,35 @@ public class BrowsingTests
         (h, p).ShouldBe((host, port));
     }
 
+    [Fact]
+    public void A_failed_browser_is_explained_by_its_error_lines_not_its_noise()
+    {
+        const string output = "DevTools listening on ws://x\n[123:FATAL:zygote_host_impl_linux.cc] No usable sandbox!\nsome other line\n";
+
+        ChromePageCapture.Explain(output).ShouldBe("[123:FATAL:zygote_host_impl_linux.cc] No usable sandbox!");
+        ChromePageCapture.Explain("just one line").ShouldBe("just one line");
+    }
+
+    [Fact]
+    public void A_wrapper_script_that_starts_a_snap_is_skipped()
+    {
+        var folder = Directory.CreateTempSubdirectory("orbs-snap-");
+        try
+        {
+            var wrapper = Path.Combine(folder.FullName, "chromium-browser");
+            File.WriteAllText(wrapper, "#!/bin/sh\nexec /snap/bin/chromium \"$@\"\n");
+            var binary = Path.Combine(folder.FullName, "chrome");
+            File.WriteAllBytes(binary, [0x7F, 0x45, 0x4C, 0x46, 0, 0, 0]);
+
+            BrowserOptions.IsSnap(wrapper).ShouldBeTrue();
+            BrowserOptions.IsSnap(binary).ShouldBeFalse();
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     /// <summary>Takes a real screenshot of a page served here, when this machine has Chrome, Edge or Chromium.</summary>
     [Fact]
     public async Task A_browser_on_this_machine_takes_a_screenshot()
