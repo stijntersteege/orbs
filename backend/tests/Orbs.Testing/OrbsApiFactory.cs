@@ -58,6 +58,12 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
     /// <summary>What every RSS schedule sees.</summary>
     public FakeFeedReader Feeds { get; } = new();
 
+    /// <summary>The releases the update check sees, instead of GitHub.</summary>
+    public FakeReleaseFeed Releases { get; } = new();
+
+    /// <summary>Whether the server may look for updates (<c>Orbs:Updates:Check</c>).</summary>
+    public bool UpdateChecks { get; init; } = true;
+
     /// <summary>The in-memory MCP client every MCP server talks to in tests.</summary>
     public FakeMcpClient McpClient { get; } = new();
 
@@ -158,6 +164,7 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Orbs:SeedDemoData", SeedDemoData ? "true" : "false");
         builder.UseSetting("Orbs:ApiToken", ApiToken);
         builder.UseSetting("Orbs:Desktop:LaunchToken", DesktopLaunchToken);
+        builder.UseSetting("Orbs:Updates:Check", UpdateChecks ? "true" : "false");
         builder.UseSetting("Orbs:Jobs:Enabled", "false"); // tests run jobs by hand with JobRunner
         builder.UseSetting("Orbs:RateLimits:SignInPerMinute", SignInPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
@@ -178,6 +185,8 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IPushSender>(Push);
             services.RemoveAll<IFeedReader>();
             services.AddSingleton<IFeedReader>(Feeds);
+            services.RemoveAll<Orbs.Application.Updates.IReleaseFeed>();
+            services.AddSingleton<Orbs.Application.Updates.IReleaseFeed>(Releases);
             services.RemoveAll<IMcpClient>();
             services.AddSingleton<IMcpClient>(McpClient);
             services.AddScoped<IJobHandler, EchoJobHandler>();

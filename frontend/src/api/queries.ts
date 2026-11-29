@@ -17,6 +17,7 @@ import {
   orbsApi,
   providersApi,
   usersApi,
+  updatesApi,
 } from './endpoints'
 import type { SaveContextSourceRequest, SaveOrbRequest, SaveProviderRequest } from './types'
 
@@ -44,6 +45,7 @@ export const keys = {
   notifications: ['account', 'notifications'] as const,
   channels: ['channels'] as const,
   voice: ['voice'] as const,
+  updates: ['updates'] as const,
   channelKinds: ['channels', 'kinds'] as const,
   integrationKinds: ['integrations', 'kinds'] as const,
 }
@@ -198,3 +200,23 @@ export const useChannelKinds = () =>
 
 export const useVoiceStatus = () =>
   useQuery({ queryKey: keys.voice, queryFn: voiceApi.status, staleTime: 60_000 })
+
+/** Whether a newer Orbs is out. The server asks GitHub at most twice a day, so asking it often is cheap. */
+export const useUpdateStatus = (enabled: boolean) =>
+  useQuery({
+    queryKey: keys.updates,
+    queryFn: () => updatesApi.status(),
+    enabled,
+    staleTime: 60 * 60_000,
+    refetchInterval: 6 * 60 * 60_000,
+    retry: false,
+  })
+
+/** "Check now": asks the server to look again right away and shows the answer everywhere. */
+export function useCheckForUpdates() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => updatesApi.status(true),
+    onSuccess: (status) => client.setQueryData(keys.updates, status),
+  })
+}

@@ -21,6 +21,7 @@ import { LANGUAGES, resolveLanguage, type LanguagePreference } from '@/i18n'
 import type { ThemePreference } from '@/lib/settings'
 import { usePopover } from '@/lib/usePopover'
 import { SettingsDialog } from './SettingsDialog'
+import { UpdateNotice } from './UpdateNotice'
 import styles from './AppShell.module.css'
 
 type OrbTone = 'ok' | 'warn' | 'err'
@@ -281,6 +282,7 @@ export function AppShell({ background = [] }: { background?: RouteObject[] }) {
         ) : (
           <Outlet />
         )}
+        <UpdateNotice />
       </main>
     </div>
   )

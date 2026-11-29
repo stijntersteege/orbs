@@ -8,6 +8,7 @@ flowchart LR
   O -->|prompts with context| P[Model providers<br/>hosted or local]
   O -->|reads| S[Context sources<br/>notes, web pages, ...]
   A((Self-hoster)) -->|installs, configures| O
+  O -->|asks for the latest release| G[GitHub releases]
 ```
 
 | Partner | Exchanged |
@@ -16,6 +17,7 @@ flowchart LR
 | Model providers | Chat requests (system prompt with linked context + history) out; text fragments in. Model lists in. |
 | Context sources | Content in (text of a note, a web page). Orbs never write to sources. |
 | Self-hoster | Configuration (environment variables), backups, upgrades. |
+| GitHub releases | At most twice a day the server asks for the latest release (version, page, download links); nothing about people or data goes out. Off with `Orbs:Updates:Check=false`. |
 
 ## Technical context
 

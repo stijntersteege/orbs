@@ -53,17 +53,50 @@
     }
   },
   "nav": {
-    "account": { "label": "Mijn account", "hint": "Je naam, wachtwoord, passkeys en apparaten" },
-    "notifications": { "label": "Meldingen", "hint": "Pushmeldingen en stille uren" },
-    "general": { "label": "Algemeen", "hint": "Taal, thema, beweging en server" },
-    "orbs": { "label": "Orbs beheren", "hint": "Gezichten, instructies, verwijderen" },
-    "models": { "label": "Modellen", "hint": "Aanbieders en API-sleutels" },
-    "context": { "label": "Context", "hint": "Notities en webpagina's" },
-    "tools": { "label": "Tools", "hint": "Wat orbs kunnen doen, MCP-servers" },
-    "skills": { "label": "Vaardigheden", "hint": "Routines die elke orb kan volgen" },
-    "schedules": { "label": "Planningen", "hint": "Orbs die zelf aan het werk gaan" },
-    "channels": { "label": "Kanalen", "hint": "Telegram en andere apps" },
-    "people": { "label": "Personen", "hint": "Wie kan inloggen op deze server" }
+    "account": {
+      "label": "Mijn account",
+      "hint": "Je naam, wachtwoord, passkeys en apparaten"
+    },
+    "notifications": {
+      "label": "Meldingen",
+      "hint": "Pushmeldingen en stille uren"
+    },
+    "general": {
+      "label": "Algemeen",
+      "hint": "Taal, thema, beweging en server"
+    },
+    "orbs": {
+      "label": "Orbs beheren",
+      "hint": "Gezichten, instructies, verwijderen"
+    },
+    "models": {
+      "label": "Modellen",
+      "hint": "Aanbieders en API-sleutels"
+    },
+    "context": {
+      "label": "Context",
+      "hint": "Notities en webpagina's"
+    },
+    "tools": {
+      "label": "Tools",
+      "hint": "Wat orbs kunnen doen, MCP-servers"
+    },
+    "skills": {
+      "label": "Vaardigheden",
+      "hint": "Routines die elke orb kan volgen"
+    },
+    "schedules": {
+      "label": "Planningen",
+      "hint": "Orbs die zelf aan het werk gaan"
+    },
+    "channels": {
+      "label": "Kanalen",
+      "hint": "Telegram en andere apps"
+    },
+    "people": {
+      "label": "Personen",
+      "hint": "Wie kan inloggen op deze server"
+    }
   },
   "notFound": {
     "title": "Niets te zien",
@@ -328,17 +361,38 @@
     "enabled": "Ingeschakeld",
     "enabledHint": "Uitgeschakelde aanbieders worden nooit aangeroepen.",
     "presets": {
-      "openrouter": { "name": "OpenRouter", "hint": "Eén sleutel voor modellen van alle grote labs." },
-      "ollama": { "name": "Ollama", "hint": "Draai modellen op je eigen computer. Privé en gratis." },
-      "lmstudio": { "name": "LM Studio", "hint": "Lokale modellen met een desktopapp." },
-      "openai": { "name": "OpenAI", "hint": "GPT-modellen met je eigen sleutel." },
-      "anthropic": { "name": "Anthropic", "hint": "Claude-modellen, eigen API met toolgebruik." },
-      "gemini": { "name": "Google Gemini", "hint": "Gemini-modellen, eigen API met function calling." },
+      "openrouter": {
+        "name": "OpenRouter",
+        "hint": "Eén sleutel voor modellen van alle grote labs."
+      },
+      "ollama": {
+        "name": "Ollama",
+        "hint": "Draai modellen op je eigen computer. Privé en gratis."
+      },
+      "lmstudio": {
+        "name": "LM Studio",
+        "hint": "Lokale modellen met een desktopapp."
+      },
+      "openai": {
+        "name": "OpenAI",
+        "hint": "GPT-modellen met je eigen sleutel."
+      },
+      "anthropic": {
+        "name": "Anthropic",
+        "hint": "Claude-modellen, eigen API met toolgebruik."
+      },
+      "gemini": {
+        "name": "Google Gemini",
+        "hint": "Gemini-modellen, eigen API met function calling."
+      },
       "custom": {
         "name": "Eigen endpoint",
         "hint": "Elke OpenAI-compatibele URL: vLLM, LiteLLM, je eigen gateway."
       },
-      "echo": { "name": "Echo (demo)", "hint": "Herhaalt wat je zegt. Probeer Orbs zonder sleutel." }
+      "echo": {
+        "name": "Echo (demo)",
+        "hint": "Herhaalt wat je zegt. Probeer Orbs zonder sleutel."
+      }
     },
     "picker": {
       "loading": "Modellen laden…",
@@ -667,5 +721,30 @@
     "thinking": "Denkt na…",
     "sendFailed": "Versturen mislukt.",
     "loadFailed": "Laden mislukt."
+  },
+  "updates": {
+    "title": "Updates",
+    "current": "Je hebt Orbs {{version}}.",
+    "new": "Nieuwe versie",
+    "available": "Orbs {{version}} is beschikbaar",
+    "youHave": "Je hebt {{version}}.",
+    "upToDate": "Je hebt de nieuwste versie.",
+    "notChecked": "Nog niet gecontroleerd.",
+    "failed": "GitHub was niet bereikbaar om te controleren. Orbs probeert het later opnieuw.",
+    "off": "Deze server zoekt nooit naar updates (Orbs:Updates:Check staat uit).",
+    "checkedAt": "gecontroleerd {{when}}",
+    "automatic": "Automatisch naar updates zoeken",
+    "automaticHint": "Orbs vraagt GitHub een of twee keer per dag of er een nieuwe versie is, en toont dan een melding in de hoek. Er wordt niets over jou verstuurd. Staat dit uit, dan controleert Orbs alleen als je op Nu controleren drukt.",
+    "checkNow": "Nu controleren",
+    "checking": "Controleren…",
+    "download": "Downloaden",
+    "howTo": "Zo update je",
+    "whatsNew": "Wat is er nieuw",
+    "later": "Later",
+    "how": {
+      "desktop": "Installeer hem over deze versie heen; je orbs en chats blijven bewaard.",
+      "container": "Werk de server bij om hem te krijgen; je gegevens blijven bewaard.",
+      "server": "Werk de server bij om hem te krijgen; je gegevens blijven bewaard."
+    }
   }
 }

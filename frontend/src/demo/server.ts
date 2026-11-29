@@ -249,6 +249,18 @@ export class DemoServer {
         }
         throw new HttpError(400, 'Passwords and passkeys are not part of the live demo.')
 
+      case 'updates':
+        // The demo is always the newest version; it never asks GitHub.
+        return json({
+          enabled: true,
+          currentVersion: import.meta.env.VITE_ORBS_VERSION,
+          install: 'server',
+          latestVersion: import.meta.env.VITE_ORBS_VERSION,
+          updateAvailable: false,
+          checkedAt: new Date().toISOString(),
+          checkFailed: false,
+        })
+
       case 'voice':
         if (method === 'GET' && !id) return json({ canListen: false, canSpeak: false, voices: [] })
         throw new HttpError(

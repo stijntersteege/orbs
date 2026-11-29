@@ -43,6 +43,8 @@ public static class DependencyInjection
         services.AddScoped<IJobHandler, ContextSyncJob>();
         services.AddScoped<NotificationService>();
         services.AddScoped<Voice.VoiceService>();
+        services.AddSingleton<Updates.UpdateChecker>();
+        services.AddScoped<Updates.UpdateService>();
         services.AddScoped<ChannelService>();
         services.AddSingleton<ChannelRelay>();
         services.AddScoped<IJobHandler, NotificationJob>();
