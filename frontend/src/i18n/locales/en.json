@@ -721,7 +721,20 @@
     "usingTool": "Using {{tool}}…",
     "thinking": "Thinking…",
     "sendFailed": "Sending failed.",
-    "loadFailed": "Loading failed."
+    "loadFailed": "Loading failed.",
+    "mediaMissing": "The picture is no longer available.",
+    "mediaLoading": "Loading picture",
+    "mediaEnlarge": "Show full size",
+    "tools": {
+      "reading": "Reading {{site}}…",
+      "read": "Read {{site}}",
+      "screenshotting": "Taking a screenshot of {{site}}…",
+      "screenshot": "Took a screenshot of {{site}}",
+      "searching": "Searching for “{{query}}”…",
+      "searched": "Searched for “{{query}}”",
+      "failed": "failed",
+      "declined": "declined"
+    }
   },
   "updates": {
     "title": "Updates",

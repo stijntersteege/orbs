@@ -64,6 +64,9 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
     /// <summary>Whether the server may look for updates (<c>Orbs:Updates:Check</c>).</summary>
     public bool UpdateChecks { get; init; } = true;
 
+    /// <summary>The browser that takes screenshots in tests.</summary>
+    public FakePageCapture Browser { get; } = new();
+
     /// <summary>The model that waits for the test before it finishes a reply.</summary>
     public GatedModelAdapter Gated { get; } = new();
 
@@ -191,6 +194,8 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IFeedReader>(Feeds);
             services.RemoveAll<Orbs.Application.Updates.IReleaseFeed>();
             services.AddSingleton<Orbs.Application.Updates.IReleaseFeed>(Releases);
+            services.RemoveAll<IPageCapture>();
+            services.AddSingleton<IPageCapture>(Browser);
             services.RemoveAll<IMcpClient>();
             services.AddSingleton<IMcpClient>(McpClient);
             services.AddScoped<IJobHandler, EchoJobHandler>();

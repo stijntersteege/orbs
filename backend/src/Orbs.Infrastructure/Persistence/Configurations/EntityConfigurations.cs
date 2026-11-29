@@ -323,6 +323,21 @@ internal sealed class ContextFileConfiguration : IEntityTypeConfiguration<Contex
     }
 }
 
+internal sealed class ToolMediaConfiguration : IEntityTypeConfiguration<ToolMedia>
+{
+    public void Configure(EntityTypeBuilder<ToolMedia> builder)
+    {
+        builder.ToTable("tool_media");
+        builder.HasKey(m => m.Id);
+        builder.Property(m => m.Id).ValueGeneratedNever();
+        builder.HasIndex(m => m.OwnerId);
+        builder.Property(m => m.ContentType).HasMaxLength(100).IsRequired();
+        builder.Property(m => m.Caption).HasMaxLength(ToolMedia.MaxCaptionLength).IsRequired();
+        builder.Property(m => m.Data).IsRequired();
+        builder.Ignore(m => m.Link);
+    }
+}
+
 internal sealed class ScheduleConfiguration : IEntityTypeConfiguration<Schedule>
 {
     public void Configure(EntityTypeBuilder<Schedule> builder)

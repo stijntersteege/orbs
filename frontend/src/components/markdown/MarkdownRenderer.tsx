@@ -1,7 +1,9 @@
 import { useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react'
-import ReactMarkdown, { type Components } from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform, type Components } from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
+import { MediaImage } from '@/components/media/MediaImage'
+import { mediaId } from '@/components/media/media'
 import styles from './markdown.module.css'
 
 /** A code block with its language and a button that copies the code. */
@@ -42,8 +44,11 @@ const components: Components = {
     </a>
   ),
   // Pictures from replies are links, not loaded: no tracking pixels, and the strict CSP stays as it is.
+  // Only pictures Orbs' own tools made (media:{id}, such as screenshots) are shown.
   img: ({ src, alt }) =>
-    typeof src === 'string' ? (
+    typeof src === 'string' && mediaId(src) ? (
+      <MediaImage id={mediaId(src)!} alt={alt ?? ''} />
+    ) : typeof src === 'string' ? (
       <a href={src} target="_blank" rel="noopener noreferrer nofollow">
         {alt || src}
       </a>
@@ -54,6 +59,9 @@ const components: Components = {
     </div>
   ),
 }
+
+/** Safe addresses only, plus media: pictures that tools made. */
+const keepMedia = (url: string) => (mediaId(url) ? url : defaultUrlTransform(url))
 
 /**
  * Renders Markdown written by orbs or people: headings, lists, tables, task lists, quotes and highlighted code.
@@ -72,6 +80,7 @@ export default function MarkdownRenderer({
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[[rehypeHighlight, { detect: false }]]}
         components={components}
+        urlTransform={keepMedia}
       >
         {children}
       </ReactMarkdown>

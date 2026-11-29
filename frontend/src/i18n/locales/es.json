@@ -721,7 +721,20 @@
     "usingTool": "Usando {{tool}}…",
     "thinking": "Pensando…",
     "sendFailed": "No se pudo enviar.",
-    "loadFailed": "No se pudo cargar."
+    "loadFailed": "No se pudo cargar.",
+    "mediaMissing": "La imagen ya no está disponible.",
+    "mediaLoading": "Cargando imagen",
+    "mediaEnlarge": "Ver a tamaño completo",
+    "tools": {
+      "reading": "Leyendo {{site}}…",
+      "read": "{{site}} leído",
+      "screenshotting": "Haciendo captura de {{site}}…",
+      "screenshot": "Captura de {{site}} hecha",
+      "searching": "Buscando «{{query}}»…",
+      "searched": "Buscado «{{query}}»",
+      "failed": "falló",
+      "declined": "rechazado"
+    }
   },
   "updates": {
     "title": "Actualizaciones",

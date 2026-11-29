@@ -60,6 +60,10 @@ Web pages, feeds and push endpoints, plus model providers, apps, channels and MC
 
 | Key | Default | Description |
 | --- | --- | --- |
+| `Orbs:Browser:Enabled` | `true` | Lets orbs take screenshots of web pages with a Chromium browser on the server (Chrome, Edge or Chromium, found by itself). The browser goes through the network rules above. Without a browser the screenshot tool is not offered; reading pages works anyway. |
+| `Orbs:Browser:Path` | found by itself | The browser to use for screenshots, such as `/usr/bin/chromium`. |
+| `Orbs:Browser:TimeoutSeconds` | `30` | How long a page may take to load for a screenshot. |
+| `Orbs:Browser:NoSandbox` | `true` when running as root on Linux | Starts Chromium without its sandbox, which it needs as root (as in most containers). |
 | `Orbs:Mcp:AllowStdio` | `false` | Lets admins add local (stdio) MCP servers, which run a command on the Orbs server. HTTP MCP servers always work. |
 | `Orbs:Jobs:Enabled` | `true` | The background worker that runs schedules, syncs web pages, polls channels and sends notifications. |
 | `Orbs:Jobs:PollSeconds` | `5` | How often the worker looks for due work. |

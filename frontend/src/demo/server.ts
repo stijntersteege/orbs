@@ -307,6 +307,10 @@ export class DemoServer {
       case 'skills':
         return this.skills(method, id, action, body)
 
+      // The demo cannot browse the web, so it never has screenshots to show.
+      case 'media':
+        throw new HttpError(404, 'The live demo keeps no pictures.')
+
       case 'memories':
         if (method === 'PUT') return json(this.editMemory(id!, body))
         if (method === 'DELETE') {

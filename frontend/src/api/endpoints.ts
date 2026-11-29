@@ -164,6 +164,11 @@ export const conversationsApi = {
   },
 }
 
+/** Pictures that tools made, such as screenshots. Tool results and replies point to them as `media:{id}`. */
+export const mediaApi = {
+  get: async (id: string) => (await request(`/api/media/${id}`)).blob(),
+}
+
 export const authApi = {
   status: () => http.get<AuthStatus>('/api/auth/status'),
   setup: (body: { email: string; displayName?: string; password: string }) =>

@@ -721,7 +721,20 @@
     "usingTool": "Utilise {{tool}}…",
     "thinking": "Réflexion…",
     "sendFailed": "L'envoi a échoué.",
-    "loadFailed": "Le chargement a échoué."
+    "loadFailed": "Le chargement a échoué.",
+    "mediaMissing": "L’image n’est plus disponible.",
+    "mediaLoading": "Chargement de l’image",
+    "mediaEnlarge": "Afficher en grand",
+    "tools": {
+      "reading": "Lecture de {{site}}…",
+      "read": "{{site}} lu",
+      "screenshotting": "Capture d’écran de {{site}}…",
+      "screenshot": "Capture d’écran de {{site}} prise",
+      "searching": "Recherche de « {{query}} »…",
+      "searched": "Recherché « {{query}} »",
+      "failed": "échec",
+      "declined": "refusé"
+    }
   },
   "updates": {
     "title": "Mises à jour",

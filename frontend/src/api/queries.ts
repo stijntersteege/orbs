@@ -18,6 +18,7 @@ import {
   providersApi,
   usersApi,
   updatesApi,
+  mediaApi,
 } from './endpoints'
 import type { SaveContextSourceRequest, SaveOrbRequest, SaveProviderRequest } from './types'
 
@@ -48,6 +49,7 @@ export const keys = {
   updates: ['updates'] as const,
   channelKinds: ['channels', 'kinds'] as const,
   integrationKinds: ['integrations', 'kinds'] as const,
+  media: (id: string) => ['media', id] as const,
 }
 
 export const useOrbs = () => useQuery({ queryKey: keys.orbs, queryFn: orbsApi.list })
@@ -220,3 +222,12 @@ export function useCheckForUpdates() {
     onSuccess: (status) => client.setQueryData(keys.updates, status),
   })
 }
+
+/** A picture a tool made, such as a screenshot. It never changes, so it is fetched once. */
+export const useMedia = (id: string) =>
+  useQuery({
+    queryKey: keys.media(id),
+    queryFn: () => mediaApi.get(id),
+    staleTime: Infinity,
+    gcTime: 10 * 60_000,
+  })
