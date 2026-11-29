@@ -1,9 +1,12 @@
 // Device-local preferences. Nothing here is sent anywhere except the API token, to your own server.
+import type { LanguagePreference } from '@/i18n'
 
 export type ThemePreference = 'system' | 'dark' | 'light'
 
 export interface Settings {
   theme: ThemePreference
+  /** Interface language. "system" follows the browser or phone. */
+  language: LanguagePreference
   animations: boolean
   /** Base URL of the Orbs server. Empty means "same origin as this page". */
   serverUrl: string
@@ -22,6 +25,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
+  language: 'system',
   animations: true,
   serverUrl: '',
   apiToken: '',

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useModels } from '@/api/queries'
 import type { ModelRef, Provider } from '@/api/types'
@@ -26,6 +27,7 @@ function ProviderModels({
   value: ModelRef | undefined
   pick: (ref: ModelRef) => void
 }) {
+  const { t } = useTranslation()
   const models = useModels(provider.id)
   const ids = models.data?.map((m) => m.id) ?? []
   if (provider.defaultModel && !ids.includes(provider.defaultModel)) ids.unshift(provider.defaultModel)
@@ -39,7 +41,9 @@ function ProviderModels({
   return (
     <div className={styles.modelGroup}>
       <span className={styles.modelGroupLabel}>{provider.name}</span>
-      {models.isPending && ids.length === 0 && <span className={styles.modelEmpty}>Loading models…</span>}
+      {models.isPending && ids.length === 0 && (
+        <span className={styles.modelEmpty}>{t('models.picker.loading')}</span>
+      )}
       {shown.slice(0, 60).map((id) => {
         const selected = value?.providerId === provider.id && value.model === id
         return (
@@ -52,13 +56,15 @@ function ProviderModels({
             onClick={() => pick({ providerId: provider.id, model: id })}
           >
             <span className={styles.modelName}>{id}</span>
-            {id === provider.defaultModel && <span className={styles.modelTag}>default</span>}
+            {id === provider.defaultModel && (
+              <span className={styles.modelTag}>{t('models.picker.default')}</span>
+            )}
             {selected && <Icon name="check" size={16} />}
           </button>
         )
       })}
       {shown.length > 60 && (
-        <span className={styles.modelEmpty}>{shown.length - 60} more. Type to narrow the list.</span>
+        <span className={styles.modelEmpty}>{t('models.picker.more', { count: shown.length - 60 })}</span>
       )}
     </div>
   )
@@ -66,6 +72,7 @@ function ProviderModels({
 
 /** The main control of a chat: which model answers. */
 export function ModelPicker({ providers, value, answeredWith, onChange, disabled }: ModelPickerProps) {
+  const { t } = useTranslation()
   const [filter, setFilter] = useState('')
   const popover = usePopover()
   const enabled = providers.filter((p) => p.isEnabled)
@@ -74,14 +81,15 @@ export function ModelPicker({ providers, value, answeredWith, onChange, disabled
     return (
       <Link to="/models" className={styles.modelTrigger}>
         <span className={styles.modelDot} data-off="true" />
-        Connect a model
+        {t('orbs.connectModel')}
         <Icon name="chevron" size={16} />
       </Link>
     )
   }
 
   const provider = enabled.find((p) => p.id === value?.providerId)
-  const label = value?.model ?? (answeredWith ? `Auto · ${answeredWith}` : 'Auto')
+  const auto = t('models.picker.auto')
+  const label = value?.model ?? (answeredWith ? `${auto} · ${answeredWith}` : auto)
 
   const close = popover.close
 
@@ -92,7 +100,7 @@ export function ModelPicker({ providers, value, answeredWith, onChange, disabled
         className={styles.modelTrigger}
         aria-expanded={popover.open}
         aria-haspopup="true"
-        aria-label={`Model: ${label}`}
+        aria-label={t('models.picker.label', { model: label })}
         onClick={popover.toggle}
         disabled={disabled}
       >
@@ -105,15 +113,15 @@ export function ModelPicker({ providers, value, answeredWith, onChange, disabled
         <div className={[styles.popover, styles.alignStart, styles.below].join(' ')}>
           <div className={styles.modelMenu}>
             <label className={styles.modelSearch}>
-              <span className="visually-hidden">Search models</span>
+              <span className="visually-hidden">{t('models.picker.search')}</span>
               <input
                 autoFocus
                 value={filter}
-                placeholder="Search models"
+                placeholder={t('models.picker.search')}
                 onChange={(e) => setFilter(e.target.value)}
               />
             </label>
-            <div className={styles.modelList} role="menu" aria-label="Models">
+            <div className={styles.modelList} role="menu" aria-label={t('nav.models.label')}>
               {!filter && (
                 <button
                   type="button"
@@ -126,8 +134,8 @@ export function ModelPicker({ providers, value, answeredWith, onChange, disabled
                   }}
                 >
                   <span className={styles.modelName}>
-                    Auto
-                    <span className={styles.modelHint}>The first connected provider picks</span>
+                    {auto}
+                    <span className={styles.modelHint}>{t('models.picker.autoHint')}</span>
                   </span>
                   {!value && <Icon name="check" size={16} />}
                 </button>
@@ -146,7 +154,7 @@ export function ModelPicker({ providers, value, answeredWith, onChange, disabled
               ))}
             </div>
             <Link to="/models" className={styles.modelManage}>
-              <Icon name="plus" size={16} /> Connect another provider
+              <Icon name="plus" size={16} /> {t('models.picker.another')}
             </Link>
           </div>
         </div>

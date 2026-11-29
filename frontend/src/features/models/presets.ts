@@ -2,8 +2,12 @@
  * Friendly starting points for common providers. Pure data: the server only knows
  * adapter kinds, so adding a preset never needs a backend change.
  */
+export type PresetId =
+  'openrouter' | 'ollama' | 'lmstudio' | 'openai' | 'anthropic' | 'gemini' | 'custom' | 'echo'
+
+/** `name` and `hint` are the English defaults; the interface shows models.presets.<id> from the language files. */
 export interface ProviderPreset {
-  id: string
+  id: PresetId
   name: string
   kind: string
   baseUrl?: string

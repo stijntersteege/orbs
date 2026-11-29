@@ -58,7 +58,8 @@ Fonts are bundled with the app (Fontsource), so nothing loads from third-party s
 
 The app has three columns, like the product preview on the website:
 
-- **Your orbs** on the left, always visible. A dot shows if everything an orb reads is ready (green), still syncing (amber) or failed (red). **New orb** sits at the end of the list. Models, Context, Manage orbs and Settings sit behind one **Settings and more** menu at the bottom.
+- **Your orbs** on the left, always visible. A dot shows if everything an orb reads is ready (green), still syncing (amber) or failed (red). **New orb** sits at the end of the list. **Settings and more** at the bottom opens a short menu: **Settings**, **Language** and a light, dark or automatic **Theme**.
+- **Settings** open in one window over the chat, with a sidebar in three groups: *You* (My account, Notifications, General), *Orbs* (Manage orbs, Models, Context, Tools, Skills, Schedules, Channels) and, for admins, *This server* (People). Every section keeps its own address, so links and the back button work; Escape or the close button returns to the chat.
 - **The chat** in the middle. The header shows the orb, its model picker (one click to switch models) and the sources it can read. Earlier chats with this orb are under **Chats**, so the screen stays simple.
 - **Activity** on the right: for every reply, which sources the orb read and which model and provider wrote it, and how long it took. Each answer also lists the sources it read. Below that, everything the orb can read.
 

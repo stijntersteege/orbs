@@ -1,4 +1,5 @@
 // Shared page chrome for the website: header, footer, policy sidebar and the HTML document.
+import { LANGUAGES, prefixOf, translator } from './i18n.mjs'
 import { orb } from './orb.mjs'
 
 export const REPO = 'https://github.com/stijntersteege/orbs'
@@ -26,6 +27,7 @@ const ICONS = {
   shield: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
 }
 
 /** An inline stroke icon. Decorative unless a label is given. */
@@ -33,68 +35,86 @@ export function icon(name, size = 18) {
   return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`
 }
 
+/** Header links: [text key, link, link on the home page itself, 'root' for pages that are English only]. */
 const NAV = [
-  ['Ideas', '#jobs', '#jobs'],
-  ['What it does', '#features', '#features'],
-  ['AI models', '#models', '#models'],
-  ['Help', 'docs/guides/desktop-app/'],
-  ['Open source', 'open-source/'],
+  ['chrome.nav.ideas', '#jobs', '#jobs'],
+  ['chrome.nav.features', '#features', '#features'],
+  ['chrome.nav.models', '#models', '#models'],
+  ['chrome.nav.help', 'docs/guides/desktop-app/', null, 'root'],
+  ['chrome.nav.openSource', 'open-source/'],
 ]
 
-function header(root, current) {
-  const links = NAV.map(([label, href, homeHref]) => {
-    const target = current === 'home' && homeHref ? homeHref : `${root}${href}`
-    const active = current && current !== 'home' && href.startsWith(current) ? ' aria-current="page"' : ''
-    return `<a href="${target}"${active}>${label}</a>`
+/** Links to this page in every language. Pages that are English only link to each language's home instead. */
+function languageMenu({ root, lang, page, t }) {
+  const items = LANGUAGES.map(({ code, name }) => {
+    const href = `${root}${prefixOf(code)}${page ?? ''}`
+    const current = code === lang ? ' aria-current="true"' : ''
+    return `<a href="${href}" hreflang="${code}" lang="${code}" data-lang="${code}"${current}>${escapeHtml(name)}</a>`
   }).join('')
-  return `<a class="announce" href="${root}get/">New: Orbs for Windows and Mac. <span>Download it free →</span></a>
+  const note = page === undefined ? `<span class="lang-note">${escapeHtml(t('chrome.englishOnly'))}</span>` : ''
+  const label = escapeHtml(t('chrome.language'))
+  return `<details class="lang-menu">
+        <summary aria-label="${label}" title="${label}">${icon('globe', 17)}<span class="lang-code">${lang.toUpperCase()}</span></summary>
+        <div class="lang-list">${note}${items}</div>
+      </details>`
+}
+
+function header(ctx) {
+  const { root, home, current, t } = ctx
+  const links = NAV.map(([key, href, homeHref, base]) => {
+    const target = current === 'home' && homeHref ? homeHref : `${base === 'root' ? root : home}${href}`
+    const active = current && current !== 'home' && href.startsWith(current) ? ' aria-current="page"' : ''
+    return `<a href="${target}"${active}>${t(key)}</a>`
+  }).join('')
+  return `<a class="announce" href="${home}get/">${t('chrome.announce')}</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="${root}">${orb({ eyes: 'dots', accessory: 'none', blush: false, glow: false, size: 30 })}<span>orbs</span></a>
-    <nav class="main-nav" aria-label="Main">${links}</nav>
+    <a class="brand" href="${home}">${orb({ eyes: 'dots', accessory: 'none', blush: false, glow: false, size: 30 })}<span>orbs</span></a>
+    <nav class="main-nav" aria-label="${escapeHtml(t('chrome.nav.label'))}">${links}</nav>
     <div class="header-actions">
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch between light and dark mode">${icon('sun', 18).replace('class="icon"', 'class="icon icon-sun"')}${icon('moon', 18).replace('class="icon"', 'class="icon icon-moon"')}</button>
-      <a class="v2-btn v2-btn-small v2-btn-quiet ghost" href="${REPO}">${icon('star', 15)}Star on GitHub</a>
-      <a class="v2-btn v2-btn-small v2-btn-solid" href="${root}get/">${icon('download', 15)}Download</a>
+      ${languageMenu(ctx)}
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="${escapeHtml(t('chrome.themeToggle'))}" data-label-light="${escapeHtml(t('chrome.toLight'))}" data-label-dark="${escapeHtml(t('chrome.toDark'))}">${icon('sun', 18).replace('class="icon"', 'class="icon icon-sun"')}${icon('moon', 18).replace('class="icon"', 'class="icon icon-moon"')}</button>
+      <a class="v2-btn v2-btn-small v2-btn-quiet ghost" href="${REPO}">${icon('star', 15)}${t('chrome.star')}</a>
+      <a class="v2-btn v2-btn-small v2-btn-solid" href="${home}get/">${icon('download', 15)}${t('chrome.download')}</a>
     </div>
   </div>
 </header>`
 }
 
-function footer(root) {
+function footer({ root, home, t }) {
   const col = (title, links) =>
-    `<nav class="footer-col" aria-label="${title}"><span class="footer-title">${title}</span>${links
-      .map(([label, href]) => `<a href="${href.startsWith('http') ? href : root + href}">${label}</a>`)
+    `<nav class="footer-col" aria-label="${escapeHtml(title)}"><span class="footer-title">${title}</span>${links
+      .map(([label, href]) => `<a href="${href}">${label}</a>`)
       .join('')}</nav>`
   return `<footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-cols">
       <div class="footer-about">
         <span class="footer-brand">orbs</span>
-        <p>Your own AI helpers, right on your computer.</p>
+        <p>${t('chrome.footer.tagline')}</p>
       </div>
-      ${col('Orbs', [
-        ['Download', 'get/'],
-        ['Live demo', 'demo/'],
-        ['Help', 'docs/guides/desktop-app/'],
-        ["What's new", 'changelog/'],
+      ${col(t('chrome.footer.orbs'), [
+        [t('chrome.download'), `${home}get/`],
+        [t('chrome.footer.liveDemo'), `${root}demo/`],
+        [t('chrome.nav.help'), `${root}docs/guides/desktop-app/`],
+        [t('chrome.footer.whatsNew'), `${root}changelog/`],
       ])}
-      ${col('Open source', [
+      ${col(t('chrome.footer.openSource'), [
         ['GitHub', REPO],
-        ['Contribute', 'open-source/'],
-        ['Docs', 'docs/'],
-        ['License', 'license/'],
-        ['Security', 'security/'],
+        [t('chrome.footer.contribute'), `${home}open-source/`],
+        [t('chrome.footer.docs'), `${root}docs/`],
+        [t('chrome.footer.license'), `${root}license/`],
+        [t('chrome.footer.security'), `${root}security/`],
       ])}
-      ${col('Legal', [
-        ['Privacy', 'privacy/'],
-        ['Code of conduct', 'code-of-conduct/'],
-        ['Contributing', 'contributing/'],
+      ${col(t('chrome.footer.legal'), [
+        [t('chrome.footer.privacy'), `${root}privacy/`],
+        [t('chrome.footer.conduct'), `${root}code-of-conduct/`],
+        [t('chrome.footer.contributing'), `${root}contributing/`],
       ])}
     </div>
     <div class="footer-bottom">
-      <span>© 2026 Orbs contributors · <a href="${root}license/">MIT License</a></span>
-      <span>Made with <span role="img" aria-label="love">❤️</span> by <a href="https://stijntersteege.nl/">Stijn ter Steege</a></span>
+      <span>© 2026 Orbs contributors · <a href="${root}license/">${t('chrome.footer.mit')}</a></span>
+      <span>${t('chrome.footer.madeWith')} <a href="https://stijntersteege.nl/">Stijn ter Steege</a></span>
     </div>
   </div>
 </footer>`
@@ -120,8 +140,23 @@ export function policyNav(root, active) {
 </nav>`
 }
 
-/** A whole HTML document. `current` marks the active main-nav item ('home', 'docs/', ...). */
-export function layout({ title, description, body, root, current, mermaid = false }) {
+/**
+ * A whole HTML document. `current` marks the active main-nav item ('home', 'docs/', ...).
+ * `lang` is the page's language. `page` is its path inside a language ('', 'get/', ...) when the page exists in
+ * every language; it is left out for pages that are English only (docs, changelog, policies).
+ * `siteUrl`, when known, makes the links between the language versions absolute, as search engines expect.
+ */
+export function layout({ title, description, body, root, current, mermaid = false, lang = 'en', page, siteUrl = '' }) {
+  const t = translator(lang)
+  const ctx = { root, home: `${root}${prefixOf(lang)}`, current, t, lang, page }
+  const base = siteUrl || root
+  const alternates =
+    page === undefined
+      ? ''
+      : [...LANGUAGES.map(({ code }) => [code, `${base}${prefixOf(code)}${page}`]), ['x-default', `${base}${page}`]]
+          .map(([code, href]) => `\n    <link rel="alternate" hreflang="${code}" href="${href}" />`)
+          .join('')
+  const ogLocale = LANGUAGES.find((l) => l.code === lang)?.locale ?? 'en_US'
   // Diagrams render in the current theme and re-render when the switch changes it.
   const mermaidScript = mermaid
     ? `<script src="${root}assets/mermaid.min.js"></script>
@@ -145,33 +180,40 @@ export function layout({ title, description, body, root, current, mermaid = fals
     </script>`
     : ''
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="${escapeHtml(description)}" />
     <meta name="theme-color" content="#0B0A12" />
-    <script>
-      // Apply a stored light/dark choice before the page paints (shared with the live demo).
-      try {
-        const theme = JSON.parse(localStorage.getItem('orbs.settings.v1') || '{}').theme
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
-      } catch {}
-    </script>
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="${ogLocale}" />${alternates}
+    <script>
+      // Apply a stored light/dark choice before the page paints (shared with the live demo).
+      try {
+        const settings = JSON.parse(localStorage.getItem('orbs.settings.v1') || '{}')
+        if (settings.theme === 'light' || settings.theme === 'dark') document.documentElement.dataset.theme = settings.theme
+        // A language picked on this site or in the live demo: go to that version of this page, if there is one.
+        const lang = settings.language
+        if (lang && lang !== 'system' && lang !== document.documentElement.lang) {
+          const other = document.querySelector('link[rel="alternate"][hreflang="' + lang + '"]')
+          if (other) location.replace(other.href)
+        }
+      } catch {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="${root}favicon.svg" />
     <link rel="stylesheet" href="${root}style.css" />
     <title>${escapeHtml(title)}</title>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
-    ${header(root, current)}
+    <a class="skip" href="#main">${t('chrome.skip')}</a>
+    ${header(ctx)}
     <main id="main">
 ${body}
     </main>
-    ${footer(root)}
+    ${footer(ctx)}
     <script src="${root}theme.js" defer></script>
     <script src="${root}download.js" defer></script>
     ${mermaidScript}

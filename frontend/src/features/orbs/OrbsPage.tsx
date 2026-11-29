@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { orbsApi } from '@/api/endpoints'
 import { keys, useContextSources, useOrbs, useProviders } from '@/api/queries'
@@ -7,10 +8,10 @@ import { Orb } from '@/components/orb/Orb'
 import { ORB_WASH } from '@/components/orb/palette'
 import { ButtonLink, Chip, EmptyState, ErrorNotice, FileButton, PageHeader, Spinner } from '@/components/ui'
 import { Icon } from '@/components/ui/icons'
-import { plural } from '@/lib/format'
 import styles from './orbs.module.css'
 
 function OrbCard({ orb }: { orb: OrbModel }) {
+  const { t } = useTranslation()
   return (
     <li className={styles.card}>
       <Link to={`/orbs/${orb.id}/chat`} className={styles.cardLink}>
@@ -24,10 +25,14 @@ function OrbCard({ orb }: { orb: OrbModel }) {
       </Link>
       <div className={styles.cardMeta}>
         <Chip tone={orb.contextSourceIds.length > 0 ? 'ok' : 'neutral'}>
-          {plural(orb.contextSourceIds.length, 'source')}
+          {t('orbs.sources', { count: orb.contextSourceIds.length })}
         </Chip>
-        <Chip tone="mono">{orb.model?.model ?? 'auto'}</Chip>
-        <Link to={`/orbs/${orb.id}`} className={styles.editLink} aria-label={`Set up ${orb.name}`}>
+        <Chip tone="mono">{orb.model?.model ?? t('orbs.auto')}</Chip>
+        <Link
+          to={`/orbs/${orb.id}`}
+          className={styles.editLink}
+          aria-label={t('orbs.setUp', { name: orb.name })}
+        >
           <Icon name="edit" size={18} />
         </Link>
       </div>
@@ -37,6 +42,7 @@ function OrbCard({ orb }: { orb: OrbModel }) {
 
 /** Home: every orb at a glance, plus a quick way to make a new one. */
 export function OrbsPage() {
+  const { t } = useTranslation()
   const orbs = useOrbs()
   const providers = useProviders()
   const sources = useContextSources()
@@ -48,7 +54,7 @@ export function OrbsPage() {
       try {
         template = JSON.parse(await file.text())
       } catch {
-        throw new Error('This file is not an orb template.')
+        throw new Error(t('orbs.notTemplate'))
       }
       return orbsApi.importTemplate(template)
     },
@@ -59,15 +65,15 @@ export function OrbsPage() {
   })
 
   const summary = [
-    plural(orbs.data?.length ?? 0, 'orb'),
-    `${plural(sources.data?.length ?? 0, 'source')} connected`,
-    plural(providers.data?.length ?? 0, 'provider'),
+    t('orbs.summary.orbs', { count: orbs.data?.length ?? 0 }),
+    t('orbs.summary.sources', { count: sources.data?.length ?? 0 }),
+    t('orbs.summary.providers', { count: providers.data?.length ?? 0 }),
   ].join(' · ')
 
   return (
     <>
       <PageHeader
-        title="Your orbs"
+        title={t('shell.yourOrbs')}
         subtitle={summary}
         actions={
           <>
@@ -76,10 +82,10 @@ export function OrbsPage() {
               onFile={(file) => importTemplate.mutate(file)}
               disabled={importTemplate.isPending}
             >
-              Import orb
+              {t('orbs.import')}
             </FileButton>
             <ButtonLink to="/orbs/new" variant="primary">
-              <Icon name="plus" size={18} /> New orb
+              <Icon name="plus" size={18} /> {t('shell.newOrb')}
             </ButtonLink>
           </>
         }
@@ -89,11 +95,11 @@ export function OrbsPage() {
       {providers.data && providers.data.length === 0 && (
         <div className={styles.banner}>
           <div>
-            <h2>Give your orbs a brain</h2>
-            <p>Connect a model provider: a hosted API, a local runtime or any OpenAI-compatible endpoint.</p>
+            <h2>{t('orbs.brainTitle')}</h2>
+            <p>{t('orbs.brainBody')}</p>
           </div>
           <ButtonLink to="/models" variant="primary">
-            Connect a model
+            {t('orbs.connectModel')}
           </ButtonLink>
         </div>
       )}
@@ -104,23 +110,23 @@ export function OrbsPage() {
       {orbs.data?.length === 0 && (
         <EmptyState>
           <Orb size={96} appearance={{ eyes: 'sleepy' }} />
-          <p>No orbs yet. Pick what it knows, a brain and a face. Takes a minute.</p>
+          <p>{t('orbs.empty')}</p>
           <ButtonLink to="/orbs/new" variant="primary">
-            Create your first orb
+            {t('orbs.createFirst')}
           </ButtonLink>
         </EmptyState>
       )}
 
       {orbs.data && orbs.data.length > 0 && (
-        <ul className={styles.grid} aria-label="Orbs">
+        <ul className={styles.grid} aria-label={t('orbs.listLabel')}>
           {orbs.data.map((orb) => (
             <OrbCard key={orb.id} orb={orb} />
           ))}
           <li>
             <Link to="/orbs/new" className={styles.newCard}>
               <Icon name="plus" size={28} />
-              <span className={styles.cardName}>New orb</span>
-              <span className={styles.cardDescription}>Pick what it knows, a brain and a face.</span>
+              <span className={styles.cardName}>{t('shell.newOrb')}</span>
+              <span className={styles.cardDescription}>{t('orbs.newHint')}</span>
             </Link>
           </li>
         </ul>

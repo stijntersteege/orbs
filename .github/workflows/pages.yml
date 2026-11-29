@@ -45,6 +45,8 @@ jobs:
         env:
           # "/orbs/" on github.io, "/" once a custom domain is set up.
           SITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          # Full address of the site, for the links between the language versions of a page.
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

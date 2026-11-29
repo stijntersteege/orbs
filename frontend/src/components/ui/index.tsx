@@ -8,6 +8,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react'
 import { Link, type LinkProps } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import styles from './ui.module.css'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
@@ -76,6 +77,7 @@ export function FileButton({
  * The form gets `close` to call once it has done its job.
  */
 export function Reveal({ label, children }: { label: string; children: (close: () => void) => ReactNode }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   if (!open)
     return (
@@ -88,7 +90,7 @@ export function Reveal({ label, children }: { label: string; children: (close: (
       {children(() => setOpen(false))}
       <div>
         <Button small variant="ghost" onClick={() => setOpen(false)}>
-          Cancel
+          {t('common.cancel')}
         </Button>
       </div>
     </div>
@@ -242,8 +244,9 @@ export function EmptyState({ children }: { children: ReactNode }) {
 }
 
 export function ErrorNotice({ error }: { error: unknown }) {
+  const { t } = useTranslation()
   if (!error) return null
-  const message = error instanceof Error ? error.message : 'Something went wrong.'
+  const message = error instanceof Error ? error.message : t('common.somethingWrong')
   return (
     <p role="alert" className={styles.notice}>
       {message}
@@ -251,8 +254,9 @@ export function ErrorNotice({ error }: { error: unknown }) {
   )
 }
 
-export function Spinner({ label = 'Loading' }: { label?: string }) {
-  return <output aria-label={label} className={styles.spinner} />
+export function Spinner({ label }: { label?: string }) {
+  const { t } = useTranslation()
+  return <output aria-label={label ?? t('common.loading')} className={styles.spinner} />
 }
 
 interface ChoiceProps<T extends string> {

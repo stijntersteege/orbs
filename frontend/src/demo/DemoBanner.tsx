@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from 'react-i18next'
 import { DEMO_STORAGE_KEY, IS_DEMO, REPOSITORY_URL } from './mode'
 import styles from './DemoBanner.module.css'
 
@@ -12,19 +13,19 @@ function reset() {
 
 /** Tells people they are in the live demo. Renders nothing in real installs. */
 export function DemoBanner() {
+  const { t } = useTranslation()
   if (!IS_DEMO) return null
   return (
     <div className={styles.banner} role="note">
       <span>
-        <strong>Live demo.</strong> Sample data, replies from the Echo provider, and everything stays in your
-        browser.
+        <Trans i18nKey="demo.banner" components={{ strong: <strong /> }} />
       </span>
       <span className={styles.actions}>
         <button type="button" className={styles.link} onClick={reset}>
-          Reset demo
+          {t('demo.reset')}
         </button>
         <a className={styles.link} href={REPOSITORY_URL}>
-          Get Orbs
+          {t('demo.get')}
         </a>
       </span>
     </div>

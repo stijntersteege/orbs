@@ -5,6 +5,9 @@
 //
 //   node site/build.mjs <output-dir> [demo-dir] [--check]
 //
+// The landing, download and open-source pages are built once per language (site/locales, lib/i18n.mjs);
+// docs, changelog and policies come from the English Markdown in the repository.
+//
 // The live demo (frontend `pnpm build:demo`) is copied to <output-dir>/demo when given.
 // The build fails when a relative link in the docs or changelog points at a file that does not exist,
 // so broken links are caught in CI before they reach the website.
@@ -14,6 +17,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { dirname, join, posix, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Marked } from 'marked'
+import { LANGUAGES, prefixOf, translator } from './lib/i18n.mjs'
 import { BRANCH as branch, escapeHtml, layout, policyNav, REPO as repo } from './lib/layout.mjs'
 import { get } from './pages/get.mjs'
 import { home } from './pages/home.mjs'
@@ -25,6 +29,8 @@ const repoRoot = join(here, '..')
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const out = args[0] ? resolve(args[0]) : join(repoRoot, '_site')
 const demo = args[1] ? resolve(args[1]) : undefined
+// The public address of the site (set in CI), for absolute links between the language versions of a page.
+const siteUrl = process.env.SITE_URL ?? ''
 const fontFiles = [
   ['geist', 'frontend/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'],
   ['geist-mono', 'frontend/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2'],
@@ -237,18 +243,34 @@ function build() {
   }
   rmSync(out, { recursive: true, force: true })
   mkdirSync(out, { recursive: true })
-  const description = 'Orbs: free, private AI helpers for your Windows PC or Mac. Pick any AI, choose what each orb may read, and give it a face.'
+  const description = translator('en')('meta.description')
 
-  // Hand-made pages
-  write(join(out, 'index.html'), layout({ title: 'Orbs · Your own AI helpers, right on your computer', description, root: './', current: 'home', body: home({ root: './' }) }))
-  write(
-    join(out, 'get/index.html'),
-    layout({ title: 'Download Orbs for Windows and Mac', description: 'Download Orbs for free on your Windows PC or Mac. Install it like any other app and chat with your first orb in minutes.', root: '../', current: 'get/', body: get({ root: '../' }) }),
-  )
-  write(
-    join(out, 'open-source/index.html'),
-    layout({ title: 'Open source · Orbs', description: 'Orbs is MIT licensed. What that means, and how to help.', root: '../', current: 'open-source/', body: openSource({ root: '../' }) }),
-  )
+  // Hand-made pages, in every language: English at the root, the others under /<code>/.
+  for (const { code } of LANGUAGES) {
+    const t = translator(code)
+    const prefix = prefixOf(code)
+    const handMade = [
+      ['', 'home', t('meta.homeTitle'), t('meta.description'), home],
+      ['get/', 'get/', t('meta.getTitle'), t('meta.getDescription'), get],
+      ['open-source/', 'open-source/', t('meta.openSourceTitle'), t('meta.openSourceDescription'), openSource],
+    ]
+    for (const [page, current, title, pageDescription, render] of handMade) {
+      const root = rootFor(`${prefix}${page}`)
+      write(
+        join(out, prefix, page, 'index.html'),
+        layout({
+          title,
+          description: pageDescription,
+          root,
+          current,
+          lang: code,
+          page,
+          siteUrl,
+          body: render({ root, home: `${root}${prefix}`, t }),
+        }),
+      )
+    }
+  }
 
   // Changelog
   const changelog = renderMarkdown(prepareChangelog(readFileSync(join(repoRoot, 'CHANGELOG.md'), 'utf8')), 'CHANGELOG.md', 'changelog/')
@@ -314,7 +336,7 @@ function build() {
 
   // GitHub Pages serves 404.html for any missing path, so its links must work from every depth.
   const base = process.env.SITE_BASE_PATH ?? '/'
-  write(join(out, '404.html'), layout({ title: 'Not found · Orbs', description, root: base, body: notFound({ root: base }) }))
+  write(join(out, '404.html'), layout({ title: translator('en')('meta.notFoundTitle'), description, root: base, body: notFound({ root: base }) }))
 
   if (brokenLinks.length) {
     console.error(`Broken links:\n  ${brokenLinks.join('\n  ')}`)
@@ -322,7 +344,7 @@ function build() {
   }
   writeFileSync(join(out, '.nojekyll'), '')
   if (check) {
-    console.log(`Site OK: ${docFiles.length} docs pages, ${POLICY_FILES.length + 1} policy pages, changelog and landing pages.`)
+    console.log(`Site OK: ${docFiles.length} docs pages, ${POLICY_FILES.length + 1} policy pages, changelog and landing pages in ${LANGUAGES.length} languages.`)
     return
   }
 

@@ -4,8 +4,17 @@ import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import './styles/global.css'
 import { App } from './app/App'
+import { resolveLanguage, setLanguage } from './i18n'
+import { loadSettings } from './lib/settings'
+
+// Load the chosen language before the first paint, so nobody sees English flash by.
+const languageReady = setLanguage(resolveLanguage(loadSettings().language)).catch(() => undefined)
 
 function render() {
+  void languageReady.then(() => mount())
+}
+
+function mount() {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

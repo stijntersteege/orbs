@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { skillsApi } from '@/api/endpoints'
 import { keys, useSkills } from '@/api/queries'
@@ -10,6 +11,7 @@ import shared from '../shared.module.css'
 
 /** Routines every orb can follow. Orbs read them with the use_skill tool. */
 export function SkillsPage() {
+  const { t } = useTranslation()
   const skills = useSkills()
   const client = useQueryClient()
   const refresh = () => client.invalidateQueries({ queryKey: keys.skills })
@@ -22,16 +24,13 @@ export function SkillsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Skills"
-        subtitle="Routines every orb can follow. Save the steps of a good reply from the activity panel, write one here, or import a SKILL.md file."
-      />
+      <PageHeader title={t('nav.skills.label')} subtitle={t('skills.subtitle')} />
       <div className={shared.stack} style={{ maxWidth: 760 }}>
         <Card>
           {skills.isPending && <Spinner />}
           <ErrorNotice error={skills.error} />
-          {skills.data?.length === 0 && <p className={shared.muted}>No skills yet.</p>}
-          <ul className={shared.list} aria-label="Skills">
+          {skills.data?.length === 0 && <p className={shared.muted}>{t('skills.empty')}</p>}
+          <ul className={shared.list} aria-label={t('nav.skills.label')}>
             {skills.data?.map((s) => (
               <SkillRow key={s.id} skill={s} onEdit={() => setEditing(s)} onChange={refresh} />
             ))}
@@ -49,12 +48,12 @@ export function SkillsPage() {
 
         <Card>
           <div className={shared.stack}>
-            <h2>Import</h2>
+            <h2>{t('skills.import')}</h2>
             <label className={shared.muted}>
-              Add a SKILL.md file. A skill with the same name is replaced.{' '}
+              {t('skills.importHint')}{' '}
               <input
                 type="file"
-                aria-label="SKILL.md file"
+                aria-label={t('skills.file')}
                 accept=".md,.markdown,text/markdown"
                 onChange={(e) => {
                   const file = e.target.files?.[0]
@@ -63,7 +62,9 @@ export function SkillsPage() {
                 }}
               />
             </label>
-            {importFile.isSuccess && <p className={shared.muted}>Imported {importFile.data.name}.</p>}
+            {importFile.isSuccess && (
+              <p className={shared.muted}>{t('skills.imported', { name: importFile.data.name })}</p>
+            )}
             <ErrorNotice error={importFile.error} />
           </div>
         </Card>
@@ -73,6 +74,7 @@ export function SkillsPage() {
 }
 
 function SkillRow({ skill, onEdit, onChange }: { skill: Skill; onEdit: () => void; onChange: () => void }) {
+  const { t } = useTranslation()
   const remove = useMutation({ mutationFn: () => skillsApi.remove(skill.id), onSuccess: onChange })
   const download = useMutation({
     mutationFn: () => skillsApi.export(skill.id),
@@ -86,12 +88,17 @@ function SkillRow({ skill, onEdit, onChange }: { skill: Skill; onEdit: () => voi
         <ErrorNotice error={remove.error ?? download.error} />
       </span>
       <Button small onClick={onEdit}>
-        Edit
+        {t('common.edit')}
       </Button>
       <Button small variant="ghost" onClick={() => download.mutate()} disabled={download.isPending}>
-        Export
+        {t('skills.export')}
       </Button>
-      <Button small variant="ghost" aria-label={`Delete ${skill.name}`} onClick={() => remove.mutate()}>
+      <Button
+        small
+        variant="ghost"
+        aria-label={t('skills.delete', { name: skill.name })}
+        onClick={() => remove.mutate()}
+      >
         <Icon name="trash" />
       </Button>
     </li>
@@ -99,6 +106,7 @@ function SkillRow({ skill, onEdit, onChange }: { skill: Skill; onEdit: () => voi
 }
 
 function SkillForm({ skill, onDone }: { skill: Skill | null; onDone: () => void }) {
+  const { t } = useTranslation()
   const [name, setName] = useState(skill?.name ?? '')
   const [description, setDescription] = useState(skill?.description ?? '')
   const [instructions, setInstructions] = useState(skill?.instructions ?? '')
@@ -126,42 +134,40 @@ function SkillForm({ skill, onDone }: { skill: Skill | null; onDone: () => void 
       <form
         className={shared.stack}
         onSubmit={submit}
-        aria-label={skill ? `Edit ${skill.name}` : 'New skill'}
+        aria-label={skill ? t('skills.editLabel', { name: skill.name }) : t('skills.new')}
       >
-        <h2>{skill ? `Edit ${skill.name}` : 'New skill'}</h2>
+        <h2>{skill ? t('skills.editLabel', { name: skill.name }) : t('skills.new')}</h2>
         <TextField
-          label="Name"
+          label={t('common.name')}
           required
           value={name}
           placeholder="weekly-review"
-          hint="Lower case letters, digits and '-'. Orbs ask for the skill by this name."
+          hint={t('skills.nameHint')}
           onChange={(e) => setName(e.target.value)}
         />
         <TextField
-          label="When to use it"
+          label={t('skills.when')}
           required
           value={description}
-          placeholder="Sum up the person's week from their calendar and email."
+          placeholder={t('skills.whenPlaceholder')}
           onChange={(e) => setDescription(e.target.value)}
         />
         <TextArea
-          label="Steps"
+          label={t('skills.steps')}
           required
           rows={8}
           value={instructions}
-          placeholder={
-            "1. Read this week's calendar.\n2. Check the inbox for open questions.\n3. Write a short summary."
-          }
+          placeholder={t('skills.stepsPlaceholder')}
           onChange={(e) => setInstructions(e.target.value)}
         />
         <ErrorNotice error={save.error} />
         <div className={shared.actions}>
           <Button type="submit" variant="primary" disabled={save.isPending}>
-            {skill ? 'Save skill' : 'Add skill'}
+            {skill ? t('skills.save') : t('skills.add')}
           </Button>
           {skill && (
             <Button variant="ghost" onClick={onDone}>
-              Cancel
+              {t('common.cancel')}
             </Button>
           )}
         </div>

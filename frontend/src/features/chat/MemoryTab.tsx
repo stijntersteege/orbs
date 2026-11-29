@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { memoriesApi } from '@/api/endpoints'
 import { keys, useMemories } from '@/api/queries'
@@ -9,6 +10,7 @@ import styles from './chat.module.css'
 
 /** What the orb remembers. Every memory can be read, changed and forgotten. */
 export function MemoryTab({ orb }: { orb: Orb }) {
+  const { t } = useTranslation()
   const { data: memories, error } = useMemories(orb.id)
   const client = useQueryClient()
   const refresh = () => client.invalidateQueries({ queryKey: keys.memories(orb.id) })
@@ -32,37 +34,36 @@ export function MemoryTab({ orb }: { orb: Orb }) {
     <div className={styles.memory}>
       <ErrorNotice error={error ?? add.error} />
       {memories?.length === 0 && (
-        <p className={styles.activityEmpty}>
-          {orb.name} remembers nothing yet. It saves facts it learns in chats, or you can add them here.
-        </p>
+        <p className={styles.activityEmpty}>{t('memory.empty', { name: orb.name })}</p>
       )}
-      <ul className={styles.memoryList} aria-label={`What ${orb.name} remembers`}>
+      <ul className={styles.memoryList} aria-label={t('memory.listLabel', { name: orb.name })}>
         {memories?.map((m) => (
           <MemoryItem key={m.id} memory={m} orbId={orb.id} onChange={refresh} />
         ))}
       </ul>
-      <form onSubmit={submit} className={styles.memoryForm} aria-label="Add a memory">
+      <form onSubmit={submit} className={styles.memoryForm} aria-label={t('memory.add')}>
         <input
           className={styles.memoryInput}
           value={draft}
           maxLength={1000}
-          placeholder="Something to remember…"
-          aria-label="New memory"
+          placeholder={t('memory.placeholder')}
+          aria-label={t('memory.new')}
           onChange={(e) => setDraft(e.target.value)}
         />
         <Button small type="submit" disabled={add.isPending || !draft.trim()}>
-          Add
+          {t('common.add')}
         </Button>
       </form>
       <label className={styles.memoryShare}>
         <input type="checkbox" checked={shareNew} onChange={(e) => setShareNew(e.target.checked)} />
-        Share new memories with all orbs
+        {t('memory.shareNew')}
       </label>
     </div>
   )
 }
 
 function MemoryItem({ memory, orbId, onChange }: { memory: Memory; orbId: string; onChange: () => void }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState(memory.content)
   const save = useMutation({
@@ -91,29 +92,31 @@ function MemoryItem({ memory, orbId, onChange }: { memory: Memory; orbId: string
           <input
             className={styles.memoryInput}
             value={text}
-            aria-label="Edit memory"
+            aria-label={t('memory.edit')}
             onChange={(e) => setText(e.target.value)}
           />
           <Button small type="submit" disabled={save.isPending}>
-            Save
+            {t('common.save')}
           </Button>
         </form>
       ) : (
         <>
           <span className={styles.memoryText}>
             {memory.content}
-            {memory.source === 'learned' && <span className={styles.actDetail}> · learned in a chat</span>}
-            {memory.shared && <span className={styles.actDetail}> · all orbs</span>}
+            {memory.source === 'learned' && (
+              <span className={styles.actDetail}> · {t('memory.learned')}</span>
+            )}
+            {memory.shared && <span className={styles.actDetail}> · {t('memory.allOrbs')}</span>}
           </span>
           <button
             type="button"
             className={styles.panelClose}
             aria-label={
               memory.shared
-                ? `Keep "${memory.content}" for this orb only`
-                : `Share "${memory.content}" with all orbs`
+                ? t('memory.keepLabel', { content: memory.content })
+                : t('memory.shareLabel', { content: memory.content })
             }
-            title={memory.shared ? 'Keep for this orb only' : 'Share with all orbs'}
+            title={memory.shared ? t('memory.keep') : t('memory.share')}
             onClick={() => share.mutate()}
           >
             <Icon name={memory.shared ? 'user' : 'users'} size={16} />
@@ -121,7 +124,7 @@ function MemoryItem({ memory, orbId, onChange }: { memory: Memory; orbId: string
           <button
             type="button"
             className={styles.panelClose}
-            aria-label={`Edit "${memory.content}"`}
+            aria-label={t('memory.editLabel', { content: memory.content })}
             onClick={() => setEditing(true)}
           >
             <Icon name="edit" size={16} />
@@ -129,7 +132,7 @@ function MemoryItem({ memory, orbId, onChange }: { memory: Memory; orbId: string
           <button
             type="button"
             className={styles.panelClose}
-            aria-label={`Forget "${memory.content}"`}
+            aria-label={t('memory.forgetLabel', { content: memory.content })}
             onClick={() => forget.mutate()}
           >
             <Icon name="trash" size={16} />

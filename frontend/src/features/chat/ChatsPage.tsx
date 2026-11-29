@@ -1,30 +1,32 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useConversations, useOrb } from '@/api/queries'
 import type { ConversationSummary } from '@/api/types'
 import { Button, ButtonLink, Card, ErrorNotice, PageHeader, Spinner } from '@/components/ui'
 import { Icon } from '@/components/ui/icons'
+import { formatDateTime } from '@/lib/format'
 import shared from '../shared.module.css'
 import { RenameChat, useChatActions } from './ChatOptions'
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const when = (iso: string) => formatDateTime(iso)
 
 /** Every chat with one orb: open, rename or delete them. */
 export function ChatsPage() {
+  const { t } = useTranslation()
   const { orbId } = useParams()
   const orb = useOrb(orbId)
   const chats = useConversations(orbId)
-  const name = orb.data?.name ?? 'this orb'
+  const name = orb.data?.name ?? t('chats.thisOrb')
 
   return (
     <>
       <PageHeader
-        title={`Chats with ${name}`}
-        subtitle="Open, rename or delete your chats. Deleting a chat cannot be undone."
+        title={t('chats.title', { name })}
+        subtitle={t('chats.subtitle')}
         actions={
           <ButtonLink to={`/orbs/${orbId}/chat`} variant="primary">
-            <Icon name="plus" size={18} /> New chat
+            <Icon name="plus" size={18} /> {t('chats.new')}
           </ButtonLink>
         }
       />
@@ -32,10 +34,8 @@ export function ChatsPage() {
         <Card>
           {chats.isPending && <Spinner />}
           <ErrorNotice error={chats.error ?? orb.error} />
-          {chats.data?.length === 0 && (
-            <p className={shared.muted}>No chats yet. Start one and it shows up here.</p>
-          )}
-          <ul className={shared.list} aria-label="Chats">
+          {chats.data?.length === 0 && <p className={shared.muted}>{t('chats.empty')}</p>}
+          <ul className={shared.list} aria-label={t('chats.listLabel')}>
             {chats.data?.map((c) => (
               <ChatRow key={c.id} chat={c} orbId={orbId!} />
             ))}
@@ -47,6 +47,7 @@ export function ChatsPage() {
 }
 
 function ChatRow({ chat, orbId }: { chat: ConversationSummary; orbId: string }) {
+  const { t } = useTranslation()
   const actions = useChatActions(orbId)
   const [renaming, setRenaming] = useState(false)
   return (
@@ -66,18 +67,18 @@ function ChatRow({ chat, orbId }: { chat: ConversationSummary; orbId: string }) 
             <strong>{chat.title}</strong>
           </Link>
         )}
-        <span className={shared.muted}>Last message {when(chat.updatedAt)}</span>
+        <span className={shared.muted}>{t('chats.lastMessage', { when: when(chat.updatedAt) })}</span>
         <ErrorNotice error={actions.rename.error ?? actions.remove.error} />
       </span>
       {!renaming && (
         <Button small onClick={() => setRenaming(true)}>
-          Rename
+          {t('chats.rename')}
         </Button>
       )}
       <Button
         small
         variant="ghost"
-        aria-label={`Delete ${chat.title}`}
+        aria-label={t('chats.delete', { name: chat.title })}
         onClick={() => void actions.confirmRemove(chat)}
         disabled={actions.remove.isPending}
       >

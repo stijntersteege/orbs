@@ -61,6 +61,7 @@ These are the house rules. The [arc42 docs](docs/architecture/README.md) explain
 
 - Strict TypeScript; no `any`.
 - Server state goes through TanStack Query hooks in `src/api/queries.ts`. Components never call `fetch` directly.
+- Every user-visible text goes through `t()` with a key in `src/i18n/locales/en.json`, added to every language file in the same change. See [Translations](docs/guides/translations.md).
 - Styles use the design tokens in `src/styles/tokens.css` and CSS Modules. No hard-coded colors outside the orb palette.
 - Accessible by default: real buttons and labels, visible focus, 44 px touch targets, text contrast of at least 4.5:1.
 - Test behaviour the way people use it (Testing Library roles and labels), not implementation details.

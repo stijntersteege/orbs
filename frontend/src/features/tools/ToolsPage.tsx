@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { mcpApi } from '@/api/endpoints'
 import { keys, useMcpServers, useTools } from '@/api/queries'
@@ -10,6 +11,7 @@ import { IntegrationsCard } from './IntegrationsCard'
 
 /** Everything orbs can do: built-in tools and the tools of connected MCP servers. */
 export function ToolsPage() {
+  const { t } = useTranslation()
   const tools = useTools()
   const servers = useMcpServers()
   const client = useQueryClient()
@@ -21,25 +23,20 @@ export function ToolsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Tools"
-        subtitle="What your orbs can do. Each orb asks before using a tool unless you allow it in the orb's settings."
-      />
+      <PageHeader title={t('nav.tools.label')} subtitle={t('tools.subtitle')} />
       <div className={shared.stack} style={{ maxWidth: 760 }}>
         <IntegrationsCard onChange={refresh} />
 
         <Card>
           <div className={shared.stack}>
-            <h2>MCP servers</h2>
-            <p className={shared.muted}>
-              Connect any Model Context Protocol server: its tools show up for every orb.
-            </p>
+            <h2>{t('tools.mcp')}</h2>
+            <p className={shared.muted}>{t('tools.mcpIntro')}</p>
             <ErrorNotice error={servers.error} />
             {servers.data?.map((s) => (
               <ServerRow key={s.id} server={s} onChange={refresh} />
             ))}
-            {servers.data?.length === 0 && <p className={shared.muted}>No servers connected yet.</p>}
-            <Reveal label="Connect an MCP server">
+            {servers.data?.length === 0 && <p className={shared.muted}>{t('tools.noServers')}</p>}
+            <Reveal label={t('tools.connectServer')}>
               {(close) => (
                 <AddServer
                   onAdded={() => {
@@ -54,17 +51,17 @@ export function ToolsPage() {
 
         <Card>
           <div className={shared.stack}>
-            <h2>Available tools</h2>
+            <h2>{t('tools.available')}</h2>
             {tools.isPending && <Spinner />}
-            <ul className={shared.list} aria-label="Available tools">
-              {tools.data?.map((t) => (
-                <li key={t.name} className={shared.row}>
+            <ul className={shared.list} aria-label={t('tools.available')}>
+              {tools.data?.map((tool) => (
+                <li key={tool.name} className={shared.row}>
                   <span className={shared.rowText}>
-                    <strong>{t.displayName}</strong>
-                    <span className={shared.muted}>{t.description}</span>
+                    <strong>{tool.displayName}</strong>
+                    <span className={shared.muted}>{tool.description}</span>
                   </span>
-                  <Chip tone={t.risk === 'write' ? 'warn' : 'neutral'}>
-                    {t.risk === 'write' ? 'acts' : 'reads'}
+                  <Chip tone={tool.risk === 'write' ? 'warn' : 'neutral'}>
+                    {tool.risk === 'write' ? t('tools.acts') : t('tools.reads')}
                   </Chip>
                 </li>
               ))}
@@ -77,6 +74,7 @@ export function ToolsPage() {
 }
 
 function ServerRow({ server, onChange }: { server: McpServer; onChange: () => void }) {
+  const { t } = useTranslation()
   const [check, setCheck] = useState<McpServerTools | null>(null)
   const test = useMutation({
     mutationFn: () => mcpApi.tools(server.id),
@@ -98,7 +96,7 @@ function ServerRow({ server, onChange }: { server: McpServer; onChange: () => vo
         />
         <div>
           <Button small variant="ghost" onClick={() => setEditing(false)}>
-            Cancel
+            {t('common.cancel')}
           </Button>
         </div>
       </div>
@@ -111,18 +109,23 @@ function ServerRow({ server, onChange }: { server: McpServer; onChange: () => vo
         <span className={`${shared.muted} mono`}>{server.location}</span>
         {check && !check.error && (
           <span className={shared.muted}>
-            {check.tools.map((t) => t.displayName).join(', ') || 'No tools'}
+            {check.tools.map((tool) => tool.displayName).join(', ') || t('tools.noTools')}
           </span>
         )}
         {error && <span className={shared.error}>{error}</span>}
       </span>
       <Button small onClick={() => test.mutate()} disabled={test.isPending}>
-        Test
+        {t('tools.test')}
       </Button>
       <Button small onClick={() => setEditing(true)}>
-        Edit
+        {t('common.edit')}
       </Button>
-      <Button small variant="ghost" aria-label={`Remove ${server.name}`} onClick={() => remove.mutate()}>
+      <Button
+        small
+        variant="ghost"
+        aria-label={t('tools.remove', { name: server.name })}
+        onClick={() => remove.mutate()}
+      >
         <Icon name="trash" />
       </Button>
     </div>
@@ -131,6 +134,7 @@ function ServerRow({ server, onChange }: { server: McpServer; onChange: () => vo
 
 /** Connects an MCP server, or changes one (`existing`). A blank authorization keeps the saved one. */
 function AddServer({ existing, onAdded }: { existing?: McpServer; onAdded: () => void }) {
+  const { t } = useTranslation()
   const [name, setName] = useState(existing?.name ?? '')
   const [url, setUrl] = useState(existing?.location ?? '')
   const [auth, setAuth] = useState('')
@@ -161,18 +165,18 @@ function AddServer({ existing, onAdded }: { existing?: McpServer; onAdded: () =>
     <form
       className={shared.stack}
       onSubmit={submit}
-      aria-label={existing ? `Edit ${existing.name}` : 'Connect an MCP server'}
+      aria-label={existing ? t('tools.editLabel', { name: existing.name }) : t('tools.connectServer')}
     >
       <div className={shared.grid2}>
         <TextField
-          label="Name"
+          label={t('common.name')}
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Home"
+          placeholder={t('tools.serverNamePlaceholder')}
         />
         <TextField
-          label={isHttp ? 'Server URL' : 'Command'}
+          label={isHttp ? t('tools.serverUrl') : t('tools.command')}
           type={isHttp ? 'url' : 'text'}
           required
           value={url}
@@ -181,22 +185,18 @@ function AddServer({ existing, onAdded }: { existing?: McpServer; onAdded: () =>
         />
       </div>
       <TextField
-        label="Authorization header"
+        label={t('tools.authHeader')}
         type="password"
         autoComplete="off"
         value={auth}
         onChange={(e) => setAuth(e.target.value)}
-        placeholder="Optional, for example: Bearer abc123"
-        hint={
-          existing?.hasAuthorization
-            ? 'Saved. Leave empty to keep it, or type a new one.'
-            : 'Stored encrypted and never shown again.'
-        }
+        placeholder={t('tools.authPlaceholder')}
+        hint={existing?.hasAuthorization ? t('tools.secretSaved') : t('tools.secretNew')}
       />
       <ErrorNotice error={add.error} />
       <div className={shared.actions}>
         <Button type="submit" variant="primary" disabled={add.isPending}>
-          {existing ? 'Save changes' : 'Connect server'}
+          {existing ? t('common.saveChanges') : t('tools.connectServerShort')}
         </Button>
       </div>
     </form>

@@ -1,16 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { notificationsApi } from '@/api/endpoints'
 import { keys, useNotificationSettings } from '@/api/queries'
 import type { NotificationSettings } from '@/api/types'
 import { Button, Card, ErrorNotice, Spinner, TextField } from '@/components/ui'
+import { localTimeZone, TimeZoneSelect } from '@/components/ui/TimeZoneSelect'
 import { currentPushEndpoint, pushSupported, subscribeToPush } from '@/lib/push'
 import shared from '../shared.module.css'
 
-const localTimeZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-
 /** Notifications on this device, and quiet hours when they wait. */
 export function NotificationsCard() {
+  const { t } = useTranslation()
   const { data: settings, error } = useNotificationSettings()
   const client = useQueryClient()
   const refresh = () => client.invalidateQueries({ queryKey: keys.notifications })
@@ -37,34 +38,43 @@ export function NotificationsCard() {
   const test = useMutation({ mutationFn: notificationsApi.test })
 
   return (
-    <Card>
-      <div className={shared.stack}>
-        <h2>Notifications</h2>
-        <p className={shared.muted}>
-          Orbs let you know when they did something on their own, such as a schedule, or need your approval.
-          {settings && ` ${settings.devices} ${settings.devices === 1 ? 'device gets' : 'devices get'} them.`}
-        </p>
-        <div className={shared.actions}>
-          {pushSupported() ? (
-            <Button onClick={() => enable.mutate()} disabled={enable.isPending || enabledHere}>
-              {enabledHere ? 'On for this device' : 'Turn on for this device'}
+    <>
+      <Card>
+        <div className={shared.stack}>
+          <h2>{t('notifications.thisDevice')}</h2>
+          <p className={shared.muted}>
+            {t('notifications.intro')}
+            {settings && ` ${t('notifications.devices', { count: settings.devices })}`}
+          </p>
+          <div className={shared.actions}>
+            {pushSupported() ? (
+              <Button onClick={() => enable.mutate()} disabled={enable.isPending || enabledHere}>
+                {enabledHere ? t('notifications.onHere') : t('notifications.turnOn')}
+              </Button>
+            ) : (
+              <span className={shared.muted}>{t('notifications.unsupported')}</span>
+            )}
+            <Button variant="ghost" onClick={() => test.mutate()} disabled={test.isPending}>
+              {t('notifications.sendTest')}
             </Button>
-          ) : (
-            <span className={shared.muted}>This browser cannot show notifications.</span>
-          )}
-          <Button variant="ghost" onClick={() => test.mutate()} disabled={test.isPending}>
-            Send a test
-          </Button>
-          {test.data && <output className={shared.muted}>Sent to {test.data.delivered} device(s).</output>}
+            {test.data && (
+              <output className={shared.muted}>
+                {t('notifications.sent', { count: test.data.delivered })}
+              </output>
+            )}
+          </div>
+          <ErrorNotice error={error ?? enable.error ?? test.error} />
         </div>
-        <ErrorNotice error={error ?? enable.error ?? test.error} />
+      </Card>
+      <Card>
         {settings ? <QuietHoursForm settings={settings} onSaved={refresh} /> : !error && <Spinner />}
-      </div>
-    </Card>
+      </Card>
+    </>
   )
 }
 
 function QuietHoursForm({ settings, onSaved }: { settings: NotificationSettings; onSaved: () => void }) {
+  const { t } = useTranslation()
   const [from, setFrom] = useState(settings.quietFrom ?? '')
   const [until, setUntil] = useState(settings.quietUntil ?? '')
   const [timeZone, setTimeZone] = useState(settings.quietFrom ? settings.timeZone : localTimeZone)
@@ -84,22 +94,30 @@ function QuietHoursForm({ settings, onSaved }: { settings: NotificationSettings;
   }
 
   return (
-    <form className={shared.stack} onSubmit={submit} aria-label="Quiet hours">
-      <h3>Quiet hours</h3>
-      <p className={shared.muted}>
-        Notifications wait until quiet hours end. Leave empty to always get them.
-      </p>
+    <form className={shared.stack} onSubmit={submit} aria-label={t('notifications.quietHours')}>
+      <h2>{t('notifications.quietHours')}</h2>
+      <p className={shared.muted}>{t('notifications.quietIntro')}</p>
       <div className={shared.grid2}>
-        <TextField label="From" type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <TextField label="Until" type="time" value={until} onChange={(e) => setUntil(e.target.value)} />
+        <TextField
+          label={t('notifications.from')}
+          type="time"
+          value={from}
+          onChange={(e) => setFrom(e.target.value)}
+        />
+        <TextField
+          label={t('notifications.until')}
+          type="time"
+          value={until}
+          onChange={(e) => setUntil(e.target.value)}
+        />
       </div>
-      <TextField label="Time zone" value={timeZone} onChange={(e) => setTimeZone(e.target.value)} />
+      <TimeZoneSelect label={t('timeZone.label')} value={timeZone} onChange={setTimeZone} />
       <ErrorNotice error={save.error} />
       <div className={shared.actions}>
         <Button type="submit" variant="primary" disabled={save.isPending}>
-          Save quiet hours
+          {t('notifications.saveQuiet')}
         </Button>
-        {save.isSuccess && <output className={shared.muted}>Saved.</output>}
+        {save.isSuccess && <output className={shared.muted}>{t('common.saved')}</output>}
       </div>
     </form>
   )

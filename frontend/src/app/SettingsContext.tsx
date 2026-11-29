@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { resolveLanguage, setLanguage } from '@/i18n'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '@/lib/settings'
 
 interface SettingsContextValue {
@@ -12,7 +13,7 @@ function prefersDark(): boolean {
   return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true
 }
 
-/** Holds device settings and applies theme and motion to the document. */
+/** Holds device settings and applies theme, motion and language to the document. */
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(loadSettings)
 
@@ -35,6 +36,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     media?.addEventListener('change', apply)
     return () => media?.removeEventListener('change', apply)
   }, [settings.theme, settings.animations])
+
+  useEffect(() => {
+    void setLanguage(resolveLanguage(settings.language))
+  }, [settings.language])
 
   const value = useMemo(() => ({ settings, update }), [settings, update])
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>

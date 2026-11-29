@@ -16,7 +16,7 @@ Orbs uses standard ASP.NET Core configuration: `appsettings.json`, then environm
 
 ## Accounts and sign-in
 
-The first account you create becomes the admin. Admins add other accounts under **Accounts**.
+The first account you create becomes the admin. Admins add other people under **Settings > People**.
 
 | Key | Default | Description |
 | --- | --- | --- |

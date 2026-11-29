@@ -1,13 +1,10 @@
 import { useTools } from '@/api/queries'
+import { useTranslation } from 'react-i18next'
 import type { ToolAccess } from '@/api/types'
 import { Card, Chip } from '@/components/ui'
 import styles from './orbs.module.css'
 
-const ACCESS: { id: ToolAccess; label: string }[] = [
-  { id: 'allow', label: 'Allow' },
-  { id: 'ask', label: 'Ask first' },
-  { id: 'block', label: 'Block' },
-]
+const ACCESS: ToolAccess[] = ['allow', 'ask', 'block']
 
 interface ToolsCardProps {
   name: string
@@ -18,6 +15,7 @@ interface ToolsCardProps {
 
 /** Per tool: may the orb use it freely, ask first (the default), or never. */
 export function ToolsCard({ name, step, permissions, onChange }: ToolsCardProps) {
+  const { t } = useTranslation()
   const { data: tools } = useTools()
 
   const set = (tool: string, access: ToolAccess) => onChange({ ...permissions, [tool]: access })
@@ -26,33 +24,32 @@ export function ToolsCard({ name, step, permissions, onChange }: ToolsCardProps)
     <Card>
       <div className={styles.sectionHead}>
         <span className={styles.step}>{step}</span>
-        <h2>What {name} can do</h2>
+        <h2>{t('orbs.tools.title', { name })}</h2>
       </div>
       <p className={styles.muted} style={{ marginBottom: 16 }}>
-        Tools let {name} look things up and act in other apps. By default it asks you in the chat before every
-        call.
+        {t('orbs.tools.intro', { name })}
       </p>
-      {tools?.length === 0 && <p className={styles.muted}>No tools are connected yet.</p>}
-      <ul className={styles.checkList} aria-label="Tools">
+      {tools?.length === 0 && <p className={styles.muted}>{t('orbs.tools.none')}</p>}
+      <ul className={styles.checkList} aria-label={t('nav.tools.label')}>
         {tools?.map((tool) => {
           const access = permissions[tool.name] ?? (tool.allowedByDefault ? 'allow' : 'ask')
           return (
             <li key={tool.name} className={styles.toolRow}>
               <span className={styles.checkText}>
                 <strong>
-                  {tool.displayName} {tool.risk === 'write' && <Chip tone="warn">acts</Chip>}
+                  {tool.displayName} {tool.risk === 'write' && <Chip tone="warn">{t('tools.acts')}</Chip>}
                 </strong>
                 <span className={styles.muted}>{tool.description}</span>
               </span>
               <select
-                aria-label={`${tool.displayName} access`}
+                aria-label={t('orbs.tools.access', { tool: tool.displayName })}
                 className={styles.accessSelect}
                 value={access}
                 onChange={(e) => set(tool.name, e.target.value as ToolAccess)}
               >
                 {ACCESS.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.label}
+                  <option key={a} value={a}>
+                    {t(`orbs.tools.${a}`)}
                   </option>
                 ))}
               </select>

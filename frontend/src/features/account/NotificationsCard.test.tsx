@@ -21,8 +21,7 @@ describe('NotificationsCard', () => {
     expect(await screen.findByText(/1 device gets them/)).toBeInTheDocument()
     await user.type(screen.getByLabelText('From'), '22:00')
     await user.type(screen.getByLabelText('Until'), '07:00')
-    await user.clear(screen.getByLabelText('Time zone'))
-    await user.type(screen.getByLabelText('Time zone'), 'Europe/Amsterdam')
+    await user.selectOptions(screen.getByLabelText('Time zone'), 'Europe/Amsterdam')
     await user.click(screen.getByRole('button', { name: 'Save quiet hours' }))
 
     expect(JSON.parse(String(save.mock.calls[0]?.[0]?.body))).toEqual({

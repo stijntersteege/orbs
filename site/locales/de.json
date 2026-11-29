@@ -1,0 +1,273 @@
+{
+  "meta": {
+    "description": "Orbs: kostenlose, private KI-Helfer für deinen Windows-PC oder Mac. Wähle jede KI, bestimme, was jeder Orb lesen darf, und gib ihm ein Gesicht.",
+    "homeTitle": "Orbs · Deine eigenen KI-Helfer, direkt auf deinem Computer",
+    "getTitle": "Orbs für Windows und Mac herunterladen",
+    "getDescription": "Lade Orbs kostenlos auf deinen Windows-PC oder Mac. Installiere es wie jede andere App und chatte in wenigen Minuten mit deinem ersten Orb.",
+    "openSourceTitle": "Open Source · Orbs",
+    "openSourceDescription": "Orbs steht unter der MIT-Lizenz. Was das bedeutet und wie du helfen kannst.",
+    "notFoundTitle": "Nicht gefunden · Orbs"
+  },
+  "chrome": {
+    "skip": "Zum Inhalt springen",
+    "announce": "Neu: Orbs für Windows und Mac. <span>Kostenlos herunterladen →</span>",
+    "nav": {
+      "label": "Hauptmenü",
+      "ideas": "Ideen",
+      "features": "Was es kann",
+      "models": "KI-Modelle",
+      "help": "Hilfe",
+      "openSource": "Open Source"
+    },
+    "themeToggle": "Zwischen hell und dunkel wechseln",
+    "toLight": "Zur hellen Ansicht wechseln",
+    "toDark": "Zur dunklen Ansicht wechseln",
+    "language": "Sprache",
+    "englishOnly": "Diese Seite ist auf Englisch.",
+    "star": "Stern auf GitHub",
+    "download": "Herunterladen",
+    "footer": {
+      "tagline": "Deine eigenen KI-Helfer, direkt auf deinem Computer.",
+      "orbs": "Orbs",
+      "liveDemo": "Live-Demo",
+      "whatsNew": "Was ist neu",
+      "openSource": "Open Source",
+      "contribute": "Mitmachen",
+      "docs": "Dokumentation",
+      "license": "Lizenz",
+      "security": "Sicherheit",
+      "legal": "Rechtliches",
+      "privacy": "Datenschutz",
+      "conduct": "Verhaltenskodex",
+      "contributing": "Beitragen",
+      "mit": "MIT-Lizenz",
+      "madeWith": "Mit <span role=\"img\" aria-label=\"Liebe\">❤️</span> gemacht von"
+    }
+  },
+  "download": {
+    "windows": "Für Windows herunterladen",
+    "windowsDetail": "Windows 10 und 11",
+    "mac": "Für Mac herunterladen",
+    "macDetail": "macOS 11 oder neuer",
+    "alsoMac": "Auch für {{mac}} verfügbar.",
+    "intelMac": "Älterer Mac mit Intel-Chip? {{link}}.",
+    "intelLink": "Diese Version holen",
+    "alsoWindows": "Auch für {{windows}} verfügbar.",
+    "other": "Orbs ist eine App für Windows- und Mac-Computer. Öffne diese Seite auf deinem Computer, um sie herunterzuladen."
+  },
+  "home": {
+    "title": "Deine eigenen KI-Helfer, direkt auf deinem Computer",
+    "lead": "Orbs sind freundliche KI-Assistenten, die deine Notizen, Dokumente und Lieblingswebseiten kennen. Gib jedem eine eigene Aufgabe und ein eigenes Gesicht. Kostenlos, privat und für immer deins.",
+    "fine": "Kostenlos · Windows und Mac · Deine Daten bleiben bei dir · <a href=\"{{demo}}\">Im Browser ausprobieren</a>",
+    "app": {
+      "label": "Die Orbs-App: eine Liste von Orbs, ein Chat mit Pip und was Pip für die Antwort gelesen hat",
+      "yourOrbs": "Deine Orbs",
+      "roster": ["Helfer für die Arbeit", "Erklärt Webseiten", "Rezepte und Einkäufe", "Lernpartner", "Schreibt wie du"],
+      "head": "· Roadmap, Team-Handbuch",
+      "question": "Blockiert etwas den Q1-Launch? Schreib ein kurzes Update fürs Team.",
+      "answer": "Zwei Dinge sind offen. Die Abrechnungsmigration ist noch in Prüfung, und 3 Punkte auf der Roadmap sind als <span class=\"v2-code\">launch-blocker</span> markiert.",
+      "draft": "<b>Entwurf:</b> Q1 liegt im Plan, vorbehaltlich der Abrechnungsprüfung (zuständig: Finanzen) und 3 Fixes. Voraussichtlich nächsten Donnerstag.",
+      "cites": ["Notiz · Roadmap", "Notiz · Team-Handbuch"],
+      "input": "Nachricht an Pip…",
+      "activity": "Aktivität",
+      "acts": [
+        ["Notiz Roadmap gelesen", "Notiz · gerade eben"],
+        ["docs.acme.dev gelesen", "Webseite · gerade eben"],
+        ["Beantwortet mit claude-opus-5-5", "OpenRouter · 2,1 s"],
+        ["Quellen stehen bei der Antwort", "Immer an"]
+      ]
+    },
+    "jobs": {
+      "title": "Gib jedem Orb eine Aufgabe",
+      "sub": "Ein Orb pro Aufgabe funktioniert am besten. Jeder bekommt seine eigene KI, eigene Dinge zum Lesen und ein eigenes Gesicht.",
+      "items": [
+        ["Projekthelfer", "Kennt die Roadmap und deine Notizen. Schreibt deine Status-Updates."],
+        ["Webseiten-Erklärer", "Liest eine Webseite für dich und antwortet in einfachen Worten."],
+        ["Küchenhelfer", "Plant Abendessen aus dem, was im Kühlschrank ist, und deinen Rezepten."],
+        ["Lernpartner", "Fragt dich deine Notizen ab, bis sie sitzen."],
+        ["Ghostwriter", "Entwirft Beiträge und E-Mails in deinem Stil, aus deinen Notizen."],
+        ["Hausaufgabenhilfe", "Erklärt deine Schulbücher Schritt für Schritt, ohne einfach die Lösung zu verraten."],
+        ["Recherche-Scout", "Liest die Seiten, die du hinzufügst, und zeigt, woher jede Antwort stammt."],
+        ["Meeting-Vorbereitung", "Macht aus deinen Meeting-Notizen ein kurzes Briefing."]
+      ]
+    },
+    "models": {
+      "eyebrow": "01 · Jede KI",
+      "title": "Wähle die KI, die dir gefällt",
+      "body": "Nutze ChatGPT, Claude, Gemini und Hunderte weitere mit einem OpenRouter-Konto oder mit dem Konto, das du schon hast. Lieber kostenlos und ganz privat? Lass die KI auf deinem eigenen Computer laufen. Jeder Orb kann eine andere nutzen, und du wechselst, sobald etwas Besseres erscheint.",
+      "tags": {
+        "openrouter": "300+ Modelle",
+        "europe": "aus Europa",
+        "local": "kostenlos, auf deinem Computer",
+        "more": "Und mehr",
+        "monthly": "jeden Monat neue"
+      }
+    },
+    "context": {
+      "eyebrow": "02 · Deine Sachen",
+      "title": "Er kennt deine Sachen. Nur, was du erlaubst.",
+      "body": "Füge Notizen, Webseiten und Dateien wie PDFs, Word-Dokumente und Fotos hinzu. Wähle für jeden Orb, was er lesen darf, oder lege eine Datei in einen einzelnen Chat. Jede Antwort zeigt, woher sie stammt.",
+      "sources": [
+        ["Roadmap", "Notiz · geteilt mit Pip"],
+        ["Team-Handbuch", "Notiz · geteilt mit Pip und Inky"],
+        ["docs.acme.dev", "Webseite · synchronisiert"],
+        ["Familienrezepte", "Notiz · nur mit Sunny geteilt"],
+        ["Wettervorhersage", "Webseite · synchronisiert"]
+      ]
+    },
+    "faces": {
+      "eyebrow": "03 · Jedes Gesicht",
+      "title": "Mach ihn unverwechselbar zu deinem",
+      "body": "Wähle eine Form, Augen, einen Mund, einen Hut und eine Farbe. So erkennst du deinen Arbeits-Orb und deinen Küchen-Orb auf einen Blick."
+    },
+    "features": {
+      "eyebrow": "04 · Packt mit an",
+      "title": "Mehr als ein Chatfenster",
+      "sub": "Orbs erinnern sich, helfen mit, behalten Dinge im Blick und sind da, wo du schon chattest. Bevor sich etwas ändert, fragen sie dich.",
+      "items": [
+        ["Hilft mit, fragt zuerst", "Im Web suchen, deinen Kalender prüfen, deine E-Mails lesen oder das Licht einschalten. Orbs fragen, bevor sie etwas ändern."],
+        ["Erinnert sich", "Orbs merken sich, was dir wichtig ist. Du kannst alles sehen und ändern, woran sie sich erinnern."],
+        ["Laut sprechen", "Sprich mit einem Orb und hör ihn antworten, jeden mit seiner eigenen Stimme."],
+        ["Arbeitet selbstständig", "Ein Wochenüberblick, ein Hinweis, wenn sich eine Webseite ändert, eine Antwort auf eine neue E-Mail: Orbs erledigen Dinge nach Zeitplan und sagen dir Bescheid."],
+        ["In deinen Chat-Apps", "Chatte mit deinen Orbs in Telegram, Discord, Signal oder per E-Mail."],
+        ["Zusammenarbeiten", "Erwähne einen anderen Orb mit @ und lass sie gemeinsam antworten."],
+        ["Abläufe", "Bring einmal einen Ablauf bei, und jeder Orb kann ihm folgen."],
+        ["Privat von Grund auf", "Kein Konto bei uns, keine Werbung, kein Tracking. Deine Orbs wohnen auf deinem Computer."]
+      ]
+    },
+    "platforms": {
+      "computerKicker": "Auf deinem Computer",
+      "computerTitle": "Windows und Mac",
+      "computerText": "Lade die App herunter, und alles läuft und bleibt auf deinem eigenen Computer. <a href=\"{{get}}\">Orbs herunterladen</a>",
+      "browserKicker": "Im Browser",
+      "browserTitle": "Erst ausprobieren",
+      "browserText": "Noch nicht bereit zu installieren? Probier die Live-Demo direkt hier, ohne Download. <a href=\"{{demo}}\">Demo öffnen</a>",
+      "serverKicker": "Für Technikfans",
+      "serverTitle": "Auf einem Heimserver",
+      "serverText": "Betreibe Orbs auf einem Server und nutze es von jedem Gerät, mit deiner Familie oder deinem Team. <a href=\"{{server}}\">So funktioniert es</a>"
+    },
+    "open": {
+      "eyebrow": "Kostenlos und offen",
+      "title": "Kostenlos für alle. Ohne Haken.",
+      "body": "Orbs wird von Freiwilligen gemacht und offen geteilt, damit alle sehen können, wie es funktioniert. Kein Abo, keine Werbung, kein Konto bei uns. Nutze es zu Hause oder bei der Arbeit.",
+      "star": "Stern auf GitHub",
+      "help": "Hilf mit, Orbs besser zu machen"
+    },
+    "faq": {
+      "title": "Fragen",
+      "items": [
+        ["Ist Orbs wirklich kostenlos?", "Ja, Orbs selbst ist kostenlos, jetzt und später. Die meisten KI-Dienste verlangen eine kleine Gebühr pro Frage (oft ein paar Cent am Tag). Du kannst auch kostenlose KI nutzen, die auf deinem eigenen Computer läuft."],
+        ["Muss ich mich gut mit Computern auskennen?", "Nein. Lade die App herunter, installiere sie wie jedes andere Programm und fang an zu chatten. Orbs zeigt dir beim ersten Mal, wie du einen KI-Dienst verbindest."],
+        ["Welche KI kann ich nutzen?", "ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) und Hunderte weitere mit einem OpenRouter-Konto. Oder kostenlose KI auf deinem eigenen Computer mit Ollama oder LM Studio. Jeder Orb kann eine andere nutzen."],
+        ["Wohin gehen meine Daten?", "Deine Orbs, Chats und Dateien bleiben auf deinem Computer. Nur deine Frage und was ein Orb für die Antwort braucht, gehen an den KI-Dienst, den du gewählt hast. Wir sehen nichts davon: kein Tracking, keine Datensammlung."],
+        ["Mein Computer warnt mich, wenn ich Orbs öffne. Ist das sicher?", "Ja. Orbs ist kostenlos und von Freiwilligen gemacht, und die Anerkennung durch Microsoft und Apple kostet jedes Jahr Geld. Deshalb fragt dein Computer einmal, ob du ihm vertraust. Die Download-Seite zeigt, wie es weitergeht."],
+        ["Können meine Orbs Dinge für mich erledigen?", "Ja. Sie können im Web suchen, in deinen Kalender schauen, deine E-Mails lesen und mehr. Bevor sich etwas ändert, fragen sie dich."],
+        ["Kann ich Orbs auf dem Handy nutzen?", "Die App ist für Windows- und Mac-Computer. Wenn jemand Orbs auf einem Heimserver einrichtet, kannst du es auch auf dem Handy öffnen."]
+      ]
+    },
+    "final": {
+      "title": "Lerne deinen ersten Orb kennen",
+      "text": "Kostenlos, privat und in wenigen Minuten bereit."
+    }
+  },
+  "get": {
+    "title": "Orbs herunterladen",
+    "lead": "Kostenlos für Windows und Mac. Installiere es wie jede andere App und chatte in wenigen Minuten mit deinem ersten Orb. Alles bleibt auf deinem eigenen Computer.",
+    "stepsTitle": "In drei Schritten startklar",
+    "steps": [
+      ["Installieren", "Öffne die heruntergeladene Datei und folge den Schritten, wie bei jeder anderen App."],
+      ["Sag Hallo zu Pip", "Ein Beispiel-Orb namens Pip wartet auf dich, damit du dich gleich umsehen kannst."],
+      ["Wähle eine KI", "Geh zu Modelle und füge die KI hinzu, die du nutzen willst, etwa ChatGPT, Claude oder Gemini. Oder nutze kostenlose KI auf deinem eigenen Computer."]
+    ],
+    "warningTitle": "Siehst du beim Öffnen eine Warnung?",
+    "warningIntro": "Das ist normal. Orbs ist kostenlos und von Freiwilligen gemacht, und die Anerkennung durch Microsoft und Apple kostet jedes Jahr Geld. Deshalb fragt dein Computer beim ersten Mal, ob du ihm vertraust. So geht es weiter:",
+    "onWindows": "Unter Windows",
+    "windowsSteps": [
+      "Wenn du <em>Der Computer wurde durch Windows geschützt</em> siehst, klicke auf <strong>Weitere Informationen</strong>.",
+      "Klicke auf <strong>Trotzdem ausführen</strong>."
+    ],
+    "onMac": "Auf dem Mac",
+    "macSteps": [
+      "Zieh Orbs in deinen Programme-Ordner und öffne es. Wenn der Mac sagt, dass er die App nicht überprüfen kann, klicke auf <strong>Fertig</strong>.",
+      "Öffne die <strong>Systemeinstellungen</strong>, geh zu <strong>Datenschutz &amp; Sicherheit</strong>, scrolle nach unten und klicke auf <strong>Dennoch öffnen</strong>."
+    ],
+    "warningOnce": "Das musst du nur einmal machen. Mehr erfahren? Lies die <a href=\"{{guide}}\">Schritt-für-Schritt-Anleitung</a> (auf Englisch).",
+    "needTitle": "Was du brauchst",
+    "needs": [
+      "Einen Computer mit Windows 10 oder 11 oder einen Mac mit macOS 11 (Big Sur) oder neuer",
+      "Ein Konto bei einem KI-Dienst wie OpenRouter, OpenAI (ChatGPT), Anthropic (Claude) oder Google (Gemini). Viele verlangen ein paar Cent pro Nutzungstag.",
+      "Oder kostenlose KI, die auf deinem eigenen Computer läuft, mit Ollama oder LM Studio. Das funktioniert am besten auf einem neueren, schnellen Computer."
+    ],
+    "lookTitle": "Nur mal reinschauen?",
+    "lookText": "Probier Orbs zuerst hier in deinem Browser. Nichts zu installieren, und nichts, was du tippst, wird gespeichert.",
+    "lookButton": "Live-Demo ausprobieren",
+    "serverSummary": "<strong>Orbs auf einem Server betreiben?</strong> <span class=\"muted\">Für Technikfans: von jedem Gerät nutzen, mit Familie oder Team.</span>",
+    "serverText": "Orbs läuft auch auf einem Heimserver oder einer Cloud-Maschine mit Docker. Alle öffnen es dann im Browser und bekommen ein eigenes Konto, und du kannst es zum Startbildschirm deines Handys hinzufügen. Die <a href=\"{{guide}}\">Anleitung zum Selbsthosten</a> (auf Englisch) behandelt Backups, HTTPS und Updates.",
+    "installMethod": "Installationsart",
+    "methods": {
+      "compose": "Docker Compose",
+      "container": "Ein Container",
+      "source": "Aus dem Quellcode"
+    },
+    "helpTitle": "Brauchst du Hilfe?",
+    "helpText": "Orbs wird von Freiwilligen gemacht, daher kann eine Antwort etwas dauern, aber jede Frage ist willkommen.",
+    "readGuide": "Anleitung lesen",
+    "ask": "Frage stellen",
+    "report": "Problem melden"
+  },
+  "openSource": {
+    "eyebrow": "Open Source",
+    "title": "Offen entwickelt, kostenlos für alle",
+    "lead": "Orbs steht unter der MIT-Lizenz. Hier steht in einfachen Worten, was das bedeutet und wie du helfen kannst, es besser zu machen.",
+    "canTitle": "Du darfst",
+    "can": [
+      "Orbs für alles nutzen, auch für kommerzielle Arbeit",
+      "Den Code nach Belieben ändern",
+      "Es teilen, forken und weiterverbreiten",
+      "Dein eigenes Produkt darauf aufbauen"
+    ],
+    "mustTitle": "Du musst",
+    "must": [
+      "Den Urheberrechtshinweis und den Lizenztext in Kopien des Codes behalten.",
+      "Das ist alles. Wenn du eine geänderte Version veröffentlichst, vermeidet ein eigener Name Verwechslungen."
+    ],
+    "knowTitle": "Gut zu wissen",
+    "know": "Orbs kommt ohne Gewährleistung, und die Autoren haften nicht dafür, wie es genutzt wird.",
+    "readLicense": "Die vollständige Lizenz lesen",
+    "waysTitle": "So kannst du helfen",
+    "ways": [
+      ["Einen Modellanbieter hinzufügen", "Bring Orbs eine neue Art von Modell-API bei. Anbieter sind kleine, eigenständige Adapter."],
+      ["Einen Kontext-Connector hinzufügen", "Lass Orbs eine neue Art von Quelle lesen. Jeder Connector ist eine Klasse."],
+      ["Die Dokumentation verbessern", "Etwas Verwirrendes gefunden? Ein klarerer Satz ist ein echter Beitrag."],
+      ["Fehler und Ideen melden", "Schritte zum Nachstellen helfen am meisten. Ideen beginnen am besten in Discussions."]
+    ],
+    "prTitle": "Dein erster Pull Request",
+    "pr": [
+      "Wähle ein Issue mit dem Label <span class=\"tag ok\">good first issue</span>, oder eröffne eines, um deine Idee zuerst vorzuschlagen.",
+      "Forke das Repository und folge der Einrichtung in <a href=\"{{contributing}}\">CONTRIBUTING.md</a>.",
+      "Führe <code>make lint</code> und <code>make test</code> aus und schreibe Commits als <a href=\"https://www.conventionalcommits.org\">Conventional Commits</a>.",
+      "Öffne den Pull Request. Ich prüfe Pull Requests in meiner Freizeit, es kann also etwas dauern."
+    ],
+    "kindTitle": "Sei freundlich",
+    "kind": "Alle, die bei Orbs mitmachen, folgen dem Verhaltenskodex, der auf dem Contributor Covenant basiert. Sei offen und geh von guten Absichten aus. Melde Probleme privat; sie werden vertraulich behandelt.",
+    "readConduct": "Den Verhaltenskodex lesen",
+    "repoTitle": "Was im Repository steckt",
+    "files": [
+      "MIT-Lizenz, Copyright Orbs-Mitwirkende",
+      "Was Orbs ist und wie man es startet",
+      "Einrichtung, Hausregeln und wie man einen Pull Request öffnet",
+      "Der Contributor Covenant und wie man etwas meldet",
+      "Wie man eine Sicherheitslücke privat meldet",
+      "Was mit deinen Daten passiert",
+      "Jede wichtige Änderung, pro Release",
+      "Anleitungen, arc42-Architektur und Entscheidungsprotokolle"
+    ],
+    "browse": "Alles auf <a href=\"{{github}}\">GitHub</a> ansehen."
+  },
+  "notFound": {
+    "title": "Dieser Orb hat sich verirrt",
+    "lead": "Die gesuchte Seite gibt es hier nicht. Vielleicht wurde sie verschoben, oder der Link hat einen Tippfehler.",
+    "home": "Zur Startseite",
+    "docs": "Dokumentation lesen"
+  }
+}

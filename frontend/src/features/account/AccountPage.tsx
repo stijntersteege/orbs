@@ -1,19 +1,20 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
 import { accountApi, authApi } from '@/api/endpoints'
 import { keys, useAccount, useAuthStatus } from '@/api/queries'
 import { useSettings } from '@/app/SettingsContext'
 import { Button, Card, Chip, ErrorNotice, PageHeader, Spinner, TextField } from '@/components/ui'
 import { Icon } from '@/components/ui/icons'
+import { formatDate } from '@/lib/format'
 import { createPasskey, passkeysSupported } from '@/lib/webauthn'
 import shared from '../shared.module.css'
 import styles from './account.module.css'
-import { NotificationsCard } from './NotificationsCard'
 
-const date = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' })
-
-/** The signed-in person: name, password, passkeys and signed-in devices. */
+/** You, the signed-in person: name, password, passkeys and signed-in devices. */
 export function AccountPage() {
+  const { t } = useTranslation()
   const { data: account, error } = useAccount()
   // The desktop app signs its window in by itself, so signing out would only lock the person out until a restart.
   const desktop = useAuthStatus().data?.desktop ?? false
@@ -35,12 +36,17 @@ export function AccountPage() {
   return (
     <>
       <PageHeader
-        title="Account"
-        subtitle={account.user.email}
+        title={t('nav.account.label')}
+        subtitle={
+          <>
+            {t('account.signedInAs', { email: account.user.email })}{' '}
+            {account.user.isAdmin && <Chip>{t('people.admin')}</Chip>}
+          </>
+        }
         actions={
           desktop ? undefined : (
             <Button onClick={() => signOut.mutate()} disabled={signOut.isPending}>
-              Sign out
+              {t('account.signOut')}
             </Button>
           )
         }
@@ -49,26 +55,29 @@ export function AccountPage() {
         <Profile name={account.user.displayName} onSaved={refresh} />
         <Password hasPassword={account.user.hasPassword} />
         <Passkeys passkeys={account.passkeys} onChange={refresh} />
-        <NotificationsCard />
         <Card>
           <div className={shared.stack}>
-            <h2>Signed-in devices</h2>
+            <h2>{t('account.devices')}</h2>
+            <p className={shared.muted}>{t('account.devicesIntro')}</p>
             <div>
               {account.sessions.map((s) => (
                 <div key={s.id} className={styles.item}>
                   <span className={styles.itemText}>
                     <span>
-                      {s.description || 'Unknown device'} {s.current && <Chip tone="ok">This device</Chip>}
+                      {s.description || t('account.unknownDevice')}{' '}
+                      {s.current && <Chip tone="ok">{t('account.thisDevice')}</Chip>}
                     </span>
-                    <span>Last used {date(s.lastSeenAt)}</span>
+                    <span>{t('account.lastUsed', { date: formatDate(s.lastSeenAt) })}</span>
                   </span>
                   {!s.current && (
                     <Button
                       small
                       onClick={() => void accountApi.revokeSession(s.id).then(refresh)}
-                      aria-label={`Sign out ${s.description || 'device'}`}
+                      aria-label={t('account.signOutDevice', {
+                        device: s.description || t('account.unknownDevice'),
+                      })}
                     >
-                      Sign out
+                      {t('account.signOut')}
                     </Button>
                   )}
                 </div>
@@ -76,30 +85,42 @@ export function AccountPage() {
             </div>
           </div>
         </Card>
+        {account.user.isAdmin && (
+          <p className={shared.muted}>
+            {t('account.adminNote')} <Link to="/users">{t('account.adminLink')}</Link>
+          </p>
+        )}
       </div>
     </>
   )
 }
 
 function Profile({ name, onSaved }: { name: string; onSaved: () => void }) {
+  const { t } = useTranslation()
   const [value, setValue] = useState(name)
   const save = useMutation({ mutationFn: () => accountApi.update(value), onSuccess: onSaved })
   return (
     <Card>
       <form
         className={shared.stack}
-        aria-label="Profile"
+        aria-label={t('account.profile')}
         onSubmit={(e) => {
           e.preventDefault()
           save.mutate()
         }}
       >
-        <h2>Profile</h2>
-        <TextField label="Display name" value={value} onChange={(e) => setValue(e.target.value)} required />
+        <h2>{t('account.profile')}</h2>
+        <TextField
+          label={t('account.displayName')}
+          hint={t('account.displayNameHint')}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          required
+        />
         <ErrorNotice error={save.error} />
         <div className={shared.actions}>
           <Button type="submit" variant="primary" disabled={save.isPending || value.trim() === name}>
-            Save name
+            {t('account.saveName')}
           </Button>
         </div>
       </form>
@@ -108,6 +129,7 @@ function Profile({ name, onSaved }: { name: string; onSaved: () => void }) {
 }
 
 function Password({ hasPassword }: { hasPassword: boolean }) {
+  const { t } = useTranslation()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const save = useMutation({
@@ -123,11 +145,11 @@ function Password({ hasPassword }: { hasPassword: boolean }) {
   }
   return (
     <Card>
-      <form className={shared.stack} aria-label="Password" onSubmit={submit}>
-        <h2>Password</h2>
+      <form className={shared.stack} aria-label={t('account.password')} onSubmit={submit}>
+        <h2>{t('account.password')}</h2>
         {hasPassword && (
           <TextField
-            label="Current password"
+            label={t('account.currentPassword')}
             type="password"
             autoComplete="current-password"
             value={current}
@@ -136,11 +158,11 @@ function Password({ hasPassword }: { hasPassword: boolean }) {
           />
         )}
         <TextField
-          label={hasPassword ? 'New password' : 'Password'}
+          label={hasPassword ? t('account.newPassword') : t('account.password')}
           type="password"
           autoComplete="new-password"
           minLength={10}
-          hint="At least 10 characters."
+          hint={t('account.passwordHint')}
           value={next}
           onChange={(e) => setNext(e.target.value)}
           required
@@ -148,9 +170,9 @@ function Password({ hasPassword }: { hasPassword: boolean }) {
         <ErrorNotice error={save.error} />
         <div className={shared.actions}>
           <Button type="submit" variant="primary" disabled={save.isPending}>
-            {hasPassword ? 'Change password' : 'Set password'}
+            {hasPassword ? t('account.changePassword') : t('account.setPassword')}
           </Button>
-          {save.isSuccess && <output className={shared.muted}>Saved.</output>}
+          {save.isSuccess && <output className={shared.muted}>{t('common.saved')}</output>}
         </div>
       </form>
     </Card>
@@ -164,6 +186,7 @@ function Passkeys({
   passkeys: { id: string; name: string; createdAt: string; lastUsedAt?: string }[]
   onChange: () => void
 }) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const add = useMutation({
     mutationFn: async () => {
@@ -184,11 +207,8 @@ function Passkeys({
   return (
     <Card>
       <div className={shared.stack}>
-        <h2>Passkeys</h2>
-        <p className={shared.muted}>
-          Sign in with your fingerprint, face or device PIN instead of a password. The secret part never
-          leaves your device.
-        </p>
+        <h2>{t('account.passkeys')}</h2>
+        <p className={shared.muted}>{t('account.passkeysIntro')}</p>
         {passkeys.length > 0 && (
           <div>
             {passkeys.map((p) => (
@@ -197,14 +217,16 @@ function Passkeys({
                 <span className={styles.itemText}>
                   <span>{p.name}</span>
                   <span>
-                    Added {date(p.createdAt)}
-                    {p.lastUsedAt ? ` · last used ${date(p.lastUsedAt)}` : ''}
+                    {t('account.added', { date: formatDate(p.createdAt) })}
+                    {p.lastUsedAt
+                      ? ` · ${t('account.lastUsedLower', { date: formatDate(p.lastUsedAt) })}`
+                      : ''}
                   </span>
                 </span>
                 <Button
                   small
                   variant="ghost"
-                  aria-label={`Remove ${p.name}`}
+                  aria-label={t('account.removePasskey', { name: p.name })}
                   onClick={() => remove.mutate(p.id)}
                 >
                   <Icon name="trash" />
@@ -216,24 +238,24 @@ function Passkeys({
         {passkeysSupported() ? (
           <form
             className={shared.actions}
-            aria-label="Add a passkey"
+            aria-label={t('account.addPasskey')}
             onSubmit={(e) => {
               e.preventDefault()
               add.mutate()
             }}
           >
             <TextField
-              label="Passkey name"
-              placeholder="For example: Phone"
+              label={t('account.passkeyName')}
+              placeholder={t('account.passkeyPlaceholder')}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
             <Button type="submit" disabled={add.isPending} style={{ alignSelf: 'flex-end' }}>
-              Add a passkey
+              {t('account.addPasskey')}
             </Button>
           </form>
         ) : (
-          <p className={shared.muted}>This browser does not support passkeys.</p>
+          <p className={shared.muted}>{t('account.passkeysUnsupported')}</p>
         )}
         <ErrorNotice error={add.error ?? remove.error} />
       </div>

@@ -16,5 +16,6 @@
 | [Adding tools, apps and channels](guides/adding-tools-apps-and-channels.md) | Let orbs act in other apps and talk in messaging apps |
 | [Mobile](guides/mobile.md) | Build the iOS and Android apps |
 | [Design system](guides/design-system.md) | Tokens, the orb mascot, accessibility rules |
+| [Translations](guides/translations.md) | Languages in the app and on the website, and how to add one |
 
 The API itself is documented by OpenAPI: a running server serves the document at `/openapi/v1.json` and an interactive reference at `/scalar`.

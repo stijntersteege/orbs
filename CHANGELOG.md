@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Orbs speaks your language.** The app and the website are now available in English, Nederlands, Deutsch, Français and Español. Pick one under Settings and more, or let Orbs follow your device.
+- **Settings and more** opens a short menu with Settings, Language and a light, dark or automatic theme.
+- **Time zones from a list.** Quiet hours and schedules offer every time zone with its offset from UTC, your device's own zone first.
+
+### Changed
+
+- **Settings open in one window** over your chat, with every section in a sidebar: your account, notifications and general preferences; your orbs, models, context, tools, skills, schedules and channels; and, for admins, the people on the server.
+- **Clearer accounts.** "Account" is now **My account** (your profile, password, passkeys and devices) and "Accounts" is now **People** (who can sign in to this server, for admins). Notifications have their own section.
+
 ## [1.1.0] - 2026-11-28
 
 Orbs now comes as an app for your own computer. Download it, install it like any other program and start chatting. No Docker, no terminal, and everything stays on your computer.
