@@ -44,6 +44,10 @@ jobs:
     uses: ./.github/workflows/desktop.yml
     with:
       version: ${{ github.ref_name }}
+    # The updater signing key, so installed apps can update themselves to this release.
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 
   github-release:
     name: GitHub release
@@ -74,12 +78,19 @@ jobs:
           - **Mac with Apple silicon (M1 and newer):** Orbs-macOS-AppleSilicon.dmg
           - **Mac with Intel:** Orbs-macOS-Intel.dmg
 
+          Already have the desktop app? It offers this version itself: choose **Install and restart**.
+
           The apps are not code-signed, so Windows and macOS warn the first time you open them.
           [Install the desktop app](https://stijntersteege.github.io/orbs/docs/guides/desktop-app/) explains how to open them anyway.
           NOTES
           printf '\n## Run it with Docker\n\n```bash\ndocker pull %s\n```\n' "$image" >> release-notes.md
           test -s release-notes.md
           cat release-notes.md
+      # Besides the downloads: latest.json and the signed update packages the installed apps read.
+      - name: Check the update files are there
+        run: |
+          test -s desktop-downloads/latest.json
+          ls -l desktop-downloads
       - uses: softprops/action-gh-release@v2
         with:
           body_path: release-notes.md

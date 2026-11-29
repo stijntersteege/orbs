@@ -3,12 +3,13 @@ import { useAccount, useCheckForUpdates, useUpdateStatus } from '@/api/queries'
 import { useSettings } from '@/app/SettingsContext'
 import { updateLinks } from '@/components/layout/UpdateNotice'
 import { Button, Card, Chip, ErrorNotice, Switch } from '@/components/ui'
+import { canInstallInPlace, useInstallUpdate } from '@/lib/desktop'
 import { formatDateTime } from '@/lib/format'
 import shared from '../shared.module.css'
 
 /**
  * The running version and whether a newer one is out, for admins. Automatic checks show a notice in the corner;
- * with them off, Orbs only looks when you press "Check now".
+ * with them off, Orbs only looks when you press "Check now". The desktop app can install the update in place.
  */
 export function UpdatesCard() {
   const { t } = useTranslation()
@@ -18,10 +19,12 @@ export function UpdatesCard() {
   const { data: watched } = useUpdateStatus(admin && settings.updateChecks)
   const check = useCheckForUpdates()
   const status = check.data ?? watched
+  const install = useInstallUpdate()
 
   if (!admin) return null
 
   const links = status ? updateLinks(status) : undefined
+  const inPlace = canInstallInPlace(status)
   const line = !status
     ? t('updates.notChecked')
     : !status.enabled
@@ -76,9 +79,22 @@ export function UpdatesCard() {
           />
         )}
         <ErrorNotice error={check.error} />
+        {install.isPending && (
+          <p className={shared.muted} aria-live="polite">
+            {t('updates.installing')}
+          </p>
+        )}
+        {install.error && (
+          <ErrorNotice error={new Error(t('updates.installFailed', { problem: install.error.message }))} />
+        )}
         {status?.enabled !== false && (
           <div className={shared.actions}>
-            <Button onClick={() => check.mutate()} disabled={check.isPending}>
+            {inPlace && (
+              <Button variant="primary" onClick={() => install.mutate()} disabled={install.isPending}>
+                {t('updates.install')}
+              </Button>
+            )}
+            <Button onClick={() => check.mutate()} disabled={check.isPending || install.isPending}>
               {check.isPending ? t('updates.checking') : t('updates.checkNow')}
             </Button>
           </div>

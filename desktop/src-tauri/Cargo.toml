@@ -18,6 +18,7 @@ tauri-build = { version = "2.7", features = [] }
 tauri = { version = "2.12", features = [] }
 tauri-plugin-opener = "2.7"
 tauri-plugin-single-instance = "2.5"
+tauri-plugin-updater = "2.14"
 getrandom = "0.3"
 serde_json = "1"
 dunce = "1"

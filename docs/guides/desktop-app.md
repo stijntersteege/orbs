@@ -58,9 +58,11 @@ The data folder holds `orbs.db`: your orbs, chats, files and (encrypted) keys. T
 
 ## Update
 
-When a new version is out, Orbs shows a notice in the bottom-right corner. **Download** gets the installer for your computer; open it and install it over the old version, the same way as the first time. Your data stays where it is. **What's new** opens the release notes, and **Later** keeps that version quiet until the next one.
+When a new version is out, Orbs shows a notice in the bottom-right corner. **Install and restart** downloads it, checks that it really comes from the Orbs project, installs it and opens Orbs again; it takes a minute and your data stays where it is. On Windows the installer shows a progress window while it works. **Download** gets the installer instead, if you would rather install it yourself the same way as the first time. **What's new** opens the release notes, and **Later** keeps that version quiet until the next one.
 
-Under **Settings > General > Updates** you see which version you have, can **Check now**, and can turn the automatic check off. Orbs then only looks for updates when you ask. The check asks GitHub which version is the newest; nothing about you is sent.
+Under **Settings > General > Updates** you see which version you have, can **Check now**, **Install and restart**, and turn the automatic check off. Orbs then only looks for updates when you ask. The check asks GitHub which version is the newest; nothing about you is sent.
+
+Orbs 1.2 and earlier cannot install updates themselves: download the new version once, and from then on Orbs updates in place.
 
 ## Uninstall
 
@@ -81,6 +83,8 @@ The app is a small [Tauri](https://tauri.app) window (`desktop/`) around the nor
 
 The app creates a random launch token each time it starts and passes it to the server. Its window uses that token once to sign in as the person at the computer: the first admin account, created without a password on the first launch. Other programs on the computer do not know the token, so they cannot sign in. The server watches the app and stops when it quits, also when it crashes.
 
+In-place updates use Tauri's [updater](https://v2.tauri.app/plugin/updater/). The app reads `latest.json` from the newest GitHub release, downloads the package for this computer and checks its signature against the public key in `desktop/src-tauri/tauri.conf.json` before installing, so a changed or foreign download is refused. The web app asks for the install through one app command, `install_update`; the app grants it to the server's own address in its own window only, and to nothing else. Before installing, the app stops the server, so the installer can replace its files.
+
 ### Build it yourself
 
 You need the .NET 10 SDK, Node.js 24 with pnpm, and [Rust](https://rustup.rs) with the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your system.
@@ -94,4 +98,6 @@ pnpm dev              # opens the app (debug build)
 pnpm build            # makes an installer in src-tauri/target/release/bundle
 ```
 
-Release builds come from [`.github/workflows/desktop.yml`](../../.github/workflows/desktop.yml). Every version tag builds the Windows and both macOS downloads and attaches them to the GitHub release. You can also start that workflow by hand under **Actions > Desktop app** to try a build without releasing.
+`pnpm build` leaves out the signed update packages, which need the project's private signing key. Your own build installs and runs normally; it just cannot install updates in place.
+
+Release builds come from [`.github/workflows/desktop.yml`](../../.github/workflows/desktop.yml). Every version tag builds the Windows and both macOS downloads and attaches them to the GitHub release. You can also start that workflow by hand under **Actions > Desktop app** to try a build without releasing. With the signing secrets set, it also signs the update packages and writes `latest.json`; [CONTRIBUTING.md](../../CONTRIBUTING.md#releasing) explains the one-time key setup.

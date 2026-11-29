@@ -1,7 +1,9 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { vi } from 'vitest'
 import type { UpdateStatus } from '@/api/types'
 import { UpdatesCard } from '@/features/settings/UpdatesCard'
+import { DESKTOP_BRIDGE, type DesktopBridge } from '@/lib/desktop'
 import { loadSettings, saveSettings, DEFAULT_SETTINGS } from '@/lib/settings'
 import { mockApi, renderPage } from '@/test/render'
 import { UpdateNotice } from './UpdateNotice'
@@ -23,6 +25,18 @@ const newer: UpdateStatus = {
   checkedAt: '2026-11-29T10:00:00Z',
   checkFailed: false,
 }
+
+type Invoke = DesktopBridge['invoke']
+
+/** Pretends to run inside the desktop app. */
+const inDesktopApp = (invoke: Invoke) => Object.assign(window, { [DESKTOP_BRIDGE]: { invoke } })
+
+/** Never settles, like a successful install: the app restarts before it could answer. */
+const restarting = () => vi.fn<Invoke>(() => new Promise<never>(() => undefined))
+
+afterEach(() => {
+  Reflect.deleteProperty(window, DESKTOP_BRIDGE)
+})
 
 describe('UpdateNotice', () => {
   it('offers the installer for this computer when a newer version is out', async () => {
@@ -54,6 +68,44 @@ describe('UpdateNotice', () => {
     expect(screen.queryByText('Orbs 1.3.0 is available')).not.toBeInTheDocument()
   })
 
+  describe('in the desktop app', () => {
+    it('installs the update in place and restarts', async () => {
+      const invoke = restarting()
+      inDesktopApp(invoke)
+      mockApi({ 'GET /api/account': account(true), 'GET /api/updates': newer })
+      const user = userEvent.setup()
+      renderPage(<UpdateNotice />)
+
+      await user.click(await screen.findByRole('button', { name: 'Install and restart' }))
+
+      expect(invoke).toHaveBeenCalledWith('install_update')
+      expect(await screen.findByText(/Orbs closes for a moment/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Install and restart' })).toBeDisabled()
+      expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute('href', newer.downloadUrl)
+    })
+
+    it('says what went wrong when the install fails', async () => {
+      inDesktopApp(vi.fn<Invoke>(() => Promise.reject(new Error('Could not download Orbs 1.3.0'))))
+      mockApi({ 'GET /api/account': account(true), 'GET /api/updates': newer })
+      const user = userEvent.setup()
+      renderPage(<UpdateNotice />)
+
+      await user.click(await screen.findByRole('button', { name: 'Install and restart' }))
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Could not install the update: Could not download Orbs 1.3.0',
+      )
+    })
+  })
+
+  it('only offers the download in a browser', async () => {
+    mockApi({ 'GET /api/account': account(true), 'GET /api/updates': newer })
+    renderPage(<UpdateNotice />)
+
+    expect(await screen.findByRole('link', { name: 'Download' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Install and restart' })).not.toBeInTheDocument()
+  })
+
   it('points servers to the upgrade guide', async () => {
     mockApi({
       'GET /api/account': account(true),
@@ -83,6 +135,18 @@ describe('UpdatesCard', () => {
 
     expect(await screen.findByText(/You have the latest version/)).toBeInTheDocument()
     expect(fetch.mock.calls.some(([url]) => String(url).includes('/api/updates?refresh=true'))).toBe(true)
+  })
+
+  it('installs in place from the desktop app', async () => {
+    const invoke = restarting()
+    inDesktopApp(invoke)
+    mockApi({ 'GET /api/account': account(true), 'GET /api/updates': newer })
+    const user = userEvent.setup()
+    renderPage(<UpdatesCard />)
+
+    await user.click(await screen.findByRole('button', { name: 'Install and restart' }))
+
+    expect(invoke).toHaveBeenCalledWith('install_update')
   })
 
   it('turns automatic checks off', async () => {

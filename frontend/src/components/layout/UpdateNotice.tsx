@@ -4,6 +4,7 @@ import type { UpdateStatus } from '@/api/types'
 import { useSettings } from '@/app/SettingsContext'
 import { Icon } from '@/components/ui/icons'
 import { IS_DEMO } from '@/demo/mode'
+import { canInstallInPlace, useInstallUpdate } from '@/lib/desktop'
 import styles from './UpdateNotice.module.css'
 
 /** The upgrade steps for servers, on the project website. */
@@ -21,8 +22,9 @@ export function updateLinks(status: UpdateStatus) {
 
 /**
  * A quiet card in the corner when a newer Orbs is out, for the people who can install it (admins; the desktop
- * app's account is one). "Later" keeps that version quiet until a newer one comes out. Turned off under
- * Settings > General > Updates, which then only checks when asked.
+ * app's account is one). In the desktop app it installs the update in place and restarts. "Later" keeps that
+ * version quiet until a newer one comes out. Turned off under Settings > General > Updates, which then only
+ * checks when asked.
  */
 export function UpdateNotice() {
   const { t } = useTranslation()
@@ -30,12 +32,14 @@ export function UpdateNotice() {
   const { data: account } = useAccount()
   const watching = !IS_DEMO && settings.updateChecks && !!account?.user.isAdmin
   const { data: status } = useUpdateStatus(watching)
+  const install = useInstallUpdate()
 
   if (!watching || !status?.updateAvailable || !status.latestVersion) return null
   if (settings.skippedUpdate === status.latestVersion) return null
 
   const later = () => update({ skippedUpdate: status.latestVersion })
   const links = updateLinks(status)
+  const inPlace = canInstallInPlace(status)
 
   return (
     <aside className={styles.notice} aria-labelledby="update-title">
@@ -47,9 +51,30 @@ export function UpdateNotice() {
         <p>
           {t('updates.youHave', { version: status.currentVersion })} {t(`updates.how.${status.install}`)}
         </p>
+        {install.isPending && <p aria-live="polite">{t('updates.installing')}</p>}
+        {install.error && (
+          <p role="alert" className={styles.problem}>
+            {t('updates.installFailed', { problem: install.error.message })}
+          </p>
+        )}
         <div className={styles.actions}>
+          {inPlace && (
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={() => install.mutate()}
+              disabled={install.isPending}
+            >
+              {t('updates.install')}
+            </button>
+          )}
           {links.download && (
-            <a className={styles.primary} href={links.download} target="_blank" rel="noopener noreferrer">
+            <a
+              className={inPlace ? styles.link : styles.primary}
+              href={links.download}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {t('updates.download')}
             </a>
           )}

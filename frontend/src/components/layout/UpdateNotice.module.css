@@ -81,8 +81,24 @@
   text-decoration: none;
 }
 
+.primary {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .primary:hover {
   background: var(--plasma-hover);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.body p.problem {
+  color: var(--err);
 }
 
 .link {

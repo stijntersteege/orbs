@@ -85,9 +85,18 @@ Write Gherkin scenarios in the language of the product (orbs, sources, models), 
 
 ## Releasing
 
+Once, before the first release with in-place updates: create the key that signs desktop updates. The installed apps only accept an update signed with it, so keep the private key and its password safe (a password manager is a good place); a lost key means people have to download the next version by hand.
+
+1. In `desktop`, run `pnpm tauri signer generate -w ~/.tauri/orbs-updater.key` and choose a password. This writes the private key and, next to it, `orbs-updater.key.pub`. Never commit the private key.
+2. Paste the contents of `orbs-updater.key.pub` into `plugins.updater.pubkey` in `desktop/src-tauri/tauri.conf.json` and commit that.
+3. In the repository on GitHub, under **Settings > Secrets and variables > Actions**, add two repository secrets: `TAURI_SIGNING_PRIVATE_KEY` with the contents of `orbs-updater.key`, and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` with its password.
+4. Run **Actions > Desktop app > Run workflow**. The **Update manifest** job should print a `latest.json` with three platforms, and each build's files should include a `.sig`. Without the key the workflow still builds the downloads but warns; the release workflow stops instead.
+
+For each release:
+
 1. Update [CHANGELOG.md](CHANGELOG.md): move items from *Unreleased* to the new version.
 2. Bump the version in `backend/Directory.Build.props`, `frontend/package.json`, `desktop/package.json`, `desktop/src-tauri/tauri.conf.json` and `desktop/src-tauri/Cargo.toml` (then `cargo update -p orbs-desktop` in `desktop/src-tauri`). Merge, then tag the latest commit on `main`: `git tag v1.2.0 && git push origin v1.2.0`.
-3. The release workflow publishes the image to GHCR (`1.2.0`, `1.2` and `latest`), builds the desktop downloads for Windows and macOS, and creates the GitHub release from the changelog section with the downloads attached. Try the desktop build first with **Actions > Desktop app > Run workflow**.
+3. The release workflow publishes the image to GHCR (`1.2.0`, `1.2` and `latest`), builds the desktop downloads for Windows and macOS, and creates the GitHub release from the changelog section with the downloads attached, plus `latest.json` and the signed update packages (`.app.tar.gz` for the Macs, the Windows installer, each with a `.sig`). Installed desktop apps read `latest.json` from the newest release and offer **Install and restart**. Try the desktop build first with **Actions > Desktop app > Run workflow**.
 
 ## License
 
