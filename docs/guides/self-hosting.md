@@ -18,7 +18,7 @@ Open `http://<server>:8080` and create the first account. It becomes the admin a
 
 ## Accounts and sign-in
 
-Every person on the server has their own account with their own orbs, models, context and chats. Admins add people under **Settings and more > Accounts**; they can then change their password and add passkeys under **Account**.
+Every person on the server has their own account with their own orbs, models, context and chats. Admins add people under **Settings > People**; everyone can then change their password and add passkeys under **Settings > My account**.
 
 | Setting | What it does |
 | --- | --- |

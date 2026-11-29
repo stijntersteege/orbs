@@ -1,6 +1,7 @@
 // The desktop download buttons. Every page renders both the Windows and the Mac button;
 // download.js then shows only the one for the visitor's computer and offers the others below it.
 // Without JavaScript, both stay visible.
+import { translator } from './i18n.mjs'
 import { REPO } from './layout.mjs'
 
 const latest = (file) => `${REPO}/releases/latest/download/${file}`
@@ -28,21 +29,29 @@ export function brandIcon(name, size = 20) {
  * The download buttons and the line with the other versions.
  * `buttonClass` styles the main buttons; `details` adds the small line under each button label.
  */
-export function downloadButtons({ buttonClass = 'button primary large', details = true, align = 'start' } = {}) {
+export function downloadButtons({
+  t = translator('en'),
+  buttonClass = 'button primary large',
+  details = true,
+  align = 'start',
+} = {}) {
   const button = (os, logo, label, detail, href) =>
     `<a class="${buttonClass} dl-button" data-os="${os}" href="${href}">${brandIcon(logo, 22)}<span class="dl-label"><strong>${label}</strong>${details ? `<small>${detail}</small>` : ''}</span></a>`
   const link = (href, text) => `<a href="${href}">${text}</a>`
+  const alsoMac = t('download.alsoMac', { mac: link(DOWNLOADS.mac, 'Mac') })
+  const alsoWindows = t('download.alsoWindows', { windows: link(DOWNLOADS.windows, 'Windows') })
+  const intel = t('download.intelMac', { link: link(DOWNLOADS.macIntel, t('download.intelLink')) })
   return `<div class="dl dl-${align}" data-download>
   <div class="dl-buttons">
-    ${button('windows', 'windows', 'Download for Windows', 'Windows 10 and 11', DOWNLOADS.windows)}
-    ${button('mac', 'apple', 'Download for Mac', 'macOS 11 or newer', DOWNLOADS.mac)}
+    ${button('windows', 'windows', t('download.windows'), t('download.windowsDetail'), DOWNLOADS.windows)}
+    ${button('mac', 'apple', t('download.mac'), t('download.macDetail'), DOWNLOADS.mac)}
   </div>
   <p class="dl-other">
-    <span data-show="windows">Also available for ${link(DOWNLOADS.mac, 'Mac')}.</span>
-    <span data-show="mac">Older Mac with an Intel chip? ${link(DOWNLOADS.macIntel, 'Get that version')}. Also available for ${link(DOWNLOADS.windows, 'Windows')}.</span>
-    <span data-show="mac-intel">Also available for ${link(DOWNLOADS.windows, 'Windows')}.</span>
-    <span data-show="any">Older Mac with an Intel chip? ${link(DOWNLOADS.macIntel, 'Get that version')}.</span>
-    <span data-show="other">Orbs is an app for Windows and Mac computers. Open this page on your computer to download it.</span>
+    <span data-show="windows">${alsoMac}</span>
+    <span data-show="mac">${intel} ${alsoWindows}</span>
+    <span data-show="mac-intel">${alsoWindows}</span>
+    <span data-show="any">${intel}</span>
+    <span data-show="other">${t('download.other')}</span>
   </p>
 </div>`
 }

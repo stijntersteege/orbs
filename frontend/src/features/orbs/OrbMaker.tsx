@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   ORB_ACCESSORIES,
   ORB_COLORS,
@@ -34,6 +35,7 @@ interface OrbMakerProps {
 
 /** Customizing an orb's face: color, shape, eyes, mouth, accessory and a few toggles. */
 export function OrbMaker({ value, onChange }: OrbMakerProps) {
+  const { t } = useTranslation()
   const set = <K extends keyof OrbAppearance>(key: K, v: OrbAppearance[K]) => onChange({ ...value, [key]: v })
   const tile = (patch: Partial<OrbAppearance>) => (
     <Orb size={48} appearance={{ ...value, ...patch, glow: false, floating: false }} />
@@ -44,7 +46,7 @@ export function OrbMaker({ value, onChange }: OrbMakerProps) {
       <fieldset
         style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}
       >
-        <legend style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>Color</legend>
+        <legend style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>{t('orbs.maker.color')}</legend>
         <div className={styles.swatches}>
           {ORB_COLORS.map((color) => {
             const p = ORB_PALETTE[color]
@@ -53,7 +55,7 @@ export function OrbMaker({ value, onChange }: OrbMakerProps) {
                 key={color}
                 type="button"
                 className={styles.swatch}
-                aria-label={`Color: ${p.label}`}
+                aria-label={`${t('orbs.maker.color')}: ${p.label}`}
                 aria-pressed={value.color === color}
                 style={{ background: `radial-gradient(circle at 32% 28%, ${p.highlight} 0%, ${p.tint} 60%)` }}
                 onClick={() => set('color', color)}
@@ -64,28 +66,28 @@ export function OrbMaker({ value, onChange }: OrbMakerProps) {
       </fieldset>
 
       <ChoiceGroup
-        label="Shape"
+        label={t('orbs.maker.shape')}
         options={ORB_SHAPES}
         value={value.shape}
         onChange={(v) => set('shape', v)}
         render={(shape) => tile({ shape })}
       />
       <ChoiceGroup
-        label="Eyes"
+        label={t('orbs.maker.eyes')}
         options={ORB_EYES}
         value={value.eyes}
         onChange={(v) => set('eyes', v)}
         render={(eyes) => tile({ eyes, accessory: 'none' })}
       />
       <ChoiceGroup
-        label="Mouth"
+        label={t('orbs.maker.mouth')}
         options={ORB_MOUTHS}
         value={value.mouth}
         onChange={(v) => set('mouth', v)}
         render={(mouth) => tile({ mouth, accessory: 'none' })}
       />
       <ChoiceGroup
-        label="Accessory"
+        label={t('orbs.maker.accessory')}
         options={ORB_ACCESSORIES}
         value={value.accessory}
         onChange={(v) => set('accessory', v)}
@@ -95,9 +97,9 @@ export function OrbMaker({ value, onChange }: OrbMakerProps) {
       <div className={styles.toggles}>
         {(
           [
-            ['blush', 'Blush'],
-            ['glow', 'Glow'],
-            ['floating', 'Float'],
+            ['blush', t('orbs.maker.blush')],
+            ['glow', t('orbs.maker.glow')],
+            ['floating', t('orbs.maker.float')],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -111,7 +113,7 @@ export function OrbMaker({ value, onChange }: OrbMakerProps) {
           </button>
         ))}
         <Button onClick={() => onChange(randomAppearance(value))}>
-          <Icon name="shuffle" size={18} /> Surprise me
+          <Icon name="shuffle" size={18} /> {t('orbs.maker.surprise')}
         </Button>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useBlocker, useNavigate, useParams } from 'react-router'
 import { useMutation } from '@tanstack/react-query'
 import { orbsApi } from '@/api/endpoints'
@@ -6,7 +7,7 @@ import { useContextSources, useDeleteOrb, useOrb, useProviders, useSaveOrb } fro
 import { DEFAULT_APPEARANCE, type Orb as OrbModel, type SaveOrbRequest } from '@/api/types'
 import { Orb } from '@/components/orb/Orb'
 import { saveText } from '@/lib/download'
-import { plural } from '@/lib/format'
+import { formatNumber } from '@/lib/format'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import {
   Button,
@@ -61,6 +62,7 @@ export function OrbEditorPage() {
 }
 
 function OrbForm({ orb }: { orb?: OrbModel }) {
+  const { t } = useTranslation()
   const orbId = orb?.id
   const isNew = !orbId
   const navigate = useNavigate()
@@ -81,9 +83,9 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
   )
   useEffect(() => {
     if (blocker.state !== 'blocked') return
-    if (window.confirm('Leave without saving? Your changes will be lost.')) blocker.proceed()
+    if (window.confirm(t('orbs.editor.leave'))) blocker.proceed()
     else blocker.reset()
-  }, [blocker])
+  }, [blocker, t])
   useEffect(() => {
     if (!dirty) return
     const warn = (e: BeforeUnloadEvent) => e.preventDefault()
@@ -110,7 +112,7 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
   }
 
   const onDelete = async () => {
-    if (!orbId || !window.confirm(`Delete ${form.name} and all its chats? This cannot be undone.`)) return
+    if (!orbId || !window.confirm(t('orbs.editor.confirmDelete', { name: form.name }))) return
     await remove.mutateAsync(orbId)
     leaving.current = true
     navigate('/orbs')
@@ -118,18 +120,18 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
 
   const typed = form.name.trim()
   // "Your orb" starts a sentence; "your orb" sits inside one.
-  const name = typed || 'Your orb'
-  const inline = typed || 'your orb'
+  const name = typed || t('orbs.editor.yourOrb')
+  const inline = typed || t('orbs.editor.yourOrbInline')
 
   return (
-    <form onSubmit={onSubmit} aria-label={isNew ? 'New orb' : `Set up ${name}`}>
+    <form onSubmit={onSubmit} aria-label={isNew ? t('shell.newOrb') : t('orbs.setUp', { name })}>
       <PageHeader
-        title={isNew ? 'New orb' : name}
-        subtitle={isNew ? 'Pick what it knows, a brain and a face.' : 'Changes apply after you save.'}
+        title={isNew ? t('shell.newOrb') : name}
+        subtitle={isNew ? t('orbs.newHint') : t('orbs.editor.applyAfterSave')}
         actions={
           !isNew && (
             <ButtonLink to={`/orbs/${orbId}/chat`}>
-              <Icon name="chat" size={18} /> Open chat
+              <Icon name="chat" size={18} /> {t('orbs.editor.openChat')}
             </ButtonLink>
           )
         }
@@ -140,22 +142,22 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
           <Card>
             <div className={styles.sectionHead}>
               <span className={styles.step}>1</span>
-              <h2>Who is it</h2>
+              <h2>{t('orbs.editor.who')}</h2>
             </div>
             <div className={styles.stack}>
               <TextField
-                label="Name"
+                label={t('common.name')}
                 value={form.name}
                 maxLength={40}
                 required
                 onChange={(e) => set({ name: e.target.value })}
-                hint="Short and sweet works best for voice."
+                hint={t('orbs.editor.nameHint')}
               />
               <TextField
-                label="Description"
+                label={t('orbs.editor.description')}
                 value={form.description}
                 maxLength={280}
-                placeholder="Work sidekick"
+                placeholder={t('orbs.editor.descriptionPlaceholder')}
                 onChange={(e) => set({ description: e.target.value })}
               />
             </div>
@@ -164,14 +166,14 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
           <Card>
             <div className={styles.sectionHead}>
               <span className={styles.step}>2</span>
-              <h2>What {inline} knows</h2>
+              <h2>{t('orbs.editor.knows', { name: inline })}</h2>
             </div>
             <p className={styles.muted} style={{ marginBottom: 16 }}>
-              {name} only sees what you switch on here.
+              {t('orbs.editor.knowsIntro', { name })}
             </p>
             {sources.data?.length === 0 && (
               <p className={styles.muted}>
-                No context yet. <Link to="/context">Add a note or a web page</Link> first.
+                {t('orbs.editor.noContext')} <Link to="/context">{t('orbs.editor.addContext')}</Link>
               </p>
             )}
             <ul className={styles.checkList}>
@@ -186,13 +188,17 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
                     <span className={styles.checkText}>
                       <strong>{source.name}</strong>
                       <span className={styles.muted}>
-                        {source.location || `${source.contentLength.toLocaleString()} characters`}
+                        {source.location ||
+                          t('context.characters', {
+                            count: source.contentLength,
+                            formatted: formatNumber(source.contentLength),
+                          })}
                       </span>
                     </span>
                     <Chip
                       tone={source.status === 'ready' ? 'ok' : source.status === 'failed' ? 'err' : 'warn'}
                     >
-                      {source.status}
+                      {t(`context.status.${source.status}`)}
                     </Chip>
                   </label>
                 </li>
@@ -203,15 +209,15 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
           <Card>
             <div className={styles.sectionHead}>
               <span className={styles.step}>3</span>
-              <h2>{name}&apos;s brain</h2>
+              <h2>{t('orbs.editor.brain', { name })}</h2>
             </div>
             <SelectField
-              label="Model"
+              label={t('orbs.editor.model')}
               value={encodeModel(form.model)}
               onChange={(e) => set({ model: decodeModel(e.target.value) })}
-              hint="Auto uses the default model of your first enabled provider."
+              hint={t('orbs.editor.modelHint')}
             >
-              <option value={AUTO}>Auto · best available</option>
+              <option value={AUTO}>{t('orbs.editor.autoModel')}</option>
               {providers.data
                 ?.filter((p) => p.defaultModel)
                 .map((p) => (
@@ -236,15 +242,15 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
           <Card>
             <div className={styles.sectionHead}>
               <span className={styles.step}>5</span>
-              <h2>How {inline} behaves</h2>
+              <h2>{t('orbs.editor.behaves', { name: inline })}</h2>
             </div>
             <TextArea
-              label="Brief"
+              label={t('orbs.editor.brief')}
               value={form.instructions}
               maxLength={8000}
               rows={5}
-              placeholder="You help me run product. Lead with the answer, keep it short, and say which doc you used."
-              hint="Write it like you would brief a new teammate."
+              placeholder={t('orbs.editor.briefPlaceholder')}
+              hint={t('orbs.editor.briefHint')}
               onChange={(e) => set({ instructions: e.target.value })}
             />
           </Card>
@@ -252,7 +258,7 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
           <Card>
             <div className={styles.sectionHead}>
               <span className={styles.step}>6</span>
-              <h2>Give it a face and a voice</h2>
+              <h2>{t('orbs.editor.face')}</h2>
             </div>
             <OrbMaker value={appearance} onChange={(a) => set({ appearance: a })} />
             <div style={{ marginTop: 24 }}>
@@ -264,22 +270,26 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
 
           {!isNew && (
             <Card>
-              <h2 style={{ marginBottom: 12 }}>Danger zone</h2>
+              <h2 style={{ marginBottom: 12 }}>{t('orbs.editor.danger')}</h2>
               <Button variant="danger" onClick={onDelete} disabled={remove.isPending}>
-                <Icon name="trash" size={18} /> Delete {name}
+                <Icon name="trash" size={18} /> {t('orbs.editor.delete', { name })}
               </Button>
             </Card>
           )}
         </div>
 
-        <aside className={styles.preview} aria-label="Preview">
-          <Orb appearance={appearance} size={narrow ? 88 : 200} label={`${name}, preview`} />
+        <aside className={styles.preview} aria-label={t('orbs.editor.preview')}>
+          <Orb
+            appearance={appearance}
+            size={narrow ? 88 : 200}
+            label={t('orbs.editor.previewLabel', { name })}
+          />
           <div className={styles.previewText}>
             <span className={styles.previewName}>{name}</span>
             {form.description && <span className={styles.muted}>{form.description}</span>}
             <div className={styles.toggles}>
-              <Chip tone="mono">{form.model?.model ?? 'auto'}</Chip>
-              <Chip tone="ok">{plural(selectedSources.size, 'source')} linked</Chip>
+              <Chip tone="mono">{form.model?.model ?? t('orbs.auto')}</Chip>
+              <Chip tone="ok">{t('orbs.editor.linked', { count: selectedSources.size })}</Chip>
             </div>
           </div>
         </aside>
@@ -289,15 +299,27 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
       <div className={styles.saveBar}>
         <ErrorNotice error={save.error ?? remove.error} />
         <span className={styles.saveStatus} aria-live="polite">
-          {!typed ? 'Give it a name to continue.' : dirty ? 'Unsaved changes' : isNew ? '' : 'No changes'}
+          {!typed
+            ? t('orbs.editor.needName')
+            : dirty
+              ? t('orbs.editor.unsaved')
+              : isNew
+                ? ''
+                : t('orbs.editor.noChanges')}
         </span>
         {!isNew && dirty && (
           <Button variant="ghost" onClick={() => setForm(saved)}>
-            Undo changes
+            {t('orbs.editor.undo')}
           </Button>
         )}
         <Button type="submit" variant="primary" disabled={save.isPending || !typed || (!isNew && !dirty)}>
-          {save.isPending ? 'Saving…' : isNew ? (typed ? `Create ${typed}` : 'Create orb') : 'Save changes'}
+          {save.isPending
+            ? t('orbs.editor.saving')
+            : isNew
+              ? typed
+                ? t('orbs.editor.create', { name: typed })
+                : t('orbs.editor.createOrb')
+              : t('common.saveChanges')}
         </Button>
       </div>
     </form>
@@ -306,6 +328,7 @@ function OrbForm({ orb }: { orb?: OrbModel }) {
 
 /** Exports the saved orb as a template file others can import. */
 function ShareCard({ orbId, name }: { orbId: string; name: string }) {
+  const { t } = useTranslation()
   const exportTemplate = useMutation({
     mutationFn: () => orbsApi.template(orbId),
     onSuccess: (template) =>
@@ -313,14 +336,13 @@ function ShareCard({ orbId, name }: { orbId: string; name: string }) {
   })
   return (
     <Card>
-      <h2 style={{ marginBottom: 8 }}>Share</h2>
+      <h2 style={{ marginBottom: 8 }}>{t('orbs.share.title')}</h2>
       <p className={styles.muted} style={{ marginBottom: 12 }}>
-        Save {name} as a template file: its face, brief, voice, tool settings and schedules. Anyone can import
-        it under Your orbs. The model, what it can read, chats and memories stay here.
+        {t('orbs.share.body', { name })}
       </p>
       <ErrorNotice error={exportTemplate.error} />
       <Button onClick={() => exportTemplate.mutate()} disabled={exportTemplate.isPending}>
-        Export as template
+        {t('orbs.share.export')}
       </Button>
     </Card>
   )

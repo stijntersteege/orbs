@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { contextApi } from '@/api/endpoints'
@@ -24,10 +25,13 @@ import {
   TextField,
 } from '@/components/ui'
 import { Icon } from '@/components/ui/icons'
+import { formatDateTime } from '@/lib/format'
 import shared from '../shared.module.css'
 import styles from './context.module.css'
 
-const KIND_LABEL: Record<string, string> = { text: 'Note', url: 'Web page', file: 'File' }
+const KINDS = ['text', 'url', 'file'] as const
+const isKnownKind = (kind: string): kind is (typeof KINDS)[number] =>
+  (KINDS as readonly string[]).includes(kind)
 
 const size = (bytes?: number) =>
   bytes === undefined
@@ -48,6 +52,7 @@ const codeLanguage = (content: ContextContent) =>
 
 /** One context source: what it holds, as orbs read it, and everything you can do with it. */
 export function ContextSourcePage() {
+  const { t } = useTranslation()
   const { sourceId } = useParams()
   const sources = useContextSources()
   const source = sources.data?.find((s) => s.id === sourceId)
@@ -57,14 +62,15 @@ export function ContextSourcePage() {
   if (!source)
     return (
       <>
-        <PageHeader title="Source not found" subtitle="It may have been deleted." />
-        <Link to="/context">Back to Context</Link>
+        <PageHeader title={t('context.notFound')} subtitle={t('context.notFoundHint')} />
+        <Link to="/context">{t('context.backTo')}</Link>
       </>
     )
   return <SourceView key={source.id} source={source} />
 }
 
 function SourceView({ source }: { source: ContextSource }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const client = useQueryClient()
   const orbs = useOrbs()
@@ -94,17 +100,17 @@ function SourceView({ source }: { source: ContextSource }) {
       <PageHeader
         title={source.name}
         subtitle={[
-          KIND_LABEL[source.kind] ?? source.kind,
+          isKnownKind(source.kind) ? t(`context.kinds.${source.kind}`) : source.kind,
           content.data?.fileName,
           size(content.data?.size),
-          usedBy.length ? `Used by ${usedBy.join(', ')}` : 'Not used by any orb yet',
+          usedBy.length ? t('context.usedBy', { names: usedBy.join(', ') }) : t('context.unused'),
         ]
           .filter(Boolean)
           .join(' · ')}
         actions={
           <div className={shared.actions}>
             <Link to="/context" className={shared.muted}>
-              ← All context
+              ← {t('context.all')}
             </Link>
           </div>
         }
@@ -113,35 +119,37 @@ function SourceView({ source }: { source: ContextSource }) {
         <Card>
           <div className={styles.toolbar}>
             {source.status === 'failed' ? (
-              <Chip tone="err">Failed</Chip>
+              <Chip tone="err">{t('context.failed')}</Chip>
             ) : source.status === 'ready' ? (
-              <Chip tone="ok">Ready</Chip>
+              <Chip tone="ok">{t('context.ready')}</Chip>
             ) : (
-              <Chip tone="warn">Reading…</Chip>
+              <Chip tone="warn">{t('context.reading')}</Chip>
             )}
-            {(source.indexedChunks ?? 0) > 0 && <Chip tone="mono">{source.indexedChunks} passages</Chip>}
+            {(source.indexedChunks ?? 0) > 0 && (
+              <Chip tone="mono">{t('context.passages', { count: source.indexedChunks ?? 0 })}</Chip>
+            )}
             <span className={shared.spacer} />
             {!editing && (
               <Button small onClick={() => setEditing(true)}>
-                <Icon name="edit" size={16} /> Edit
+                <Icon name="edit" size={16} /> {t('common.edit')}
               </Button>
             )}
             {source.kind === 'file' && (
               <Button small onClick={() => download.mutate()} disabled={download.isPending}>
-                Download
+                {t('context.download')}
               </Button>
             )}
             {source.kind === 'url' && (
               <Button small onClick={() => sync.mutate(source.id)} disabled={sync.isPending}>
-                <Icon name="refresh" size={16} /> Read again
+                <Icon name="refresh" size={16} /> {t('context.readAgain')}
               </Button>
             )}
             <Button
               small
               variant="ghost"
-              aria-label={`Delete ${source.name}`}
+              aria-label={t('context.delete', { name: source.name })}
               onClick={async () => {
-                if (!window.confirm(`Delete ${source.name}? Orbs that use it will no longer see it.`)) return
+                if (!window.confirm(t('context.confirmDelete', { name: source.name }))) return
                 await remove.mutateAsync(source.id)
                 void navigate('/context')
               }}
@@ -185,13 +193,14 @@ function isWebAddress(location: string): boolean {
 
 /** The source's contents: a picture, formatted Markdown, code-like text, or the plain text orbs read. */
 function Contents({ source, content }: { source: ContextSource; content: ContextContent }) {
+  const { t } = useTranslation()
   if (content.contentType?.startsWith('image/'))
     return <ImagePreview sourceId={source.id} name={source.name} />
   return (
     <div className={styles.contents}>
       {source.kind === 'url' && (
         <p className={shared.muted}>
-          Read from{' '}
+          {t('context.readFrom')}{' '}
           {isWebAddress(source.location) ? (
             <a href={source.location} target="_blank" rel="noopener noreferrer nofollow">
               {source.location}
@@ -199,19 +208,15 @@ function Contents({ source, content }: { source: ContextSource; content: Context
           ) : (
             source.location
           )}
-          {source.lastSyncedAt && ` · ${new Date(source.lastSyncedAt).toLocaleString()}`}
+          {source.lastSyncedAt && ` · ${formatDateTime(source.lastSyncedAt)}`}
         </p>
       )}
       {content.kind === 'file' && content.editing === 'nameOnly' && (
-        <p className={shared.muted}>
-          This is the text Orbs read from the file. Download it to see the original.
-        </p>
+        <p className={shared.muted}>{t('context.extracted')}</p>
       )}
-      {content.truncated && (
-        <p className={shared.muted}>Long source: orbs read the first part, shown here.</p>
-      )}
+      {content.truncated && <p className={shared.muted}>{t('context.truncated')}</p>}
       {!content.content.trim() ? (
-        <p className={shared.muted}>Nothing to show yet.</p>
+        <p className={shared.muted}>{t('context.nothing')}</p>
       ) : isMarkdown(content) ? (
         <Markdown>{content.content}</Markdown>
       ) : codeLanguage(content) ? (
@@ -250,6 +255,7 @@ function EditSource({
   content: ContextContent
   onDone: () => void
 }) {
+  const { t } = useTranslation()
   const [name, setName] = useState(source.name)
   const [text, setText] = useState(content.content)
   const [location, setLocation] = useState(source.location)
@@ -276,9 +282,13 @@ function EditSource({
 
   return (
     <Card>
-      <form className={shared.stack} onSubmit={submit} aria-label={`Edit ${source.name}`}>
+      <form
+        className={shared.stack}
+        onSubmit={submit}
+        aria-label={t('context.editLabel', { name: source.name })}
+      >
         <TextField
-          label="Name"
+          label={t('common.name')}
           required
           maxLength={80}
           value={name}
@@ -287,52 +297,49 @@ function EditSource({
         {source.kind === 'url' && (
           <>
             <TextField
-              label="Link"
+              label={t('context.link')}
               type="url"
               required
               value={location}
               onChange={(e) => setLocation(e.target.value)}
             />
             <SelectField
-              label="Keep in sync"
+              label={t('context.keepInSync')}
               value={syncEvery}
               onChange={(e) => setSyncEvery(e.target.value as SyncInterval)}
             >
-              <option value="off">Only when I ask</option>
-              <option value="hourly">Every hour</option>
-              <option value="daily">Every day</option>
-              <option value="weekly">Every week</option>
+              <option value="off">{t('context.sync.off')}</option>
+              <option value="hourly">{t('context.sync.hourly')}</option>
+              <option value="daily">{t('context.sync.daily')}</option>
+              <option value="weekly">{t('context.sync.weekly')}</option>
             </SelectField>
           </>
         )}
         {(content.editing === 'note' || content.editing === 'textFile') && (
           <TextArea
-            label={content.editing === 'note' ? 'Content' : `Contents of ${content.fileName ?? 'the file'}`}
+            label={
+              content.editing === 'note'
+                ? t('context.content')
+                : t('context.contentsOf', { file: content.fileName ?? t('context.theFile') })
+            }
             required
             rows={18}
             className={styles.editor}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            hint={
-              isMarkdown(content)
-                ? 'Markdown works: # headings, **bold**, - lists, tables and code.'
-                : undefined
-            }
+            hint={isMarkdown(content) ? t('context.markdownHint') : undefined}
           />
         )}
         {content.editing === 'nameOnly' && source.kind === 'file' && (
-          <p className={shared.muted}>
-            PDFs, Word documents and pictures cannot be edited here. Download the file, change it, and upload
-            it again.
-          </p>
+          <p className={shared.muted}>{t('context.cannotEdit')}</p>
         )}
         <ErrorNotice error={save.error ?? replace.error} />
         <div className={shared.actions}>
           <Button type="submit" variant="primary" disabled={busy || !name.trim()}>
-            {busy ? 'Saving…' : 'Save changes'}
+            {busy ? t('orbs.editor.saving') : t('common.saveChanges')}
           </Button>
           <Button variant="ghost" onClick={onDone}>
-            Cancel
+            {t('common.cancel')}
           </Button>
         </div>
       </form>

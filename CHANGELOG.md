@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-29
+
+Orbs now speaks your language, and settings are easier to find. Pick English, Nederlands, Deutsch, Français or Español in the app and on the website, and find everything from your account to your models in one settings window.
+
+### Added
+
+- **Orbs speaks your language.** The app and the website are now available in English, Nederlands, Deutsch, Français and Español. Pick one under Settings and more, or let Orbs follow your device.
+- **Settings and more** opens a short menu with Settings, Language and a light, dark or automatic theme.
+- **Time zones from a list.** Quiet hours and schedules offer every time zone with its offset from UTC, your device's own zone first.
+
+### Changed
+
+- **Settings open in one window** over your chat, with every section in a sidebar: your account, notifications and general preferences; your orbs, models, context, tools, skills, schedules and channels; and, for admins, the people on the server.
+- **Clearer accounts.** "Account" is now **My account** (your profile, password, passkeys and devices) and "Accounts" is now **People** (who can sign in to this server, for admins). Notifications have their own section.
+
 ### Security
 
 - The language sent with a recording for transcription now comes from a fixed list of language codes, sign-in return paths reject hidden characters that could lead to another site, and a web page source's address only becomes a link when it is an http(s) address.
@@ -161,7 +176,8 @@ A makeover: a cleaner look for the app and the website, your orbs always at hand
 - Documentation: arc42 architecture, ADRs, guides, contribution and security policies.
 - Project website on GitHub Pages with a landing page, the changelog and a live demo that runs on sample data in the browser.
 
-[Unreleased]: https://github.com/stijntersteege/orbs/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/stijntersteege/orbs/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/stijntersteege/orbs/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/stijntersteege/orbs/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/stijntersteege/orbs/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/stijntersteege/orbs/compare/v0.1.0...v0.2.0

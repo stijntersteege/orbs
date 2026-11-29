@@ -1,101 +1,198 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useMatch } from 'react-router'
-import { useAccount, useContextSources, useOrbs } from '@/api/queries'
+import {
+  Link,
+  Outlet,
+  useLocation,
+  useMatch,
+  useMatches,
+  useNavigate,
+  useOutletContext,
+  useRoutes,
+  type RouteObject,
+} from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { useContextSources, useOrbs } from '@/api/queries'
 import type { ContextSource, Orb as OrbModel } from '@/api/types'
 import { Orb } from '@/components/orb/Orb'
 import { Icon, type IconName } from '@/components/ui/icons'
 import { DemoBanner } from '@/demo/DemoBanner'
 import { useSettings } from '@/app/SettingsContext'
+import { LANGUAGES, resolveLanguage, type LanguagePreference } from '@/i18n'
+import type { ThemePreference } from '@/lib/settings'
 import { usePopover } from '@/lib/usePopover'
+import { SettingsDialog } from './SettingsDialog'
 import styles from './AppShell.module.css'
 
-/** Everything that is not chatting with an orb lives behind one menu. */
-export const MENU: { to: string; label: string; hint: string; icon: IconName; admin?: boolean }[] = [
-  { to: '/models', label: 'Models', hint: 'Providers and API keys', icon: 'models' },
-  { to: '/context', label: 'Context', hint: 'Notes and web pages', icon: 'context' },
-  { to: '/tools', label: 'Tools', hint: 'What orbs can do, MCP servers', icon: 'plug' },
-  { to: '/skills', label: 'Skills', hint: 'Routines every orb can follow', icon: 'note' },
-  { to: '/schedules', label: 'Schedules', hint: 'Orbs that work on their own', icon: 'clock' },
-  { to: '/channels', label: 'Channels', hint: 'Telegram and other apps', icon: 'chat' },
-  { to: '/orbs', label: 'Manage orbs', hint: 'Faces, instructions, delete', icon: 'orbs' },
-  { to: '/account', label: 'Account', hint: 'Password, passkeys, devices', icon: 'user' },
-  { to: '/users', label: 'Accounts', hint: 'People on this server', icon: 'users', admin: true },
-  { to: '/settings', label: 'Settings', hint: 'Theme, motion and server', icon: 'settings' },
-]
-
-type OrbStatus = { tone: 'ok' | 'warn' | 'err'; label: string }
+type OrbTone = 'ok' | 'warn' | 'err'
 
 /** Green when everything the orb knows is ready, amber while a source syncs, red when one failed. */
-function statusOf(orb: OrbModel, sources: ContextSource[] | undefined): OrbStatus {
+function statusOf(orb: OrbModel, sources: ContextSource[] | undefined): OrbTone {
   const linked = sources?.filter((s) => orb.contextSourceIds.includes(s.id)) ?? []
-  if (linked.some((s) => s.status === 'failed')) return { tone: 'err', label: 'A source failed to sync' }
-  if (linked.some((s) => s.status === 'pending')) return { tone: 'warn', label: 'A source is syncing' }
-  return { tone: 'ok', label: 'Ready' }
+  if (linked.some((s) => s.status === 'failed')) return 'err'
+  if (linked.some((s) => s.status === 'pending')) return 'warn'
+  return 'ok'
 }
 
+export const THEMES: { id: ThemePreference; icon: IconName }[] = [
+  { id: 'light', icon: 'sun' },
+  { id: 'dark', icon: 'moon' },
+  { id: 'system', icon: 'monitor' },
+]
+
+const LANGUAGE_CHOICES: LanguagePreference[] = ['system', ...LANGUAGES.map((l) => l.code)]
+
+/** "Settings and more": opens the settings window, and switches language and theme right here. */
 function SettingsMenu() {
+  const { t } = useTranslation()
   const { open, setOpen, ref, toggle } = usePopover()
-  const { data: account } = useAccount()
-  const items = MENU.filter((item) => !item.admin || account?.user.isAdmin)
+  const { settings, update } = useSettings()
+  const navigate = useNavigate()
+  const [languages, setLanguages] = useState(false)
+  const nameOf = (code: LanguagePreference) =>
+    code === 'system' ? t('menu.systemLanguage') : LANGUAGES.find((l) => l.code === code)?.name
+  const themeIcon = THEMES.find((theme) => theme.id === settings.theme)?.icon ?? 'monitor'
+
+  const close = () => {
+    setOpen(false)
+    setLanguages(false)
+  }
 
   return (
     <div className={styles.menuWrap} ref={ref}>
       {open && (
-        <nav aria-label="Menu" className={styles.menu}>
-          {items.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end
-              className={styles.menuItem}
-              onClick={() => setOpen(false)}
-            >
-              <Icon name={item.icon} />
-              <span className={styles.menuText}>
-                <span>{item.label}</span>
-                <span className={styles.menuHint}>{item.hint}</span>
-              </span>
-            </NavLink>
-          ))}
-        </nav>
+        <div className={styles.menu} role="menu" aria-label={t('menu.button')}>
+          <button
+            type="button"
+            role="menuitem"
+            className={styles.menuItem}
+            onClick={() => {
+              close()
+              navigate('/settings')
+            }}
+          >
+            <Icon name="settings" />
+            <span className={styles.menuText}>
+              <span>{t('menu.settings')}</span>
+              <span className={styles.menuHint}>{t('menu.settingsHint')}</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            className={styles.menuItem}
+            aria-expanded={languages}
+            onClick={() => setLanguages((v) => !v)}
+          >
+            <Icon name="globe" />
+            <span className={styles.menuText}>
+              <span>{t('menu.language')}</span>
+              <span className={styles.menuHint}>{nameOf(resolveLanguage(settings.language))}</span>
+            </span>
+            <span className={[styles.menuChevron, languages && styles.turned].filter(Boolean).join(' ')}>
+              <Icon name="forward" size={16} />
+            </span>
+          </button>
+          {languages && (
+            <div className={styles.subMenu}>
+              {LANGUAGE_CHOICES.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={settings.language === code}
+                  className={styles.subItem}
+                  lang={code === 'system' ? undefined : code}
+                  onClick={() => {
+                    update({ language: code })
+                    close()
+                  }}
+                >
+                  <span>{nameOf(code)}</span>
+                  {settings.language === code && <Icon name="check" size={16} />}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <fieldset className={styles.themeRow}>
+            <legend className="visually-hidden">{t('menu.theme')}</legend>
+            <span className={styles.themeLabel} aria-hidden="true">
+              <Icon name={themeIcon} />
+              <span>{t('menu.theme')}</span>
+            </span>
+            <span className={styles.themeSwitch}>
+              {THEMES.map((theme) => (
+                <label key={theme.id} className={styles.themeOption} title={t(`theme.${theme.id}`)}>
+                  <input
+                    type="radio"
+                    name="menu-theme"
+                    className="visually-hidden"
+                    aria-label={t(`theme.${theme.id}`)}
+                    checked={settings.theme === theme.id}
+                    onChange={() => update({ theme: theme.id })}
+                  />
+                  <Icon name={theme.icon} size={16} />
+                </label>
+              ))}
+            </span>
+          </fieldset>
+        </div>
       )}
       <button
         type="button"
         className={styles.menuButton}
         aria-expanded={open}
-        aria-haspopup="true"
-        onClick={toggle}
+        aria-haspopup="menu"
+        onClick={() => {
+          setLanguages(false)
+          toggle()
+        }}
       >
         <Icon name="settings" />
-        <span>Settings and more</span>
+        <span>{t('menu.button')}</span>
       </button>
     </div>
   )
 }
 
-/** Your orbs are always in the sidebar; pick one to talk to it. On phones the sidebar slides in. */
-export function AppShell() {
+/**
+ * Your orbs are always in the sidebar; pick one to talk to it. On phones the sidebar slides in.
+ * Settings pages open in a window over the chat you came from; `background` holds the chat routes for that.
+ */
+export function AppShell({ background = [] }: { background?: RouteObject[] }) {
+  const { t } = useTranslation()
   const { data: orbs } = useOrbs()
   const { data: sources } = useContextSources()
   const { settings } = useSettings()
   // The layout sits above the chat route, so it reads the orb from the URL itself.
   const orbId = useMatch('/orbs/:orbId/*')?.params.orbId
   const [drawer, setDrawer] = useState(false)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const inSettings = useMatches().some((m) => (m.handle as { settings?: boolean } | undefined)?.settings)
+
+  // The last chat address: the settings window shows it behind and goes back to it when it closes.
+  // Updated while rendering (React's pattern for state that follows a prop), so the chat is right on the first paint.
+  const [lastChat, setLastChat] = useState('/')
+  if (!inSettings && lastChat !== location.pathname) setLastChat(location.pathname)
+  const behind = useRoutes(background, lastChat)
 
   // On the home screen the chat opens with the orb you used last.
-  const activeId = orbId ?? (orbs?.find((o) => o.id === settings.lastOrbId) ?? orbs?.[0])?.id
+  const chatOrbId = inSettings ? lastChat.match(/^\/orbs\/([^/]+)\/chat/)?.[1] : orbId
+  const activeId = chatOrbId ?? (orbs?.find((o) => o.id === settings.lastOrbId) ?? orbs?.[0])?.id
 
   return (
     <div className={styles.shell}>
       <a href="#main" className={styles.skip}>
-        Skip to content
+        {t('shell.skip')}
       </a>
 
       <header className={styles.topBar}>
         <button
           type="button"
           className={styles.iconButton}
-          aria-label="Open menu"
+          aria-label={t('shell.openMenu')}
           aria-expanded={drawer}
           onClick={() => setDrawer(true)}
         >
@@ -104,18 +201,18 @@ export function AppShell() {
         <Link to="/" className={styles.brand}>
           <span className={styles.wordmark}>orbs</span>
         </Link>
-        <Link to="/orbs/new" className={styles.iconButton} aria-label="New orb">
+        <Link to="/orbs/new" className={styles.iconButton} aria-label={t('shell.newOrb')}>
           <Icon name="plus" />
         </Link>
       </header>
 
       {drawer && <div className={styles.scrim} onClick={() => setDrawer(false)} aria-hidden="true" />}
 
-      {/* Following a link inside the drawer closes it. */}
+      {/* Following a link or opening settings from the drawer closes it. */}
       <aside
         className={[styles.sidebar, drawer && styles.open].filter(Boolean).join(' ')}
         onClickCapture={(e) => {
-          if ((e.target as Element).closest('a')) setDrawer(false)
+          if ((e.target as Element).closest('a, [role="menuitem"]:not([aria-expanded])')) setDrawer(false)
         }}
       >
         <div className={styles.sidebarHead}>
@@ -129,17 +226,18 @@ export function AppShell() {
           <button
             type="button"
             className={[styles.iconButton, styles.closeDrawer].join(' ')}
-            aria-label="Close menu"
+            aria-label={t('shell.closeMenu')}
             onClick={() => setDrawer(false)}
           >
             <Icon name="close" />
           </button>
         </div>
 
-        <nav aria-label="Your orbs" className={styles.roster}>
-          <span className={styles.sectionLabel}>Your orbs</span>
+        <nav aria-label={t('shell.yourOrbs')} className={styles.roster}>
+          <span className={styles.sectionLabel}>{t('shell.yourOrbs')}</span>
           {orbs?.map((orb) => {
-            const status = statusOf(orb, sources)
+            const tone = statusOf(orb, sources)
+            const statusLabel = t(`shell.status.${tone}`)
             const active = orb.id === activeId
             return (
               <Link
@@ -156,8 +254,8 @@ export function AppShell() {
                   <span className={styles.orbName}>{orb.name}</span>
                   {orb.description && <span className={styles.orbDescription}>{orb.description}</span>}
                 </span>
-                <span className={styles.dot} data-tone={status.tone} title={status.label}>
-                  <span className="visually-hidden">{status.label}</span>
+                <span className={styles.dot} data-tone={tone} title={statusLabel}>
+                  <span className="visually-hidden">{statusLabel}</span>
                 </span>
               </Link>
             )
@@ -166,7 +264,7 @@ export function AppShell() {
             <span className={styles.newOrbIcon}>
               <Icon name="plus" size={16} />
             </span>
-            New orb
+            {t('shell.newOrb')}
           </Link>
         </nav>
 
@@ -175,13 +273,27 @@ export function AppShell() {
 
       <main id="main" className={styles.main}>
         <DemoBanner />
-        <Outlet />
+        {inSettings ? (
+          <>
+            {behind}
+            <Outlet context={{ close: () => navigate(lastChat) }} />
+          </>
+        ) : (
+          <Outlet />
+        )}
       </main>
     </div>
   )
 }
 
-/** Padding and a readable width for the pages behind the menu. */
+/** The pages behind "Settings": they open in the settings window over the chat. */
+export function SettingsLayout() {
+  const context = useOutletContext<{ close: () => void } | undefined>()
+  const navigate = useNavigate()
+  return <SettingsDialog onClose={context?.close ?? (() => navigate('/'))} />
+}
+
+/** Padding and a readable width for a page on its own, such as "not found". */
 export function PageLayout() {
   return (
     <div className={styles.page}>

@@ -61,6 +61,7 @@ These are the house rules. The [arc42 docs](docs/architecture/README.md) explain
 
 - Strict TypeScript; no `any`.
 - Server state goes through TanStack Query hooks in `src/api/queries.ts`. Components never call `fetch` directly.
+- Every user-visible text goes through `t()` with a key in `src/i18n/locales/en.json`, added to every language file in the same change. See [Translations](docs/guides/translations.md).
 - Styles use the design tokens in `src/styles/tokens.css` and CSS Modules. No hard-coded colors outside the orb palette.
 - Accessible by default: real buttons and labels, visible focus, 44 px touch targets, text contrast of at least 4.5:1.
 - Test behaviour the way people use it (Testing Library roles and labels), not implementation details.
@@ -85,8 +86,8 @@ Write Gherkin scenarios in the language of the product (orbs, sources, models), 
 ## Releasing
 
 1. Update [CHANGELOG.md](CHANGELOG.md): move items from *Unreleased* to the new version.
-2. Bump the version in `backend/Directory.Build.props`, `frontend/package.json`, `desktop/package.json`, `desktop/src-tauri/tauri.conf.json` and `desktop/src-tauri/Cargo.toml` (then `cargo update -p orbs-desktop` in `desktop/src-tauri`). Merge, then tag the latest commit on `main`: `git tag v1.1.0 && git push origin v1.1.0`.
-3. The release workflow publishes the image to GHCR (`1.1.0`, `1.1` and `latest`), builds the desktop downloads for Windows and macOS, and creates the GitHub release from the changelog section with the downloads attached. Try the desktop build first with **Actions > Desktop app > Run workflow**.
+2. Bump the version in `backend/Directory.Build.props`, `frontend/package.json`, `desktop/package.json`, `desktop/src-tauri/tauri.conf.json` and `desktop/src-tauri/Cargo.toml` (then `cargo update -p orbs-desktop` in `desktop/src-tauri`). Merge, then tag the latest commit on `main`: `git tag v1.2.0 && git push origin v1.2.0`.
+3. The release workflow publishes the image to GHCR (`1.2.0`, `1.2` and `latest`), builds the desktop downloads for Windows and macOS, and creates the GitHub release from the changelog section with the downloads attached. Try the desktop build first with **Actions > Desktop app > Run workflow**.
 
 ## License
 

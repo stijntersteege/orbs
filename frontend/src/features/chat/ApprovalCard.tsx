@@ -1,3 +1,4 @@
+import { Trans, useTranslation } from 'react-i18next'
 import type { Approval, ApprovalDecision } from '@/api/types'
 import { Button } from '@/components/ui'
 import styles from './chat.module.css'
@@ -20,21 +21,29 @@ export function ApprovalCard({
   approval: Approval
   onDecide: (decision: ApprovalDecision) => void
 }) {
+  const { t } = useTranslation()
   return (
-    <section className={styles.approval} aria-label={`${orbName} wants to use ${approval.tool}`}>
+    <section
+      className={styles.approval}
+      aria-label={t('approval.label', { name: orbName, tool: approval.tool })}
+    >
       <strong>
-        {orbName} wants to use <span className="mono">{approval.tool}</span>
+        <Trans
+          i18nKey="approval.title"
+          values={{ name: orbName, tool: approval.tool }}
+          components={{ tool: <span className="mono" /> }}
+        />
       </strong>
       <pre>{pretty(approval.arguments)}</pre>
       <div className={styles.approvalActions}>
         <Button variant="primary" small onClick={() => onDecide('approve')}>
-          Allow once
+          {t('approval.once')}
         </Button>
         <Button small onClick={() => onDecide('always')}>
-          Always allow
+          {t('approval.always')}
         </Button>
         <Button small variant="ghost" onClick={() => onDecide('deny')}>
-          Decline
+          {t('approval.decline')}
         </Button>
       </div>
     </section>

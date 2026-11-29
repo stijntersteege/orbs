@@ -1,19 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { Trans, useTranslation } from 'react-i18next'
 import { useSettings } from '@/app/SettingsContext'
+import { LANGUAGES, type LanguagePreference } from '@/i18n'
 import type { ThemePreference } from '@/lib/settings'
-import { Button, Card, PageHeader, Switch, TextField } from '@/components/ui'
+import { Button, Card, PageHeader, SelectField, Switch, TextField } from '@/components/ui'
 import styles from '../shared.module.css'
 import { JobsCard } from './JobsCard'
 
-const THEMES: { id: ThemePreference; label: string }[] = [
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
-  { id: 'system', label: 'Match my device' },
-]
+const THEMES: ThemePreference[] = ['light', 'dark', 'system']
 
 /** Device preferences and the server connection. Stored on this device only. */
 export function SettingsPage() {
+  const { t } = useTranslation()
   const { settings, update } = useSettings()
   const client = useQueryClient()
   const [serverUrl, setServerUrl] = useState(settings.serverUrl)
@@ -29,29 +28,41 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" subtitle="These preferences live on this device." />
+      <PageHeader title={t('nav.general.label')} subtitle={t('general.subtitle')} />
       <div className={styles.stack} style={{ maxWidth: 760 }}>
         <Card>
           <div className={styles.stack}>
-            <h2>Appearance</h2>
+            <h2>{t('general.appearance')}</h2>
             <fieldset className={styles.segmented}>
-              <legend className="visually-hidden">Theme</legend>
-              {THEMES.map((t) => (
-                <label key={t.id} className={styles.segment}>
+              <legend className="visually-hidden">{t('menu.theme')}</legend>
+              {THEMES.map((theme) => (
+                <label key={theme} className={styles.segment}>
                   <input
                     type="radio"
                     name="theme"
                     className="visually-hidden"
-                    checked={settings.theme === t.id}
-                    onChange={() => update({ theme: t.id })}
+                    checked={settings.theme === theme}
+                    onChange={() => update({ theme })}
                   />
-                  {t.label}
+                  {t(`theme.${theme}`)}
                 </label>
               ))}
             </fieldset>
+            <SelectField
+              label={t('menu.language')}
+              value={settings.language}
+              onChange={(e) => update({ language: e.target.value as LanguagePreference })}
+            >
+              <option value="system">{t('menu.systemLanguage')}</option>
+              {LANGUAGES.map((language) => (
+                <option key={language.code} value={language.code} lang={language.code}>
+                  {language.name}
+                </option>
+              ))}
+            </SelectField>
             <Switch
-              label="Orb animations"
-              description="Floating and glow. Reduced-motion settings on your device always win."
+              label={t('general.animations')}
+              description={t('general.animationsHint')}
               checked={settings.animations}
               onChange={(animations) => update({ animations })}
             />
@@ -59,28 +70,31 @@ export function SettingsPage() {
         </Card>
 
         <Card>
-          <form className={styles.stack} onSubmit={saveServer} aria-label="Server">
-            <h2>Server</h2>
+          <form className={styles.stack} onSubmit={saveServer} aria-label={t('general.server')}>
+            <h2>{t('general.server')}</h2>
             <p className={styles.muted}>
-              Leave the address empty when this app is served by your Orbs server. The mobile app needs the
-              full address, for example <span className="mono">https://orbs.example.com</span>.
+              <Trans
+                i18nKey="general.serverIntro"
+                values={{ example: 'https://orbs.example.com' }}
+                components={{ mono: <span className="mono" /> }}
+              />
             </p>
             <TextField
-              label="Server address"
+              label={t('general.serverAddress')}
               type="url"
               value={serverUrl}
-              placeholder="Same as this page"
+              placeholder={t('general.serverPlaceholder')}
               onChange={(e) => {
                 setServerUrl(e.target.value)
                 setSaved(false)
               }}
             />
             <TextField
-              label="API token"
+              label={t('general.apiToken')}
               type="password"
               autoComplete="off"
               value={apiToken}
-              placeholder="Only if your server sets one"
+              placeholder={t('general.apiTokenPlaceholder')}
               onChange={(e) => {
                 setApiToken(e.target.value)
                 setSaved(false)
@@ -88,11 +102,11 @@ export function SettingsPage() {
             />
             <div className={styles.actions}>
               <Button type="submit" variant="primary">
-                Save connection
+                {t('general.saveConnection')}
               </Button>
               {saved && (
                 <output className={styles.muted} style={{ alignSelf: 'center' }}>
-                  Saved.
+                  {t('common.saved')}
                 </output>
               )}
             </div>
@@ -103,10 +117,13 @@ export function SettingsPage() {
 
         <Card>
           <div className={styles.stack}>
-            <h2>About</h2>
+            <h2>{t('general.about')}</h2>
             <p className={styles.muted}>
-              Orbs v{import.meta.env.VITE_ORBS_VERSION} · open source under the MIT license. API reference at{' '}
-              <a href="/scalar">/scalar</a>.
+              <Trans
+                i18nKey="general.aboutText"
+                values={{ version: import.meta.env.VITE_ORBS_VERSION }}
+                components={{ api: <a href="/scalar">/scalar</a> }}
+              />
             </p>
           </div>
         </Card>

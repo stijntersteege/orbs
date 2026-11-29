@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { conversationsApi } from '@/api/endpoints'
 import type { ConversationSummary } from '@/api/types'
 import { Icon } from '@/components/ui/icons'
+import i18n from '@/i18n'
 import { usePopover } from '@/lib/usePopover'
 import styles from './chat.module.css'
 
@@ -23,7 +25,7 @@ export function useChatActions(orbId: string) {
     onSuccess: refresh,
   })
   const confirmRemove = async (chat: Pick<ConversationSummary, 'id' | 'title'>) => {
-    if (!window.confirm(`Delete "${chat.title}"? This cannot be undone.`)) return false
+    if (!window.confirm(i18n.t('chats.confirmDelete', { name: chat.title }))) return false
     await remove.mutateAsync(chat.id)
     return true
   }
@@ -42,6 +44,7 @@ export function RenameChat({
   onCancel: () => void
   busy?: boolean
 }) {
+  const { t } = useTranslation()
   const [value, setValue] = useState(title)
   const input = useRef<HTMLInputElement>(null)
   // Ready to type: the old name is selected, so typing replaces it.
@@ -51,11 +54,11 @@ export function RenameChat({
     if (value.trim()) onSave(value.trim())
   }
   return (
-    <form className={styles.renameForm} onSubmit={submit} aria-label="Rename chat">
+    <form className={styles.renameForm} onSubmit={submit} aria-label={t('chats.renameChat')}>
       <input
         ref={input}
         className={styles.renameInput}
-        aria-label="Chat name"
+        aria-label={t('chats.chatName')}
         value={value}
         maxLength={120}
         required
@@ -65,10 +68,10 @@ export function RenameChat({
         }}
       />
       <button type="submit" className={styles.renameSave} disabled={busy || !value.trim()}>
-        Save
+        {t('common.save')}
       </button>
       <button type="button" className={styles.renameCancel} onClick={onCancel}>
-        Cancel
+        {t('common.cancel')}
       </button>
     </form>
   )
@@ -82,6 +85,7 @@ export function ChatOptions({
   orbId: string
   chat: Pick<ConversationSummary, 'id' | 'title'>
 }) {
+  const { t } = useTranslation()
   const popover = usePopover()
   const navigate = useNavigate()
   const actions = useChatActions(orbId)
@@ -94,7 +98,7 @@ export function ChatOptions({
         className={styles.headerButton}
         aria-expanded={popover.open}
         aria-haspopup="true"
-        aria-label="Chat options"
+        aria-label={t('chats.options')}
         onClick={() => {
           setRenaming(false)
           popover.toggle()
@@ -127,7 +131,7 @@ export function ChatOptions({
                 <span className={styles.modelGroupLabel}>{chat.title}</span>
                 <button type="button" className={styles.modelOption} onClick={() => setRenaming(true)}>
                   <Icon name="edit" size={16} />
-                  <span className={styles.modelName}>Rename chat</span>
+                  <span className={styles.modelName}>{t('chats.renameChat')}</span>
                 </button>
                 <button
                   type="button"
@@ -140,7 +144,7 @@ export function ChatOptions({
                   }}
                 >
                   <Icon name="trash" size={16} />
-                  <span className={styles.modelName}>Delete chat</span>
+                  <span className={styles.modelName}>{t('chats.deleteChat')}</span>
                 </button>
               </>
             )}

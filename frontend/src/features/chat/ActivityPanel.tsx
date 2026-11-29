@@ -1,26 +1,35 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Trans, useTranslation } from 'react-i18next'
 import { skillsApi } from '@/api/endpoints'
 import { keys } from '@/api/queries'
 import type { ContextSource, Orb } from '@/api/types'
 import { Icon } from '@/components/ui/icons'
+import i18n from '@/i18n'
+import { formatTime } from '@/lib/format'
 import type { ActivityEntry, ToolActivity } from './useChat'
 import styles from './chat.module.css'
 import { MemoryTab } from './MemoryTab'
 
-const KIND_LABEL: Record<string, string> = { text: 'Note', url: 'Web page', file: 'File' }
-
-export const kindLabel = (kind: string) => KIND_LABEL[kind] ?? kind
+export const kindLabel = (kind: string) =>
+  kind === 'text' || kind === 'url' || kind === 'file' ? i18n.t(`context.kinds.${kind}`) : kind
 
 function when(at: number) {
   const seconds = Math.round((Date.now() - at) / 1000)
-  if (seconds < 60) return 'just now'
-  return new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  if (seconds < 60) return i18n.t('activity.justNow')
+  return formatTime(at)
 }
 
 const duration = (entry: ActivityEntry) =>
-  entry.finishedAt ? `${((entry.finishedAt - entry.startedAt) / 1000).toFixed(1)} s` : undefined
+  entry.finishedAt
+    ? i18n.t('activity.seconds', {
+        value: ((entry.finishedAt - entry.startedAt) / 1000).toLocaleString(i18n.language, {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        }),
+      })
+    : undefined
 
 function Item({
   tone,
@@ -52,7 +61,7 @@ function describeArguments(json: string): string {
     const parts = Object.entries(value).map(
       ([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`,
     )
-    return parts.join(', ') || 'no input'
+    return parts.join(', ') || i18n.t('activity.noInput')
   } catch {
     return json
   }
@@ -61,17 +70,21 @@ function describeArguments(json: string): string {
 const clip = (text: string, max = 120) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
 
 function ToolItem({ call }: { call: ToolActivity }) {
+  const { t } = useTranslation()
   const input = describeArguments(call.arguments)
-  if (call.result === undefined) return <Item tone="busy" title={`Using ${call.tool}`} detail={clip(input)} />
+  if (call.result === undefined)
+    return <Item tone="busy" title={t('activity.using', { tool: call.tool })} detail={clip(input)} />
   return (
     <Item
       tone={call.isError ? 'err' : 'ok'}
       title={
         call.decision === 'denied'
-          ? `You declined ${call.tool}`
+          ? t('activity.declined', { tool: call.tool })
           : call.isError
-            ? `${call.tool} failed`
-            : `Used ${call.tool}${call.decision === 'approved' ? ' (you approved)' : ''}`
+            ? t('activity.failed', { tool: call.tool })
+            : call.decision === 'approved'
+              ? t('activity.usedApproved', { tool: call.tool })
+              : t('activity.used', { tool: call.tool })
       }
       detail={clip(`${input} → ${call.result}`)}
     />
@@ -80,6 +93,7 @@ function ToolItem({ call }: { call: ToolActivity }) {
 
 /** Saves the tools a finished reply used as a skill any orb can repeat. */
 function SaveAsSkill({ conversationId, messageId }: { conversationId: string; messageId: string }) {
+  const { t } = useTranslation()
   const client = useQueryClient()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
@@ -95,30 +109,34 @@ function SaveAsSkill({ conversationId, messageId }: { conversationId: string; me
   if (save.isSuccess)
     return (
       <li className={styles.actDetail}>
-        Saved as the skill <Link to="/skills">{save.data.name}</Link>.
+        <Trans
+          i18nKey="activity.savedSkill"
+          values={{ name: save.data.name }}
+          components={{ a: <Link to="/skills" /> }}
+        />
       </li>
     )
   if (!open)
     return (
       <li>
         <button type="button" className={styles.actLink} onClick={() => setOpen(true)}>
-          Save these steps as a skill
+          {t('activity.saveSkill')}
         </button>
       </li>
     )
   return (
     <li>
-      <form className={styles.actForm} onSubmit={submit} aria-label="Save as skill">
+      <form className={styles.actForm} onSubmit={submit} aria-label={t('activity.saveAsSkill')}>
         <input
           className={styles.actInput}
-          aria-label="Skill name"
-          placeholder="Skill name"
+          aria-label={t('activity.skillName')}
+          placeholder={t('activity.skillName')}
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <button type="submit" className={styles.actLink} disabled={save.isPending}>
-          Save
+          {t('common.save')}
         </button>
       </form>
       {save.error && <span className={styles.actDetail}>{save.error.message}</span>}
@@ -127,24 +145,29 @@ function SaveAsSkill({ conversationId, messageId }: { conversationId: string; me
 }
 
 function Reply({ entry, conversationId }: { entry: ActivityEntry; conversationId?: string }) {
+  const { t } = useTranslation()
   const done = !!entry.finishedAt
   const repeatable =
     done &&
     !entry.failed &&
-    entry.tools.some((t) => t.result !== undefined && !t.isError && t.decision !== 'denied')
+    entry.tools.some((call) => call.result !== undefined && !call.isError && call.decision !== 'denied')
   const where = [entry.provider, duration(entry)].filter(Boolean).join(' · ')
   return (
     <>
       {entry.failed ? (
         <Item
           tone="err"
-          title={`${entry.model} could not answer`}
-          detail={entry.provider ?? 'See the message in the chat'}
+          title={t('activity.couldNot', { model: entry.model })}
+          detail={entry.provider ?? t('activity.seeMessage')}
         />
       ) : done ? (
-        <Item tone="ok" title={`Answered with ${entry.model}`} detail={where} />
+        <Item tone="ok" title={t('activity.answered', { model: entry.model })} detail={where} />
       ) : (
-        <Item tone="busy" title={`Writing with ${entry.model}`} detail={entry.provider ?? 'Working on it'} />
+        <Item
+          tone="busy"
+          title={t('activity.writing', { model: entry.model })}
+          detail={entry.provider ?? t('activity.working')}
+        />
       )}
       {[...entry.tools].reverse().map((call) => (
         <ToolItem key={call.callId} call={call} />
@@ -153,19 +176,25 @@ function Reply({ entry, conversationId }: { entry: ActivityEntry; conversationId
         <Item
           key={s.id}
           tone="ok"
-          title={`Read ${s.name}`}
-          detail={`${kindLabel(s.kind)} · ${
-            s.passages
-              ? `${s.passages} matching ${s.passages === 1 ? 'passage' : 'passages'}, `
-              : s.truncated
-                ? 'first part, '
-                : ''
-          }${when(entry.startedAt)}`}
+          title={t('activity.read', { name: s.name })}
+          detail={[
+            kindLabel(s.kind),
+            [
+              s.passages
+                ? t('activity.matching', { count: s.passages })
+                : s.truncated
+                  ? t('activity.firstPart')
+                  : '',
+              when(entry.startedAt),
+            ]
+              .filter(Boolean)
+              .join(', '),
+          ].join(' · ')}
         />
       ))}
       {repeatable && conversationId && <SaveAsSkill conversationId={conversationId} messageId={entry.id} />}
       {entry.sources.length === 0 && entry.tools.length === 0 && (
-        <Item tone="dim" title="No sources read" detail="Answered from the model alone" />
+        <Item tone="dim" title={t('activity.noSources')} detail={t('activity.modelAlone')} />
       )}
     </>
   )
@@ -183,11 +212,12 @@ interface ActivityPanelProps {
 
 /** What the orb did: per reply, the sources it read and the model that wrote it. Newest on top. */
 export function ActivityPanel({ orb, activity, known, conversationId, open, onClose }: ActivityPanelProps) {
+  const { t } = useTranslation()
   const [tab, setTab] = useState<'activity' | 'memory'>('activity')
   return (
-    <aside className={styles.activity} data-open={open} aria-label="Activity">
+    <aside className={styles.activity} data-open={open} aria-label={t('activity.title')}>
       <div className={styles.activityHead}>
-        <div className={styles.panelTabs} role="tablist" aria-label="Panel">
+        <div className={styles.panelTabs} role="tablist" aria-label={t('activity.panel')}>
           <button
             type="button"
             role="tab"
@@ -195,7 +225,7 @@ export function ActivityPanel({ orb, activity, known, conversationId, open, onCl
             className={styles.panelTab}
             onClick={() => setTab('activity')}
           >
-            Activity
+            {t('activity.title')}
           </button>
           {orb && (
             <button
@@ -205,11 +235,16 @@ export function ActivityPanel({ orb, activity, known, conversationId, open, onCl
               className={styles.panelTab}
               onClick={() => setTab('memory')}
             >
-              Memory
+              {t('memory.title')}
             </button>
           )}
         </div>
-        <button type="button" className={styles.panelClose} onClick={onClose} aria-label="Close activity">
+        <button
+          type="button"
+          className={styles.panelClose}
+          onClick={onClose}
+          aria-label={t('activity.close')}
+        >
           <Icon name="close" size={18} />
         </button>
       </div>
@@ -229,12 +264,12 @@ function ActivityContent({
   known,
   conversationId,
 }: Pick<ActivityPanelProps, 'orb' | 'activity' | 'known' | 'conversationId'>) {
+  const { t } = useTranslation()
   return (
     <>
       {activity.length === 0 ? (
         <p className={styles.activityEmpty}>
-          When {orb?.name ?? 'your orb'} answers, you see here what it read, which tools it used and which
-          model wrote the reply.
+          {t('activity.empty', { name: orb?.name ?? t('orbs.editor.yourOrbInline') })}
         </p>
       ) : (
         <ol className={styles.actList} reversed>
@@ -245,9 +280,9 @@ function ActivityContent({
       )}
 
       <div className={styles.knowsBox}>
-        <h2 className={styles.panelLabel}>Can read</h2>
+        <h2 className={styles.panelLabel}>{t('activity.canRead')}</h2>
         {known.length === 0 ? (
-          <p className={styles.activityEmpty}>Nothing yet.</p>
+          <p className={styles.activityEmpty}>{t('activity.nothing')}</p>
         ) : (
           <ul className={styles.knowsList}>
             {known.map((s) => (
@@ -255,7 +290,7 @@ function ActivityContent({
                 <span className={styles.knowsDot} data-status={s.status} aria-hidden="true" />
                 <span className={styles.knowsName}>{s.name}</span>
                 <span className={styles.actDetail}>
-                  {s.status === 'ready' ? kindLabel(s.kind) : s.status}
+                  {s.status === 'ready' ? kindLabel(s.kind) : t(`context.status.${s.status}`)}
                 </span>
               </li>
             ))}
@@ -263,7 +298,7 @@ function ActivityContent({
         )}
         {orb && (
           <Link to={`/orbs/${orb.id}`} className={styles.knowsLink}>
-            Choose what {orb.name} can read
+            {t('activity.choose', { name: orb.name })}
           </Link>
         )}
       </div>

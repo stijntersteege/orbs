@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { voiceApi } from '@/api/endpoints'
+import i18n from '@/i18n'
 
 export type VoiceState = 'idle' | 'listening' | 'transcribing' | 'speaking'
 
@@ -40,7 +41,7 @@ export function useVoice(onTranscript: (text: string) => void) {
           const { text } = await voiceApi.transcribe(blob)
           if (text) onTranscript(text)
         } catch (e) {
-          setError(e instanceof Error ? e.message : 'Could not understand the recording.')
+          setError(e instanceof Error ? e.message : i18n.t('chat.voice.notUnderstood'))
         } finally {
           setState('idle')
         }
@@ -49,7 +50,7 @@ export function useVoice(onTranscript: (text: string) => void) {
       rec.start()
       setState('listening')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The microphone is not available.')
+      setError(e instanceof Error ? e.message : i18n.t('chat.voice.noMic'))
       setState('idle')
     }
   }, [onTranscript])
@@ -70,7 +71,7 @@ export function useVoice(onTranscript: (text: string) => void) {
       }
       await player.play()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not play the reply.')
+      setError(e instanceof Error ? e.message : i18n.t('chat.voice.noPlay'))
       setState('idle')
     }
   }, [])

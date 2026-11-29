@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { apiBase } from '@/api/client'
 import { schedulesApi } from '@/api/endpoints'
 import { keys, useIntegrations, useOrbs, useSchedules } from '@/api/queries'
@@ -17,43 +18,38 @@ import {
   TextField,
 } from '@/components/ui'
 import { Icon } from '@/components/ui/icons'
+import { localTimeZone, TimeZoneSelect } from '@/components/ui/TimeZoneSelect'
+import i18n from '@/i18n'
+import { formatDateTime } from '@/lib/format'
 import shared from '../shared.module.css'
 
-const TRIGGERS: { id: TriggerKind; label: string }[] = [
-  { id: 'time', label: 'At set times' },
-  { id: 'webhook', label: 'When another app calls' },
-  { id: 'rss', label: 'When a feed has something new' },
-  { id: 'email', label: 'When new email arrives' },
-]
+const TRIGGERS: TriggerKind[] = ['time', 'webhook', 'rss', 'email']
 
-const PRESETS: { label: string; cron: string }[] = [
-  { label: 'Every day at 8:00', cron: '0 8 * * *' },
-  { label: 'Every Monday at 9:00', cron: '0 9 * * 1' },
-  { label: 'Every weekday at 17:30', cron: '30 17 * * 1-5' },
-  { label: 'Every hour', cron: '0 * * * *' },
-]
+const PRESETS = [
+  { key: 'daily', cron: '0 8 * * *' },
+  { key: 'monday', cron: '0 9 * * 1' },
+  { key: 'weekdays', cron: '30 17 * * 1-5' },
+  { key: 'hourly', cron: '0 * * * *' },
+] as const
 
-/** The browser's IANA time zone, such as Europe/Amsterdam. */
-const localTimeZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-
-const when = (iso?: string) =>
-  iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+const when = (iso?: string) => (iso ? formatDateTime(iso) : '—')
 
 function describe(s: Schedule): string {
   switch (s.trigger) {
     case 'time':
-      return `${s.cron} (${s.timeZone}) · next ${when(s.nextCheckAt)}`
+      return i18n.t('schedules.describe.time', { cron: s.cron, zone: s.timeZone, when: when(s.nextCheckAt) })
     case 'webhook':
-      return 'When its webhook is called'
+      return i18n.t('schedules.describe.webhook')
     case 'rss':
-      return `Watches ${s.feedUrl}`
+      return i18n.t('schedules.describe.rss', { url: s.feedUrl })
     case 'email':
-      return 'Watches your inbox'
+      return i18n.t('schedules.describe.email')
   }
 }
 
 /** Orbs that work on their own: at set times, on a webhook, or when something new arrives. */
 export function SchedulesPage() {
+  const { t } = useTranslation()
   const schedules = useSchedules()
   const orbs = useOrbs()
   const client = useQueryClient()
@@ -62,28 +58,22 @@ export function SchedulesPage() {
 
   return (
     <>
-      <PageHeader
-        title="Schedules"
-        subtitle="Let orbs work on their own. Each schedule writes into its own chat with the orb."
-      />
+      <PageHeader title={t('nav.schedules.label')} subtitle={t('schedules.subtitle')} />
       <div className={shared.stack} style={{ maxWidth: 760 }}>
         {webhook && (
           <Card>
             <div className={shared.stack}>
-              <h2>Your webhook address</h2>
-              <p className={shared.muted}>
-                Copy it now: it holds a secret and is not shown again. POST to it; the request body goes to
-                the orb.
-              </p>
+              <h2>{t('schedules.webhookTitle')}</h2>
+              <p className={shared.muted}>{t('schedules.webhookBody')}</p>
               <code className="mono" style={{ wordBreak: 'break-all' }}>
                 {webhook}
               </code>
               <div className={shared.actions}>
                 <Button small onClick={() => void navigator.clipboard?.writeText(webhook)}>
-                  Copy
+                  {t('schedules.copy')}
                 </Button>
                 <Button small variant="ghost" onClick={() => setWebhook(null)}>
-                  Done
+                  {t('schedules.done')}
                 </Button>
               </div>
             </div>
@@ -93,8 +83,8 @@ export function SchedulesPage() {
         <Card>
           {schedules.isPending && <Spinner />}
           <ErrorNotice error={schedules.error} />
-          {schedules.data?.length === 0 && <p className={shared.muted}>No schedules yet.</p>}
-          <ul className={shared.list} aria-label="Schedules">
+          {schedules.data?.length === 0 && <p className={shared.muted}>{t('schedules.empty')}</p>}
+          <ul className={shared.list} aria-label={t('nav.schedules.label')}>
             {schedules.data?.map((s) => (
               <ScheduleRow
                 key={s.id}
@@ -142,8 +132,9 @@ function ScheduleRow({
   orbs: { id: string; name: string }[]
   onChange: () => void
 }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
-  const orbName = orbs.find((o) => o.id === schedule.orbId)?.name ?? 'Orb'
+  const orbName = orbs.find((o) => o.id === schedule.orbId)?.name ?? t('channels.orb')
   const run = useMutation({ mutationFn: () => schedulesApi.run(schedule.id) })
   const remove = useMutation({ mutationFn: () => schedulesApi.remove(schedule.id), onSuccess: onChange })
   const toggle = useMutation({
@@ -164,7 +155,7 @@ function ScheduleRow({
         />
         <div>
           <Button small variant="ghost" onClick={() => setEditing(false)}>
-            Cancel
+            {t('common.cancel')}
           </Button>
         </div>
       </li>
@@ -173,30 +164,38 @@ function ScheduleRow({
     <li className={shared.row}>
       <span className={shared.rowText}>
         <strong>
-          {schedule.name} <Chip>{orbName}</Chip> {!schedule.isEnabled && <Chip tone="warn">off</Chip>}
+          {schedule.name} <Chip>{orbName}</Chip>{' '}
+          {!schedule.isEnabled && <Chip tone="warn">{t('schedules.off')}</Chip>}
         </strong>
         <span className={shared.muted}>{describe(schedule)}</span>
         <span className={shared.muted}>
-          Last run {when(schedule.lastRunAt)}
+          {t('schedules.lastRun', { when: when(schedule.lastRunAt) })}
           {schedule.conversationId && (
             <>
               {' · '}
-              <Link to={`/orbs/${schedule.orbId}/chat/${schedule.conversationId}`}>Open chat</Link>
+              <Link to={`/orbs/${schedule.orbId}/chat/${schedule.conversationId}`}>
+                {t('orbs.editor.openChat')}
+              </Link>
             </>
           )}
         </span>
-        {run.isSuccess && <span className={shared.muted}>Started. It runs in the background.</span>}
+        {run.isSuccess && <span className={shared.muted}>{t('schedules.started')}</span>}
       </span>
       <Button small onClick={() => run.mutate()} disabled={run.isPending}>
-        Run now
+        {t('schedules.runNow')}
       </Button>
       <Button small onClick={() => setEditing(true)}>
-        Edit
+        {t('common.edit')}
       </Button>
       <Button small variant="ghost" onClick={() => toggle.mutate()} disabled={toggle.isPending}>
-        {schedule.isEnabled ? 'Pause' : 'Resume'}
+        {schedule.isEnabled ? t('schedules.pause') : t('schedules.resume')}
       </Button>
-      <Button small variant="ghost" aria-label={`Delete ${schedule.name}`} onClick={() => remove.mutate()}>
+      <Button
+        small
+        variant="ghost"
+        aria-label={t('schedules.delete', { name: schedule.name })}
+        onClick={() => remove.mutate()}
+      >
         <Icon name="trash" />
       </Button>
     </li>
@@ -213,6 +212,7 @@ function ScheduleForm({
   existing?: Schedule
   onSaved: (schedule: Schedule) => void
 }) {
+  const { t } = useTranslation()
   const integrations = useIntegrations()
   const emailAccounts = integrations.data?.filter((i) => i.kind === 'email') ?? []
   const [orbId, setOrbId] = useState(existing?.orbId ?? orbs[0]!.id)
@@ -257,11 +257,11 @@ function ScheduleForm({
     <form
       className={shared.stack}
       onSubmit={submit}
-      aria-label={existing ? `Edit ${existing.name}` : 'New schedule'}
+      aria-label={existing ? t('schedules.editLabel', { name: existing.name }) : t('schedules.new')}
     >
-      <h2>{existing ? `Edit ${existing.name}` : 'New schedule'}</h2>
+      <h2>{existing ? t('schedules.editLabel', { name: existing.name }) : t('schedules.new')}</h2>
       <div className={shared.grid2}>
-        <SelectField label="Orb" value={orbId} onChange={(e) => setOrbId(e.target.value)}>
+        <SelectField label={t('channels.orb')} value={orbId} onChange={(e) => setOrbId(e.target.value)}>
           {orbs.map((o) => (
             <option key={o.id} value={o.id}>
               {o.name}
@@ -269,25 +269,29 @@ function ScheduleForm({
           ))}
         </SelectField>
         <TextField
-          label="Name"
+          label={t('common.name')}
           required
           value={name}
-          placeholder="Weekly summary"
+          placeholder={t('schedules.namePlaceholder')}
           onChange={(e) => setName(e.target.value)}
         />
       </div>
       <TextArea
-        label="What should the orb do?"
+        label={t('schedules.prompt')}
         required
         rows={3}
         value={prompt}
-        placeholder="Summarize my week and list what is still open."
+        placeholder={t('schedules.promptPlaceholder')}
         onChange={(e) => setPrompt(e.target.value)}
       />
-      <SelectField label="When" value={trigger} onChange={(e) => setTrigger(e.target.value as TriggerKind)}>
-        {TRIGGERS.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.label}
+      <SelectField
+        label={t('schedules.when')}
+        value={trigger}
+        onChange={(e) => setTrigger(e.target.value as TriggerKind)}
+      >
+        {TRIGGERS.map((kind) => (
+          <option key={kind} value={kind}>
+            {t(`schedules.triggers.${kind}`)}
           </option>
         ))}
       </SelectField>
@@ -301,40 +305,40 @@ function ScheduleForm({
                 variant={p.cron === cron ? 'primary' : 'secondary'}
                 onClick={() => setCron(p.cron)}
               >
-                {p.label}
+                {t(`schedules.presets.${p.key}`)}
               </Button>
             ))}
           </div>
           <div className={shared.grid2}>
             <TextField
-              label="Cron expression"
+              label={t('schedules.cron')}
               value={cron}
               onChange={(e) => setCron(e.target.value)}
-              hint="Minute, hour, day of month, month, day of week."
+              hint={t('schedules.cronHint')}
             />
-            <TextField label="Time zone" value={timeZone} onChange={(e) => setTimeZone(e.target.value)} />
+            <TimeZoneSelect label={t('timeZone.label')} value={timeZone} onChange={setTimeZone} />
           </div>
         </>
       )}
       {trigger === 'rss' && (
         <TextField
-          label="Feed address"
+          label={t('schedules.feed')}
           type="url"
           required
           value={feedUrl}
           placeholder="https://example.com/feed.xml"
           onChange={(e) => setFeedUrl(e.target.value)}
-          hint="Checked every 15 minutes. The first check only remembers what is already there."
+          hint={t('schedules.feedHint')}
         />
       )}
       {trigger === 'email' &&
         (emailAccounts.length === 0 ? (
           <p className={shared.muted}>
-            Connect an email account under <Link to="/tools">Tools</Link> first.
+            {t('schedules.noEmail')} <Link to="/tools">{t('nav.tools.label')}</Link>
           </p>
         ) : (
           <SelectField
-            label="Email account"
+            label={t('schedules.emailAccount')}
             value={integrationId || emailAccounts[0]!.id}
             onChange={(e) => setIntegrationId(e.target.value)}
           >
@@ -345,15 +349,11 @@ function ScheduleForm({
             ))}
           </SelectField>
         ))}
-      {trigger === 'webhook' && (
-        <p className={shared.muted}>
-          You get a secret address after saving. Anything posted to it goes to the orb.
-        </p>
-      )}
+      {trigger === 'webhook' && <p className={shared.muted}>{t('schedules.webhookHint')}</p>}
       <ErrorNotice error={create.error} />
       <div className={shared.actions}>
         <Button type="submit" variant="primary" disabled={create.isPending}>
-          {existing ? 'Save changes' : 'Create schedule'}
+          {existing ? t('common.saveChanges') : t('schedules.create')}
         </Button>
       </div>
     </form>

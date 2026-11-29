@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDeleteProvider, useModels, useProviderKinds, useProviders, useSaveProvider } from '@/api/queries'
 import type { Provider } from '@/api/types'
 import {
@@ -24,10 +25,12 @@ interface ProviderFormProps {
 }
 
 function ProviderForm({ provider, preset, onDone }: ProviderFormProps) {
+  const { t } = useTranslation()
   const kinds = useProviderKinds()
   const save = useSaveProvider()
   const models = useModels(provider?.id)
-  const [name, setName] = useState(provider?.name ?? preset?.name ?? '')
+  const presetName = preset ? t(`models.presets.${preset.id}.name`) : undefined
+  const [name, setName] = useState(provider?.name ?? presetName ?? '')
   const [kind] = useState(provider?.kind ?? preset?.kind ?? 'openai-compatible')
   const [baseUrl, setBaseUrl] = useState(provider?.baseUrl ?? preset?.baseUrl ?? '')
   const [apiKey, setApiKey] = useState('')
@@ -63,15 +66,23 @@ function ProviderForm({ provider, preset, onDone }: ProviderFormProps) {
       <form
         className={styles.stack}
         onSubmit={submit}
-        aria-label={provider ? `Edit ${provider.name}` : 'Connect a provider'}
+        aria-label={provider ? t('models.editLabel', { name: provider.name }) : t('models.connectAProvider')}
       >
         <div>
-          <h2>{provider ? provider.name : `Connect ${preset?.name ?? 'a provider'}`}</h2>
-          <p className={styles.muted}>{kindInfo?.description ?? preset?.hint}</p>
+          <h2>
+            {provider
+              ? provider.name
+              : presetName
+                ? t('models.connectNamed', { name: presetName })
+                : t('models.connectAProvider')}
+          </h2>
+          <p className={styles.muted}>
+            {kindInfo?.description ?? (preset && t(`models.presets.${preset.id}.hint`))}
+          </p>
         </div>
         <div className={styles.grid2}>
           <TextField
-            label="Name"
+            label={t('common.name')}
             required
             value={name}
             maxLength={80}
@@ -79,7 +90,7 @@ function ProviderForm({ provider, preset, onDone }: ProviderFormProps) {
           />
           {kindInfo?.requiresBaseUrl !== false && (
             <TextField
-              label="Base URL"
+              label={t('models.baseUrl')}
               type="url"
               required={kindInfo?.requiresBaseUrl}
               value={baseUrl}
@@ -90,29 +101,29 @@ function ProviderForm({ provider, preset, onDone }: ProviderFormProps) {
         </div>
         {kind !== 'echo' && (
           <TextField
-            label="API key"
+            label={t('models.apiKey')}
             type="password"
             autoComplete="off"
             value={apiKey}
             required={!provider?.hasApiKey && (kindInfo?.requiresApiKey ?? false)}
             placeholder={
               provider?.hasApiKey
-                ? '•••••••• stored, leave empty to keep'
+                ? t('models.keyStored')
                 : preset?.needsKey
-                  ? 'Paste your key'
-                  : 'Optional'
+                  ? t('models.pasteKey')
+                  : t('common.optional')
             }
             onChange={(e) => setApiKey(e.target.value)}
-            hint="Keys are encrypted on your server and only used to call this provider."
+            hint={t('models.keyHint')}
           />
         )}
         {provider && models.data && models.data.length > 0 ? (
           <SelectField
-            label="Default model"
+            label={t('models.defaultModel')}
             value={defaultModel}
             onChange={(e) => setDefaultModel(e.target.value)}
           >
-            <option value="">None</option>
+            <option value="">{t('models.none')}</option>
             {models.data.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.displayName ?? m.id}
@@ -121,55 +132,57 @@ function ProviderForm({ provider, preset, onDone }: ProviderFormProps) {
           </SelectField>
         ) : (
           <TextField
-            label="Default model"
+            label={t('models.defaultModel')}
             value={defaultModel}
-            placeholder="for example llama3.2 or gpt-4o-mini"
+            placeholder={t('models.defaultModelPlaceholder')}
             onChange={(e) => setDefaultModel(e.target.value)}
             hint={
-              models.error ? `Could not list models: ${models.error.message}` : 'Orbs on Auto use this model.'
+              models.error
+                ? t('models.listFailed', { message: models.error.message })
+                : t('models.defaultModelHint')
             }
           />
         )}
         {kindInfo?.supportsEmbeddings && (
           <TextField
-            label="Embedding model"
+            label={t('models.embedding')}
             value={embeddingModel}
-            placeholder="for example text-embedding-3-small or nomic-embed-text"
+            placeholder={t('models.embeddingPlaceholder')}
             onChange={(e) => setEmbeddingModel(e.target.value)}
-            hint="Optional. With an embedding model, big sources are split into passages and orbs read only the passages that match the question."
+            hint={t('models.embeddingHint')}
           />
         )}
         {kindInfo?.supportsSpeech && (
           <div className={styles.grid2}>
             <TextField
-              label="Speech-to-text model"
+              label={t('models.stt')}
               value={speechToTextModel}
-              placeholder="for example whisper-1"
+              placeholder={t('models.sttPlaceholder')}
               onChange={(e) => setSpeechToTextModel(e.target.value)}
-              hint="Optional. Lets you talk to orbs."
+              hint={t('models.sttHint')}
             />
             <TextField
-              label="Text-to-speech model"
+              label={t('models.tts')}
               value={textToSpeechModel}
-              placeholder="for example tts-1 or kokoro"
+              placeholder={t('models.ttsPlaceholder')}
               onChange={(e) => setTextToSpeechModel(e.target.value)}
-              hint="Optional. Lets orbs answer out loud."
+              hint={t('models.ttsHint')}
             />
           </div>
         )}
         <Switch
-          label="Enabled"
-          description="Disabled providers are never called."
+          label={t('models.enabled')}
+          description={t('models.enabledHint')}
           checked={isEnabled}
           onChange={setIsEnabled}
         />
         <ErrorNotice error={save.error} />
         <div className={styles.actions}>
           <Button type="submit" variant="primary" disabled={save.isPending}>
-            {provider ? 'Save' : 'Connect'}
+            {provider ? t('common.save') : t('models.connect')}
           </Button>
           <Button variant="ghost" onClick={onDone}>
-            Cancel
+            {t('common.cancel')}
           </Button>
         </div>
       </form>
@@ -179,6 +192,7 @@ function ProviderForm({ provider, preset, onDone }: ProviderFormProps) {
 
 /** Connect any provider. Every orb can use anything connected here. */
 export function ModelsPage() {
+  const { t } = useTranslation()
   const providers = useProviders()
   const remove = useDeleteProvider()
   const [editing, setEditing] = useState<Provider | null>(null)
@@ -193,14 +207,14 @@ export function ModelsPage() {
   return (
     <>
       <PageHeader
-        title="Models"
-        subtitle="Connect any provider. Every orb can use anything you connect here."
+        title={t('nav.models.label')}
+        subtitle={t('models.subtitle')}
         actions={
           !choosing &&
           !preset &&
           !editing && (
             <Button variant="primary" onClick={() => setChoosing(true)}>
-              <Icon name="plus" size={18} /> Add provider
+              <Icon name="plus" size={18} /> {t('models.add')}
             </Button>
           )
         }
@@ -209,18 +223,18 @@ export function ModelsPage() {
         {choosing && !preset && (
           <Card>
             <div className={styles.stack}>
-              <h2>Pick a way to start</h2>
+              <h2>{t('models.pick')}</h2>
               <div className={styles.kindGrid}>
                 {PROVIDER_PRESETS.map((p) => (
                   <button key={p.id} type="button" className={styles.kind} onClick={() => setPreset(p)}>
-                    <strong>{p.name}</strong>
-                    <span className={styles.muted}>{p.hint}</span>
+                    <strong>{t(`models.presets.${p.id}.name`)}</strong>
+                    <span className={styles.muted}>{t(`models.presets.${p.id}.hint`)}</span>
                   </button>
                 ))}
               </div>
               <div>
                 <Button variant="ghost" onClick={close}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
               </div>
             </div>
@@ -234,33 +248,36 @@ export function ModelsPage() {
         {providers.data?.length === 0 && !choosing && !preset && (
           <EmptyState>
             <Icon name="models" size={32} />
-            <p>No providers yet. Connect one and your orbs get a brain.</p>
+            <p>{t('models.empty')}</p>
           </EmptyState>
         )}
         {providers.data && providers.data.length > 0 && (
-          <ul className={styles.list} aria-label="Providers">
+          <ul className={styles.list} aria-label={t('models.listLabel')}>
             {providers.data.map((p) => (
               <li key={p.id} className={styles.row}>
                 <span className={styles.rowIcon}>{p.name.slice(0, 2).toUpperCase()}</span>
                 <span className={styles.rowText}>
                   <strong>{p.name}</strong>
                   <span className={styles.muted}>
-                    <span className="mono">{p.defaultModel ?? 'no default model'}</span>
+                    <span className="mono">{p.defaultModel ?? t('models.noDefault')}</span>
                     {p.baseUrl ? ` · ${p.baseUrl}` : ''}
                   </span>
                 </span>
-                {p.isEnabled ? <Chip tone="ok">● Connected</Chip> : <Chip>Off</Chip>}
+                {p.isEnabled ? (
+                  <Chip tone="ok">● {t('models.connected')}</Chip>
+                ) : (
+                  <Chip>{t('models.off')}</Chip>
+                )}
                 <Button small onClick={() => setEditing(p)}>
-                  Manage
+                  {t('models.manage')}
                 </Button>
                 <Button
                   small
                   variant="ghost"
                   iconOnly
-                  aria-label={`Remove ${p.name}`}
+                  aria-label={t('models.remove', { name: p.name })}
                   onClick={() =>
-                    window.confirm(`Remove ${p.name}? Orbs pinned to it go back to Auto.`) &&
-                    remove.mutate(p.id)
+                    window.confirm(t('models.confirmRemove', { name: p.name })) && remove.mutate(p.id)
                   }
                 >
                   <Icon name="trash" size={18} />

@@ -1,0 +1,202 @@
+.dialog {
+  width: min(1120px, calc(100vw - 48px));
+  height: min(820px, calc(100dvh - 48px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 40px 80px -32px var(--shadow);
+  overflow: hidden;
+}
+
+.dialog[open] {
+  animation: rise var(--dur-pop) var(--ease-pop);
+}
+
+.dialog::backdrop {
+  background: rgba(11, 10, 18, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+:global([data-motion='off']) .dialog[open] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.window {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  height: 100%;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-5) var(--space-3);
+  background: var(--side);
+  border-right: 1px solid var(--line);
+}
+
+.navHead {
+  padding: 0 var(--space-3) var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.groups {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.groupLabel {
+  padding: 0 var(--space-3) 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.item:hover {
+  background: var(--raised);
+}
+
+.item:global(.active) {
+  background: var(--chip);
+  font-weight: 600;
+}
+
+.content {
+  position: relative;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.close {
+  position: sticky;
+  top: var(--space-3);
+  float: right;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: var(--space-3) var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.close:hover {
+  background: var(--raised);
+}
+
+.page {
+  padding: var(--space-8) clamp(var(--space-5), 4vw, var(--space-10)) var(--space-12);
+}
+
+/* Phones and narrow windows: the window fills the screen and the sections scroll sideways on top. */
+@media (max-width: 899px) {
+  .dialog {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .window {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .nav {
+    padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-3) var(--space-2);
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .navHead {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 56px var(--space-2) var(--space-2);
+  }
+
+  .groups {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: var(--space-2);
+    scrollbar-width: none;
+  }
+
+  .group {
+    flex-direction: row;
+  }
+
+  .groupLabel {
+    display: none;
+  }
+
+  .content {
+    position: static;
+  }
+
+  .close {
+    position: absolute;
+    top: calc(var(--space-2) + env(safe-area-inset-top));
+    right: var(--space-2);
+    margin: 0;
+  }
+
+  .page {
+    padding: var(--space-5) var(--space-5) var(--space-10);
+  }
+}

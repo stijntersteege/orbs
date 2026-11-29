@@ -229,19 +229,25 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  width: 100%;
   min-height: 48px;
   padding: 6px 10px;
+  border: 0;
   border-radius: 10px;
+  background: transparent;
   color: var(--text);
+  font: inherit;
+  text-align: left;
   text-decoration: none;
 }
 
 .menuItem:hover,
-.menuItem:global(.active) {
+.menuItem[aria-expanded='true'] {
   background: var(--raised);
 }
 
 .menuText {
+  flex: 1;
   display: flex;
   flex-direction: column;
   font-size: 14px;
@@ -253,6 +259,108 @@
   color: var(--muted);
   font-size: 12px;
   font-weight: 400;
+}
+
+.menuChevron {
+  display: inline-flex;
+  color: var(--muted);
+  transition: transform var(--dur-settle) ease-out;
+}
+
+.turned {
+  transform: rotate(90deg);
+}
+
+.subMenu {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 4px 32px;
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--line);
+}
+
+.subItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+}
+
+.subItem:hover {
+  background: var(--raised);
+}
+
+.subItem[aria-checked='true'] {
+  font-weight: 600;
+  color: var(--plasma);
+}
+
+.themeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  margin: 2px 0 0;
+  padding: 6px 6px 6px 10px;
+  min-width: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.themeLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.themeSwitch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.themeOption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.themeOption:hover {
+  color: var(--text);
+}
+
+.themeOption:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.themeOption:has(input:checked) {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(20, 18, 31, 0.12);
 }
 
 .main {

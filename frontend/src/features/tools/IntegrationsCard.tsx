@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import { integrationsApi } from '@/api/endpoints'
 import { useIntegrationKinds, useIntegrations } from '@/api/queries'
@@ -9,13 +10,14 @@ import shared from '../shared.module.css'
 
 /** Apps that bring their own tools: web search, calendar, email, Home Assistant. */
 export function IntegrationsCard({ onChange }: { onChange: () => void }) {
+  const { t } = useTranslation()
   const kinds = useIntegrationKinds()
   const integrations = useIntegrations()
   return (
     <Card>
       <div className={shared.stack}>
-        <h2>Connected apps</h2>
-        <p className={shared.muted}>Connect an app once; its tools are there for every orb.</p>
+        <h2>{t('tools.apps')}</h2>
+        <p className={shared.muted}>{t('tools.appsIntro')}</p>
         <ErrorNotice error={integrations.error} />
         {integrations.data?.map((i) => (
           <IntegrationRow
@@ -25,9 +27,9 @@ export function IntegrationsCard({ onChange }: { onChange: () => void }) {
             onChange={onChange}
           />
         ))}
-        {integrations.data?.length === 0 && <p className={shared.muted}>No apps connected yet.</p>}
+        {integrations.data?.length === 0 && <p className={shared.muted}>{t('tools.noApps')}</p>}
         {kinds.data && kinds.data.length > 0 && (
-          <Reveal label="Connect an app">
+          <Reveal label={t('tools.connectApp')}>
             {(close) => (
               <ConnectApp
                 kinds={kinds.data}
@@ -53,6 +55,7 @@ function IntegrationRow({
   kind?: IntegrationKind
   onChange: () => void
 }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const test = useMutation({ mutationFn: () => integrationsApi.test(integration.id) })
   const remove = useMutation({
@@ -72,7 +75,7 @@ function IntegrationRow({
         />
         <div>
           <Button small variant="ghost" onClick={() => setEditing(false)}>
-            Cancel
+            {t('common.cancel')}
           </Button>
         </div>
       </div>
@@ -86,19 +89,24 @@ function IntegrationRow({
         <span className={`${shared.muted} mono`}>{integration.tools.join(', ')}</span>
         {test.data && (
           <span className={test.data.ok ? shared.muted : shared.error}>
-            {test.data.ok ? 'Works.' : test.data.error}
+            {test.data.ok ? t('tools.works') : test.data.error}
           </span>
         )}
       </span>
       <Button small onClick={() => test.mutate()} disabled={test.isPending}>
-        Test
+        {t('tools.test')}
       </Button>
       {kind && (
         <Button small onClick={() => setEditing(true)}>
-          Edit
+          {t('common.edit')}
         </Button>
       )}
-      <Button small variant="ghost" aria-label={`Remove ${integration.name}`} onClick={() => remove.mutate()}>
+      <Button
+        small
+        variant="ghost"
+        aria-label={t('tools.remove', { name: integration.name })}
+        onClick={() => remove.mutate()}
+      >
         <Icon name="trash" />
       </Button>
     </div>
@@ -115,6 +123,7 @@ function ConnectApp({
   existing?: Integration
   onAdded: () => void
 }) {
+  const { t } = useTranslation()
   const [kindId, setKindId] = useState(existing?.kind ?? kinds[0]!.kind)
   const [name, setName] = useState(existing?.name ?? '')
   const [values, setValues] = useState<Record<string, string>>(existing?.settings ?? {})
@@ -150,11 +159,11 @@ function ConnectApp({
     <form
       className={shared.stack}
       onSubmit={submit}
-      aria-label={existing ? `Edit ${existing.name}` : 'Connect an app'}
+      aria-label={existing ? t('tools.editLabel', { name: existing.name }) : t('tools.connectApp')}
     >
       <div className={shared.grid2}>
         <SelectField
-          label="App"
+          label={t('tools.app')}
           value={kind.kind}
           disabled={!!existing}
           onChange={(e) => {
@@ -169,7 +178,7 @@ function ConnectApp({
           ))}
         </SelectField>
         <TextField
-          label="Name"
+          label={t('common.name')}
           value={name}
           placeholder={kind.displayName}
           onChange={(e) => setName(e.target.value)}
@@ -201,8 +210,8 @@ function ConnectApp({
             placeholder={field.placeholder}
             hint={
               field.secret && existing?.hasSecret
-                ? 'Saved. Leave empty to keep it, or type a new one.'
-                : (field.hint ?? (field.secret ? 'Stored encrypted and never shown again.' : undefined))
+                ? t('tools.secretSaved')
+                : (field.hint ?? (field.secret ? t('tools.secretNew') : undefined))
             }
             value={values[field.key] ?? ''}
             onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
@@ -212,7 +221,7 @@ function ConnectApp({
       <ErrorNotice error={add.error} />
       <div className={shared.actions}>
         <Button type="submit" variant="primary" disabled={add.isPending}>
-          {existing ? 'Save changes' : `Connect ${kind.displayName}`}
+          {existing ? t('common.saveChanges') : t('models.connectNamed', { name: kind.displayName })}
         </Button>
       </div>
     </form>

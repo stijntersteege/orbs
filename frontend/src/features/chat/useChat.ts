@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { conversationsApi } from '@/api/endpoints'
 import { keys } from '@/api/queries'
 import type { Approval, ApprovalDecision, ChatEvent, ChatSource, Message, ToolCallRecord } from '@/api/types'
+import i18n from '@/i18n'
 
 /** What the orb did for one reply: which model and provider answered, what it read and how long it took. */
 export interface ActivityEntry {
@@ -212,7 +213,7 @@ export function useChat(
           setState((s) => ({
             ...s,
             streaming: null,
-            error: error instanceof Error ? error.message : 'Sending failed.',
+            error: error instanceof Error ? error.message : i18n.t('chat.sendFailed'),
           }))
         } else {
           setState((s) => ({ ...s, streaming: null }))
@@ -273,7 +274,7 @@ export function useChat(
       const page = await conversationsApi.messages(conversationId, oldest.createdAt)
       setState((s) => ({ ...s, messages: [...page.messages, ...s.messages], hasMore: page.hasMore }))
     } catch (error) {
-      setState((s) => ({ ...s, error: error instanceof Error ? error.message : 'Loading failed.' }))
+      setState((s) => ({ ...s, error: error instanceof Error ? error.message : i18n.t('chat.loadFailed') }))
     } finally {
       setLoadingEarlier(false)
     }

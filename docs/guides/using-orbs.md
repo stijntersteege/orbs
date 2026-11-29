@@ -4,7 +4,7 @@ A tour of everything you can do with Orbs. It assumes Orbs is running (see [Self
 
 ## Orbs
 
-An orb is a model, the context it may read and a face. Make one with **New orb** in the sidebar, or open **Settings and more > Manage orbs**.
+An orb is a model, the context it may read and a face. Make one with **New orb** in the sidebar, or open **Settings and more > Settings > Manage orbs**.
 
 - **Who is it**: a name and a one-line description.
 - **What it knows**: the context sources it may read. It sees nothing else.
@@ -80,4 +80,8 @@ Turn on notifications under **Account** to hear from orbs when a schedule finish
 
 ## Accounts
 
-Everyone on a server has their own orbs, models, context and chats. Sign in with a password, a passkey or your OpenID Connect provider. Admins add, edit and remove accounts under **Accounts**; a new password signs that person out everywhere. On **Account** you change your name and password, add passkeys and sign out other devices.
+Everyone on a server has their own orbs, models, context and chats. Sign in with a password, a passkey or your OpenID Connect provider. Admins add, edit and remove people under **Settings > People**; a new password signs that person out everywhere. Under **Settings > My account** you change your name and password, add passkeys and sign out other devices. **Settings > Notifications** turns on push notifications and sets quiet hours.
+
+## Language and theme
+
+**Settings and more** at the bottom of the sidebar switches the language (English, Nederlands, Deutsch, Français, Español, or the language of your device) and the theme (light, dark or automatic). Both are remembered on the device.

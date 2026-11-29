@@ -8,17 +8,31 @@ test('a first run opens a chat with the demo orb', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Model:/ })).toBeVisible()
 })
 
-test('orbs stay in the sidebar, everything else sits behind the menu', async ({ page }) => {
+test('orbs stay in the sidebar, everything else opens in the settings window', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
   await expect(page.getByRole('navigation', { name: 'Your orbs' }).getByText('Pip')).toBeVisible()
   await page.getByRole('button', { name: 'Settings and more' }).click()
-  await page
-    .getByRole('navigation', { name: 'Menu' })
-    .getByRole('link', { name: /Manage orbs/ })
+  await page.getByRole('menuitem', { name: /^Settings/ }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings
+    .getByRole('navigation', { name: 'Settings sections' })
+    .getByRole('link', { name: 'Manage orbs' })
     .click()
-  await expect(page.getByRole('heading', { name: 'Your orbs' })).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Orbs' }).getByText('Pip')).toBeVisible()
+  await expect(settings.getByRole('heading', { name: 'Your orbs' })).toBeVisible()
+  await expect(settings.getByRole('list', { name: 'Orbs' }).getByText('Pip')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(settings).toBeHidden()
+})
+
+test('the language can be switched from the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Settings and more' }).click()
+  await page.getByRole('menuitem', { name: /^Language/ }).click()
+  await page.getByRole('menuitemradio', { name: 'Nederlands' }).click()
+  await expect(page.getByRole('button', { name: 'Instellingen en meer' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
 })
 
 test('people can create an orb and talk to it', async ({ page }) => {

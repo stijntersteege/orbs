@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createBrowserRouter, createHashRouter, RouterProvider, type RouteObject } from 'react-router'
-import { AppShell, PageLayout } from '@/components/layout/AppShell'
+import { useTranslation } from 'react-i18next'
+import { AppShell, PageLayout, SettingsLayout } from '@/components/layout/AppShell'
 import { ButtonLink, EmptyState } from '@/components/ui'
 import { Orb } from '@/components/orb/Orb'
 import { ChatsPage } from '@/features/chat/ChatsPage'
@@ -12,6 +13,7 @@ import { OrbEditorPage } from '@/features/orbs/OrbEditorPage'
 import { OrbsPage } from '@/features/orbs/OrbsPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { AccountPage } from '@/features/account/AccountPage'
+import { NotificationsPage } from '@/features/account/NotificationsPage'
 import { AuthGate } from '@/features/account/AuthGate'
 import { UsersPage } from '@/features/account/UsersPage'
 import { ToolsPage } from '@/features/tools/ToolsPage'
@@ -22,29 +24,38 @@ import { IS_DEMO } from '@/demo/mode'
 import { SettingsProvider } from './SettingsContext'
 
 function NotFound() {
+  const { t } = useTranslation()
   return (
     <EmptyState>
       <Orb size={96} appearance={{ eyes: 'wide', mouth: 'open', accessory: 'none' }} />
-      <h1>Nothing here</h1>
-      <p>This page floated away.</p>
+      <h1>{t('notFound.title')}</h1>
+      <p>{t('notFound.body')}</p>
       <ButtonLink to="/" variant="primary">
-        Back to chat
+        {t('notFound.back')}
       </ButtonLink>
     </EmptyState>
   )
 }
 
+/** The chat, also drawn behind the settings window. */
+const chatRoutes: RouteObject[] = [
+  { path: '/', element: <ChatPage /> },
+  { path: '/orbs/:orbId/chat', element: <ChatPage /> },
+  { path: '/orbs/:orbId/chat/:conversationId', element: <ChatPage /> },
+]
+
 export const routes: RouteObject[] = [
   {
     path: '/',
-    element: <AppShell />,
+    element: <AppShell background={chatRoutes} />,
     children: [
-      // Chatting is the home screen. Everything else sits behind the menu.
+      // Chatting is the home screen. Everything else opens in the settings window.
       { index: true, element: <ChatPage /> },
       { path: 'orbs/:orbId/chat', element: <ChatPage /> },
       { path: 'orbs/:orbId/chat/:conversationId', element: <ChatPage /> },
       {
-        element: <PageLayout />,
+        element: <SettingsLayout />,
+        handle: { settings: true },
         children: [
           { path: 'orbs', element: <OrbsPage /> },
           { path: 'orbs/new', element: <OrbEditorPage /> },
@@ -59,9 +70,13 @@ export const routes: RouteObject[] = [
           { path: 'channels', element: <ChannelsPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'account', element: <AccountPage /> },
+          { path: 'notifications', element: <NotificationsPage /> },
           { path: 'users', element: <UsersPage /> },
-          { path: '*', element: <NotFound /> },
         ],
+      },
+      {
+        element: <PageLayout />,
+        children: [{ path: '*', element: <NotFound /> }],
       },
     ],
   },

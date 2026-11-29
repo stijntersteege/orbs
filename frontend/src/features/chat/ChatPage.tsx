@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { contextApi, conversationsApi } from '@/api/endpoints'
@@ -24,6 +25,7 @@ import { Markdown } from '@/components/markdown/Markdown'
 import { Orb, type OrbState } from '@/components/orb/Orb'
 import { Button, ErrorNotice, Spinner } from '@/components/ui'
 import { Icon } from '@/components/ui/icons'
+import i18n from '@/i18n'
 import { useSettings } from '@/app/SettingsContext'
 import { ApprovalCard } from './ApprovalCard'
 import { useChat } from './useChat'
@@ -37,7 +39,7 @@ import styles from './chat.module.css'
 function Cites({ sources }: { sources?: ChatSource[] }) {
   if (!sources || sources.length === 0) return null
   return (
-    <span className={styles.cites} aria-label="Sources read">
+    <span className={styles.cites} aria-label={i18n.t('chat.sourcesRead')}>
       {sources.map((s) => (
         <span key={s.id}>
           {kindLabel(s.kind)} · {s.name}
@@ -48,6 +50,7 @@ function Cites({ sources }: { sources?: ChatSource[] }) {
 }
 
 function ChatsMenu({ orb, current }: { orb: OrbModel; current?: string }) {
+  const { t } = useTranslation()
   const conversations = useConversations(orb.id)
   const popover = usePopover()
   const recent = conversations.data?.slice(0, 8) ?? []
@@ -58,15 +61,15 @@ function ChatsMenu({ orb, current }: { orb: OrbModel; current?: string }) {
         className={styles.headerButton}
         aria-expanded={popover.open}
         aria-haspopup="true"
-        aria-label="Chats"
+        aria-label={t('chat.chats')}
         onClick={popover.toggle}
       >
         <Icon name="chat" size={16} />
-        <span className={styles.buttonLabel}>Chats</span>
+        <span className={styles.buttonLabel}>{t('chat.chats')}</span>
       </button>
       {popover.open && (
         <div className={[styles.popover, styles.alignEnd, styles.below].join(' ')}>
-          <div className={styles.orbMenu} role="menu" aria-label={`Chats with ${orb.name}`}>
+          <div className={styles.orbMenu} role="menu" aria-label={t('chats.title', { name: orb.name })}>
             <Link
               to={`/orbs/${orb.id}/chat`}
               className={styles.modelOption}
@@ -74,9 +77,9 @@ function ChatsMenu({ orb, current }: { orb: OrbModel; current?: string }) {
               onClick={popover.close}
             >
               <Icon name="plus" size={16} />
-              <span className={styles.modelName}>New chat</span>
+              <span className={styles.modelName}>{t('chats.new')}</span>
             </Link>
-            {recent.length > 0 && <span className={styles.modelGroupLabel}>Recent</span>}
+            {recent.length > 0 && <span className={styles.modelGroupLabel}>{t('chat.recent')}</span>}
             {recent.map((c) => (
               <Link
                 key={c.id}
@@ -96,7 +99,7 @@ function ChatsMenu({ orb, current }: { orb: OrbModel; current?: string }) {
               onClick={popover.close}
             >
               <Icon name="chat" size={16} />
-              <span className={styles.modelName}>All chats…</span>
+              <span className={styles.modelName}>{t('chat.allChats')}</span>
             </Link>
           </div>
         </div>
@@ -107,6 +110,7 @@ function ChatsMenu({ orb, current }: { orb: OrbModel; current?: string }) {
 
 /** The files this chat reads, each with a way to take it out again. */
 function AttachedFiles({ conversationId, files }: { conversationId: string; files: ContextSource[] }) {
+  const { t } = useTranslation()
   const client = useQueryClient()
   const detach = useMutation({
     mutationFn: (sourceId: string) => conversationsApi.detach(conversationId, sourceId),
@@ -114,8 +118,8 @@ function AttachedFiles({ conversationId, files }: { conversationId: string; file
   })
   return (
     <div className={styles.attachments}>
-      <span className={styles.attachedLabel}>In this chat:</span>
-      <ul className={styles.fileChips} aria-label="Files in this chat">
+      <span className={styles.attachedLabel}>{t('chat.inThisChat')}</span>
+      <ul className={styles.fileChips} aria-label={t('chat.filesInChat')}>
         {files.map((f) => (
           <li key={f.id} className={styles.fileChip}>
             <Icon name="file" size={14} />
@@ -123,7 +127,7 @@ function AttachedFiles({ conversationId, files }: { conversationId: string; file
             <button
               type="button"
               className={styles.fileRemove}
-              aria-label={`Take ${f.name} out of this chat`}
+              aria-label={t('chat.detach', { name: f.name })}
               disabled={detach.isPending}
               onClick={() => detach.mutate(f.id)}
             >
@@ -144,6 +148,7 @@ function MessageActions({
   message: Message
   onDelete: (id: string) => Promise<void>
 }) {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // Messages that are still on their way have no id on the server yet.
@@ -158,21 +163,21 @@ function MessageActions({
           setCopied(true)
         }}
       >
-        {copied ? 'Copied' : 'Copy'}
+        {copied ? t('chat.copied') : t('chat.copy')}
       </button>
       <button
         type="button"
         className={styles.messageAction}
         onClick={async () => {
-          if (!window.confirm('Delete this message? The orb will no longer see it.')) return
+          if (!window.confirm(t('chat.confirmDeleteMessage'))) return
           try {
             await onDelete(message.id)
           } catch (e) {
-            setError(e instanceof Error ? e.message : 'Deleting failed.')
+            setError(e instanceof Error ? e.message : t('chat.deleteFailed'))
           }
         }}
       >
-        Delete
+        {t('common.delete')}
       </button>
       {error && <span className={styles.actDetail}>{error}</span>}
     </span>
@@ -184,6 +189,7 @@ function MessageActions({
  * The chat belongs to an orb (its face, context and instructions); the model can be switched any time.
  */
 export function ChatPage() {
+  const { t } = useTranslation()
   const params = useParams()
   const navigate = useNavigate()
   const client = useQueryClient()
@@ -258,7 +264,7 @@ export function ChatPage() {
 
   if (orbs.isPending || providers.isPending) return <Spinner />
   if (orbs.error) return <ErrorNotice error={orbs.error} />
-  if (params.orbId && !orb) return <ErrorNotice error={new Error('Orb not found.')} />
+  if (params.orbId && !orb) return <ErrorNotice error={new Error(t('chat.orbNotFound'))} />
 
   const allProviders = providers.data ?? []
   const hasModel = allProviders.some((p) => p.isEnabled)
@@ -267,7 +273,7 @@ export function ChatPage() {
   const model = orb ? orb.model : pendingModel
   const name = orb?.name ?? 'Pip'
   const citations = new Map(chat.activity.map((a) => [a.id, a.sources]))
-  const runningTool = chat.activity.at(-1)?.tools.find((t) => t.result === undefined)?.tool
+  const runningTool = chat.activity.at(-1)?.tools.find((call) => call.result === undefined)?.tool
   const orbById = (id?: string) => (id ? orbs.data?.find((o) => o.id === id) : undefined)
   const chatOrbIds = new Set([
     ...(conversation.data?.orbIds ?? []),
@@ -327,7 +333,8 @@ export function ChatPage() {
     e?.preventDefault()
     const sending = files
     const text =
-      draft.trim() || (sending.length ? `I attached ${sending.map((f) => f.name).join(', ')}.` : '')
+      draft.trim() ||
+      (sending.length ? t('chat.attachedMessage', { names: sending.map((f) => f.name).join(', ') }) : '')
     if (!text || chat.isStreaming) return
     setDraft('')
     if (inputRef.current) inputRef.current.style.height = 'auto'
@@ -340,7 +347,7 @@ export function ChatPage() {
         (await saveOrb.mutateAsync({
           body: {
             name: 'Pip',
-            description: 'Your first orb',
+            description: t('chat.firstOrbDescription'),
             appearance: DEFAULT_APPEARANCE,
             model: pendingModel ?? null,
           },
@@ -396,7 +403,7 @@ export function ChatPage() {
             <button
               key={o.id}
               type="button"
-              aria-label={`Mention ${o.name}`}
+              aria-label={t('chat.mention', { name: o.name })}
               className={styles.mention}
               onClick={() => {
                 setDraft(draft.replace(/@([\w-]*)$/, `@${o.name} `))
@@ -417,7 +424,7 @@ export function ChatPage() {
       )}
       {files.length > 0 && (
         <div className={styles.attachments}>
-          <ul className={styles.fileChips} aria-label="Files to send">
+          <ul className={styles.fileChips} aria-label={t('chat.filesToSend')}>
             {files.map((f, i) => (
               <li key={`${f.name}-${i}`} className={styles.fileChip}>
                 <Icon name="file" size={14} />
@@ -425,7 +432,7 @@ export function ChatPage() {
                 <button
                   type="button"
                   className={styles.fileRemove}
-                  aria-label={`Remove ${f.name}`}
+                  aria-label={t('chat.removeFile', { name: f.name })}
                   onClick={() => setFiles((all) => all.filter((_, j) => j !== i))}
                 >
                   <Icon name="close" size={12} />
@@ -439,12 +446,12 @@ export function ChatPage() {
               checked={rememberFiles}
               onChange={(e) => setRememberFiles(e.target.checked)}
             />
-            Remember for {name}, in every chat
+            {t('chat.rememberFiles', { name })}
           </label>
         </div>
       )}
       <label htmlFor="message" className="visually-hidden">
-        Message {name}
+        {t('chat.messageLabel', { name })}
       </label>
       <textarea
         id="message"
@@ -452,7 +459,7 @@ export function ChatPage() {
         className={styles.input}
         rows={1}
         value={draft}
-        placeholder={hasModel ? `Message ${name}, or @mention another orb` : 'Connect a model to start'}
+        placeholder={hasModel ? t('chat.placeholder', { name }) : t('chat.placeholderNoModel')}
         onChange={(e) => onDraft(e.target)}
         onKeyDown={onKeyDown}
         onDragOver={(e) => e.preventDefault()}
@@ -472,34 +479,30 @@ export function ChatPage() {
       {voiceHelp && voiceBlocker && (
         <output className={styles.voiceHelp}>
           {voiceBlocker === 'insecure' ? (
-            <>
-              Browsers only allow the microphone on a secure address. Open Orbs over https (or on localhost)
-              to talk to {name}.
-            </>
+            <>{t('chat.voice.insecure', { name })}</>
           ) : voiceBlocker === 'unsupported' ? (
-            <>This browser cannot record audio. Try a current Chrome, Edge, Firefox or Safari.</>
+            <>{t('chat.voice.unsupported')}</>
           ) : (
-            <>
-              To talk to {name}, choose a speech-to-text model on one of your providers under{' '}
-              <Link to="/models">Models</Link>, such as whisper-1 on OpenAI or a local Whisper server. Add a
-              text-to-speech model too and {name} can answer out loud.
-            </>
+            <Trans i18nKey="chat.voice.noModel" values={{ name }} components={{ a: <Link to="/models" /> }} />
           )}
         </output>
       )}
       <div className={styles.composerBar}>
         <span className={styles.composerHint}>
           {orb
-            ? `${orb.name} answers with ${chat.model ?? model?.model ?? 'Auto'}`
-            : 'Your first orb is made when you send'}
+            ? t('chat.answersWith', {
+                name: orb.name,
+                model: chat.model ?? model?.model ?? t('models.picker.auto'),
+              })
+            : t('chat.firstOrbHint')}
         </span>
         {canSpeak && (
           <button
             type="button"
             className={styles.voiceButton}
             aria-pressed={settings.voiceReplies}
-            aria-label="Read replies aloud"
-            title="Read replies aloud"
+            aria-label={t('chat.readAloud')}
+            title={t('chat.readAloud')}
             onClick={() => {
               if (voice.state === 'speaking') voice.stopSpeaking()
               update({ voiceReplies: !settings.voiceReplies })
@@ -524,8 +527,8 @@ export function ChatPage() {
         <button
           type="button"
           className={styles.voiceButton}
-          aria-label="Attach files"
-          title="Attach files: PDF, Word, Markdown, text or pictures"
+          aria-label={t('chat.attach')}
+          title={t('chat.attachHint')}
           disabled={chat.isStreaming || attaching}
           onClick={() => fileInput.current?.click()}
         >
@@ -541,12 +544,12 @@ export function ChatPage() {
             aria-expanded={canListen ? undefined : voiceHelp}
             aria-label={
               voice.state === 'listening'
-                ? 'Stop and send'
+                ? t('chat.stopAndSend')
                 : canListen
-                  ? `Talk to ${name}`
-                  : 'Talk (not set up yet)'
+                  ? t('chat.talkTo', { name })
+                  : t('chat.talkNotSetUp')
             }
-            title={canListen ? `Talk to ${name}` : 'Talking needs one more step'}
+            title={canListen ? t('chat.talkTo', { name }) : t('chat.talkOneStep')}
             disabled={voice.state === 'transcribing'}
             onClick={() => {
               if (!canListen) setVoiceHelp((open) => !open)
@@ -558,7 +561,7 @@ export function ChatPage() {
           </button>
         )}
         {chat.isStreaming ? (
-          <button type="button" className={styles.send} onClick={chat.stop} aria-label="Stop">
+          <button type="button" className={styles.send} onClick={chat.stop} aria-label={t('chat.stop')}>
             <Icon name="stop" size={16} />
           </button>
         ) : (
@@ -566,7 +569,7 @@ export function ChatPage() {
             type="submit"
             className={styles.send}
             disabled={(!draft.trim() && files.length === 0) || attaching}
-            aria-label={attaching ? 'Uploading files' : 'Send'}
+            aria-label={attaching ? t('chat.uploading') : t('chat.send')}
           >
             <Icon name="up" size={18} />
           </button>
@@ -583,7 +586,7 @@ export function ChatPage() {
             <Orb
               size={28}
               state={faceState}
-              label={faceState === 'idle' ? undefined : `${orb.name} is ${faceState}`}
+              label={faceState === 'idle' ? undefined : t(`chat.face.${faceState}`, { name: orb.name })}
               appearance={{ ...orb.appearance, glow: false, floating: false, accessory: 'none' }}
             />
           )}
@@ -599,7 +602,7 @@ export function ChatPage() {
                     size={22}
                     appearance={{ ...o!.appearance, glow: false, floating: false, accessory: 'none' }}
                   />
-                  <span className="visually-hidden">{o!.name} is in this chat</span>
+                  <span className="visually-hidden">{t('chat.guest', { name: o!.name })}</span>
                 </span>
               ))}
           <ModelPicker
@@ -621,14 +624,18 @@ export function ChatPage() {
             type="button"
             className={[styles.headerButton, styles.activityToggle].join(' ')}
             aria-expanded={activityOpen}
-            aria-label="Activity"
+            aria-label={t('activity.title')}
             onClick={() => setActivityOpen((o) => !o)}
           >
             <Icon name="pulse" size={16} />
-            <span className={styles.buttonLabel}>Activity</span>
+            <span className={styles.buttonLabel}>{t('activity.title')}</span>
           </button>
           {orb && (
-            <Link to={`/orbs/${orb.id}`} className={styles.headerLink} aria-label={`Set up ${orb.name}`}>
+            <Link
+              to={`/orbs/${orb.id}`}
+              className={styles.headerLink}
+              aria-label={t('orbs.setUp', { name: orb.name })}
+            >
               <Icon name="settings" size={18} />
             </Link>
           )}
@@ -638,12 +645,11 @@ export function ChatPage() {
           <div className={styles.start}>
             <Orb appearance={orb?.appearance ?? DEFAULT_APPEARANCE} size={72} />
             <h2 className={styles.greeting}>
-              {orb ? `What can ${orb.name} help with?` : 'What can I help with?'}
+              {orb ? t('chat.greeting', { name: orb.name }) : t('chat.greetingNoOrb')}
             </h2>
             {!hasModel && (
               <p className={styles.startHint}>
-                Orbs runs on the model you choose. <Link to="/models">Connect a model</Link> to start:
-                OpenRouter, OpenAI, a local Ollama or any compatible endpoint.
+                <Trans i18nKey="chat.noModel" components={{ a: <Link to="/models" /> }} />
               </p>
             )}
             <ErrorNotice error={error ?? (chat.error ? new Error(chat.error) : null)} />
@@ -662,7 +668,7 @@ export function ChatPage() {
                     disabled={chat.loadingEarlier}
                     onClick={() => void chat.loadEarlier()}
                   >
-                    {chat.loadingEarlier ? 'Loading…' : 'Load earlier messages'}
+                    {chat.loadingEarlier ? t('chat.loadingEarlier') : t('chat.loadEarlier')}
                   </Button>
                 )}
                 {chat.messages.map((m) => {
@@ -713,7 +719,7 @@ export function ChatPage() {
                         <Markdown>{chat.streaming}</Markdown>
                       ) : (
                         <span className={styles.thinking}>
-                          {runningTool ? `Using ${runningTool}…` : 'Thinking…'}
+                          {runningTool ? t('chat.usingTool', { tool: runningTool }) : t('chat.thinking')}
                         </span>
                       )}
                     </div>

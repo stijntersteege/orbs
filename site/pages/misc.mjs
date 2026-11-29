@@ -1,16 +1,17 @@
+import { translator } from '../lib/i18n.mjs'
 import { escapeHtml } from '../lib/layout.mjs'
 import { orb } from '../lib/orb.mjs'
 
-export function notFound({ root }) {
+export function notFound({ root, t = translator('en') }) {
   return `
 <section class="not-found">
   ${orb({ color: 'sky', shape: 'drop', eyes: 'sleepy', mouth: 'open', accessory: 'none', blush: false, size: 170, floating: true })}
   <span class="eyebrow">404</span>
-  <h1 class="display-2">This orb wandered off</h1>
-  <p class="lead">The page you're looking for isn't here. It may have moved, or the link has a typo.</p>
+  <h1 class="display-2">${t('notFound.title')}</h1>
+  <p class="lead">${t('notFound.lead')}</p>
   <div class="actions center">
-    <a class="button primary large" href="${root}">Back to home</a>
-    <a class="button ghost large" href="${root}docs/">Read the docs</a>
+    <a class="button primary large" href="${root}">${t('notFound.home')}</a>
+    <a class="button ghost large" href="${root}docs/">${t('notFound.docs')}</a>
   </div>
 </section>
 `

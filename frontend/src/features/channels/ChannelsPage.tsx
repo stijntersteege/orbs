@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Trans, useTranslation } from 'react-i18next'
 import { channelsApi } from '@/api/endpoints'
 import { keys, useChannelKinds, useChannels, useOrbs } from '@/api/queries'
 import type { Channel, ChannelKind, Orb as OrbModel } from '@/api/types'
@@ -13,18 +14,21 @@ import shared from '../shared.module.css'
 /** Shows how to pair a chat: send the one-time code to the orb in the app. */
 function Pairing({ channel, code }: { channel: Channel; code: string }) {
   const message = channel.kind === 'telegram' ? `/start ${code}` : code
-  const how =
-    channel.kind === 'email' ? 'Mail' : channel.kind === 'matrix' ? 'Invite it to a room and send' : 'Send'
+  const how = channel.kind === 'email' ? 'mail' : channel.kind === 'matrix' ? 'matrix' : 'send'
   return (
     <p className={shared.muted}>
-      {how} <strong>{channel.address}</strong> the message <code className="mono">{message}</code>. The code
-      works once; anyone else who finds the orb gets no answer.
+      <Trans
+        i18nKey={`channels.pair.${how}`}
+        values={{ address: channel.address ?? '', message }}
+        components={{ strong: <strong />, code: <code className="mono" /> }}
+      />
     </p>
   )
 }
 
 /** Orbs in messaging apps: each one its own bot, answering only chats you paired. */
 export function ChannelsPage() {
+  const { t } = useTranslation()
   const channels = useChannels()
   const kinds = useChannelKinds()
   const orbs = useOrbs()
@@ -34,13 +38,13 @@ export function ChannelsPage() {
 
   return (
     <>
-      <PageHeader title="Channels" subtitle="Talk to your orbs in the messaging apps you already use." />
+      <PageHeader title={t('nav.channels.label')} subtitle={t('channels.subtitle')} />
       <div className={shared.stack} style={{ maxWidth: 760 }}>
         <Card>
           {channels.isPending && <Spinner />}
           <ErrorNotice error={channels.error} />
-          {channels.data?.length === 0 && <p className={shared.muted}>No channels yet.</p>}
-          <ul className={shared.list} aria-label="Channels">
+          {channels.data?.length === 0 && <p className={shared.muted}>{t('channels.empty')}</p>}
+          <ul className={shared.list} aria-label={t('nav.channels.label')}>
             {channels.data?.map((c) => (
               <ChannelRow
                 key={c.id}
@@ -87,6 +91,7 @@ function ChannelRow({
   onPairing: (code: string) => void
   onChange: () => void
 }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const newCode = useMutation({
     mutationFn: () => channelsApi.pairingCode(channel.id),
@@ -123,7 +128,7 @@ function ChannelRow({
         />
         <div>
           <Button small variant="ghost" onClick={() => setEditing(false)}>
-            Cancel
+            {t('common.cancel')}
           </Button>
         </div>
       </li>
@@ -134,45 +139,49 @@ function ChannelRow({
       {orb && <Orb size={40} appearance={{ ...orb.appearance, glow: false, floating: false }} />}
       <span className={shared.rowText}>
         <strong>
-          {orb?.name ?? 'Orb'} <Chip>{kind?.displayName ?? channel.kind}</Chip>{' '}
+          {orb?.name ?? t('channels.orb')} <Chip>{kind?.displayName ?? channel.kind}</Chip>{' '}
           <span className="mono">{channel.address}</span>
         </strong>
         {channel.lastError && <span className={shared.error}>{channel.lastError}</span>}
         {pairing && <Pairing channel={channel} code={pairing.code} />}
         {pairing?.note && <span className={shared.muted}>{pairing.note}</span>}
         {avatar.data?.note && <span className={shared.muted}>{avatar.data.note}</span>}
-        {channel.chats.length === 0 && !pairing && <span className={shared.muted}>No chat paired yet.</span>}
+        {channel.chats.length === 0 && !pairing && (
+          <span className={shared.muted}>{t('channels.noChat')}</span>
+        )}
         {channel.chats.map((chat) => (
           <span key={chat.id} className={shared.muted}>
-            Paired with {chat.name || 'a chat'}
+            {t('channels.pairedWith', { name: chat.name || t('channels.aChat') })}
             {chat.conversationId && (
               <>
                 {' · '}
-                <Link to={`/orbs/${channel.orbId}/chat/${chat.conversationId}`}>Open chat</Link>
+                <Link to={`/orbs/${channel.orbId}/chat/${chat.conversationId}`}>
+                  {t('orbs.editor.openChat')}
+                </Link>
               </>
             )}
             {' · '}
             <button type="button" className={shared.linkButton} onClick={() => unpair.mutate(chat.id)}>
-              Unpair
+              {t('channels.unpair')}
             </button>
           </span>
         ))}
         <span className={shared.actions} style={{ marginTop: 8 }}>
           <Button small onClick={() => newCode.mutate()} disabled={newCode.isPending}>
-            Pair a chat
+            {t('channels.pairChat')}
           </Button>
           {kind && (
             <Button small onClick={() => setEditing(true)}>
-              Edit
+              {t('common.edit')}
             </Button>
           )}
           {orb && (
             <>
               <Button small variant="ghost" onClick={() => avatar.mutate()} disabled={avatar.isPending}>
-                Use face as picture
+                {t('channels.useFace')}
               </Button>
               <Button small variant="ghost" onClick={() => void download()}>
-                Download face
+                {t('channels.downloadFace')}
               </Button>
             </>
           )}
@@ -182,7 +191,7 @@ function ChannelRow({
       <Button
         small
         variant="ghost"
-        aria-label={`Disconnect ${channel.address ?? channel.kind}`}
+        aria-label={t('channels.disconnect', { name: channel.address ?? channel.kind })}
         onClick={() => remove.mutate()}
       >
         <Icon name="trash" />
@@ -203,6 +212,7 @@ function ConnectChannel({
   existing?: Channel
   onConnected: (channel: Channel) => void
 }) {
+  const { t } = useTranslation()
   const [orbId, setOrbId] = useState(existing?.orbId ?? orbs[0]!.id)
   const [kindId, setKindId] = useState(existing?.kind ?? kinds[0]!.kind)
   const [values, setValues] = useState<Record<string, string>>(existing?.settings ?? {})
@@ -237,12 +247,12 @@ function ConnectChannel({
     <form
       className={shared.stack}
       onSubmit={submit}
-      aria-label={existing ? `Edit ${kind.displayName} channel` : 'Connect a channel'}
+      aria-label={existing ? t('channels.editLabel', { name: kind.displayName }) : t('channels.connect')}
     >
-      <h2>{existing ? `Edit ${kind.displayName} channel` : 'Connect a channel'}</h2>
+      <h2>{existing ? t('channels.editLabel', { name: kind.displayName }) : t('channels.connect')}</h2>
       <div className={shared.grid2}>
         <SelectField
-          label="Orb"
+          label={t('channels.orb')}
           value={orbId}
           disabled={!!existing}
           onChange={(e) => setOrbId(e.target.value)}
@@ -254,7 +264,7 @@ function ConnectChannel({
           ))}
         </SelectField>
         <SelectField
-          label="App"
+          label={t('tools.app')}
           value={kind.kind}
           disabled={!!existing}
           onChange={(e) => {
@@ -278,7 +288,7 @@ function ConnectChannel({
           autoComplete="off"
           required={field.required && !(existing && field.secret)}
           placeholder={field.placeholder}
-          hint={field.secret && existing ? 'Saved. Leave empty to keep it, or type a new one.' : field.hint}
+          hint={field.secret && existing ? t('tools.secretSaved') : field.hint}
           value={values[field.key] ?? ''}
           onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
         />
@@ -286,7 +296,7 @@ function ConnectChannel({
       <ErrorNotice error={connect.error} />
       <div className={shared.actions}>
         <Button type="submit" variant="primary" disabled={connect.isPending}>
-          {existing ? 'Save changes' : 'Connect'}
+          {existing ? t('common.saveChanges') : t('models.connect')}
         </Button>
       </div>
     </form>
