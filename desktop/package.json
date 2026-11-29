@@ -8,7 +8,7 @@
   "scripts": {
     "prepare-server": "node scripts/prepare-server.mjs",
     "dev": "tauri dev",
-    "build": "tauri build",
+    "build": "tauri build --config src-tauri/unsigned.conf.json",
     "tauri": "tauri"
   },
   "devDependencies": {

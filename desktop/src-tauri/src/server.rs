@@ -37,7 +37,7 @@ pub fn start(app: AppHandle) {
     }
 }
 
-/// Stops the server when the app quits. (If the app crashes instead, the server notices and stops by itself.)
+/// Stops the server when the app quits or before an update is installed. (If the app crashes instead, the server notices and stops by itself.)
 pub fn stop(app: &AppHandle) {
     let Some(state) = app.try_state::<Running>() else {
         return;
@@ -152,7 +152,7 @@ fn launch(app: &AppHandle) -> Result<Url, String> {
     app.manage(Running(Mutex::new(Some(child))));
 
     wait_until_ready(app, port, &log_path)?;
-    crate::set_server_origin(origin.clone());
+    crate::set_server_origin(app, origin.clone());
     Url::parse(&format!("{origin}/api/auth/desktop?token={token}")).map_err(|e| e.to_string())
 }
 

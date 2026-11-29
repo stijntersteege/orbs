@@ -16,6 +16,7 @@ When you run Orbs, **you** decide what happens with the data in it, and it stays
 - **Model providers.** When an orb answers, Orbs sends your message and the context sources you linked to that orb to the model provider you chose, such as OpenAI, OpenRouter or a local model. That provider's own privacy policy applies to what it receives. A model running on your own machine sends nothing elsewhere.
 - **Web page sources.** When you add a web page as context, your Orbs server downloads that page.
 - **Update check.** Once or twice a day, your Orbs server asks GitHub's public releases API whether a newer version is out. The request contains no account, no cookie and nothing about you or your data; GitHub sees your server's IP address, as with any website. Admins turn it off under **Settings > General > Updates** (then Orbs only checks when asked), and `Orbs:Updates:Check=false` stops it entirely.
+- **Installing an update.** When you choose **Install and restart** in the desktop app, it downloads `latest.json` and the new version from GitHub's release downloads. Like the check, that request carries nothing about you; it only happens when you click.
 - **No telemetry.** Orbs doesn't report usage, errors or anything else to me or anyone else.
 
 ## This website

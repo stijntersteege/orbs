@@ -4,13 +4,15 @@
 //! (`desktop/server`, a self-contained .NET build) starts on 127.0.0.1 with its data in this
 //! person's app-data folder. Once it answers, the window signs in with a one-time launch token and
 //! shows Orbs. Links to other sites open in the default browser. Quitting the app stops the server.
+//! A newer release can be installed in place from inside Orbs (see `updater`).
 
 mod server;
+mod updater;
 
 use std::sync::OnceLock;
 
 use tauri::webview::NewWindowResponse;
-use tauri::{Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
 /// The address the server listens on, once it runs. Only this origin may load inside the window.
 static SERVER_ORIGIN: OnceLock<String> = OnceLock::new();
@@ -26,6 +28,8 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![updater::install_update])
         .setup(|app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Orbs")
@@ -68,6 +72,10 @@ fn open_in_browser(url: &Url) -> bool {
     false
 }
 
-pub(crate) fn set_server_origin(origin: String) {
+/// Called once the server answers: from now on its address may load in the window and ask for updates.
+pub(crate) fn set_server_origin(app: &AppHandle, origin: String) {
+    if let Err(problem) = updater::allow_server(app, &origin) {
+        eprintln!("In-place updates are unavailable: {problem}");
+    }
     let _ = SERVER_ORIGIN.set(origin);
 }
