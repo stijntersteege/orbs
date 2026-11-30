@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMedia } from '@/api/queries'
 import styles from './MediaImage.module.css'
@@ -8,13 +8,19 @@ export function MediaImage({ id, alt }: { id: string; alt: string }) {
   const { t } = useTranslation()
   const media = useMedia(id)
   const [large, setLarge] = useState(false)
-  const url = useMemo(() => (media.data ? URL.createObjectURL(media.data) : undefined), [media.data])
-  useEffect(
-    () => () => {
-      if (url) URL.revokeObjectURL(url)
-    },
-    [url],
-  )
+  // Made and released in the same effect, so a picture whose effect runs twice (React's StrictMode, in development)
+  // never ends up pointing at a released address.
+  const [url, setUrl] = useState<string>()
+  useEffect(() => {
+    if (!media.data) return
+    const made = URL.createObjectURL(media.data)
+    // oxlint-disable-next-line react/set-state-in-effect -- the address is an outside resource this effect owns
+    setUrl(made)
+    return () => {
+      URL.revokeObjectURL(made)
+      setUrl(undefined)
+    }
+  }, [media.data])
   useEffect(() => {
     if (!large) return
     const onKey = (e: KeyboardEvent) => {
