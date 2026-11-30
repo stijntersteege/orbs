@@ -106,7 +106,9 @@
   "demo": {
     "banner": "<strong>Live demo.</strong> Voorbeeldgegevens, antwoorden van de Echo-aanbieder, en alles blijft in je browser.",
     "reset": "Demo herstellen",
-    "get": "Orbs downloaden"
+    "get": "Orbs downloaden",
+    "label": "Live demo",
+    "hide": "Demomelding inklappen"
   },
   "timeZone": {
     "label": "Tijdzone",
@@ -433,6 +435,7 @@
     "connecting": "Verbinden…",
     "upload": "Uploaden",
     "empty": "Nog geen context. Voeg een notitie of webpagina toe en je orbs kunnen die in hun antwoorden gebruiken.",
+    "addFirst": "Voeg je eerste bron toe",
     "listLabel": "Verbonden bronnen",
     "characters_one": "{{formatted}} teken",
     "characters_other": "{{formatted}} tekens",
@@ -506,7 +509,7 @@
   },
   "skills": {
     "subtitle": "Routines die elke orb kan volgen. Bewaar de stappen van een goed antwoord vanuit het activiteitenpaneel, schrijf er hier een of importeer een SKILL.md-bestand.",
-    "empty": "Nog geen vaardigheden.",
+    "empty": "Nog geen vaardigheden. Schrijf er hieronder een, importeer een SKILL.md-bestand, of bewaar de stappen van een goed antwoord vanuit het Activiteit-paneel.",
     "import": "Importeren",
     "importHint": "Voeg een SKILL.md-bestand toe. Een vaardigheid met dezelfde naam wordt vervangen.",
     "file": "SKILL.md-bestand",
@@ -529,7 +532,8 @@
     "webhookBody": "Kopieer het nu: het bevat een geheim en wordt niet meer getoond. Doe er een POST naartoe; de inhoud van het verzoek gaat naar de orb.",
     "copy": "Kopiëren",
     "done": "Klaar",
-    "empty": "Nog geen planningen.",
+    "empty": "Nog geen planningen. Maak er hieronder een: kies een orb, zeg wat hij moet doen en wanneer.",
+    "needsOrb": "Nog geen planningen. Een planning laat een orb werken, dus <a>maak eerst een orb</a>.",
     "off": "uit",
     "lastRun": "Laatst uitgevoerd {{when}}",
     "started": "Gestart. Het draait op de achtergrond.",
@@ -604,7 +608,8 @@
     "renameChat": "Chat hernoemen",
     "chatName": "Naam van de chat",
     "options": "Chatopties",
-    "deleteChat": "Chat verwijderen"
+    "deleteChat": "Chat verwijderen",
+    "startFirst": "Begin een chat met {{name}}"
   },
   "memory": {
     "title": "Geheugen",
@@ -654,7 +659,17 @@
     "empty": "Als {{name}} antwoordt, zie je hier wat hij heeft gelezen, welke tools hij gebruikte en welk model het antwoord schreef.",
     "canRead": "Mag lezen",
     "nothing": "Nog niets.",
-    "choose": "Kies wat {{name}} mag lezen"
+    "choose": "Kies wat {{name}} mag lezen",
+    "preview": {
+      "model": "Antwoordt met",
+      "reads": "Leest",
+      "readsNothing": "Nog niets, alleen het model",
+      "readsCount_one": "{{count}} bron, {{ready}} klaar",
+      "readsCount_other": "{{count}} bronnen, {{ready}} klaar",
+      "tools": "Tools die hij mag gebruiken",
+      "noTools": "Geen",
+      "toolsMore": "{{tools}} en nog {{count}}"
+    }
   },
   "approval": {
     "label": "{{name}} wil {{tool}} gebruiken",
@@ -717,10 +732,29 @@
     "noModel": "Orbs draait op het model dat jij kiest. <a>Verbind een model</a> om te beginnen: OpenRouter, OpenAI, een lokale Ollama of een ander compatibel endpoint.",
     "loadingEarlier": "Laden…",
     "loadEarlier": "Eerdere berichten laden",
-    "usingTool": "Gebruikt {{tool}}…",
     "thinking": "Denkt na…",
     "sendFailed": "Versturen mislukt.",
-    "loadFailed": "Laden mislukt."
+    "loadFailed": "Laden mislukt.",
+    "status": {
+      "reading": "{{name}} leest {{source}}",
+      "tool": "{{name}} gebruikt {{tool}}",
+      "writing": "{{name}} schrijft"
+    },
+    "live": {
+      "working": "{{name}} werkt aan een antwoord",
+      "waiting": "{{name}} wacht op je toestemming",
+      "replied": "{{name}} antwoordde: {{text}}"
+    },
+    "starters": {
+      "label": "Ideeën om {{name}} te vragen",
+      "summarize": "Vat {{name}} samen",
+      "standsOut": "Wat valt op in {{name}}?",
+      "questions": "Welke vragen kun je beantwoorden uit {{name}}?",
+      "purpose": "{{description}}: waar beginnen we?",
+      "help": "Waarmee kun je me helpen?",
+      "idea": "Geef me één idee om vandaag te proberen",
+      "explain": "Leg me iets lastigs simpel uit"
+    }
   },
   "updates": {
     "title": "Updates",

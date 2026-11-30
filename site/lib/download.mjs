@@ -27,13 +27,15 @@ export function brandIcon(name, size = 20) {
 
 /**
  * The download buttons and the line with the other versions.
- * `buttonClass` styles the main buttons; `details` adds the small line under each button label.
+ * `buttonClass` styles the main buttons; `details` adds the small line under each button label;
+ * `extra` is more markup for the row of buttons (the landing page's demo button).
  */
 export function downloadButtons({
   t = translator('en'),
   buttonClass = 'button primary large',
   details = true,
   align = 'start',
+  extra = '',
 } = {}) {
   const button = (os, logo, label, detail, href) =>
     `<a class="${buttonClass} dl-button" data-os="${os}" href="${href}">${brandIcon(logo, 22)}<span class="dl-label"><strong>${label}</strong>${details ? `<small>${detail}</small>` : ''}</span></a>`
@@ -44,7 +46,7 @@ export function downloadButtons({
   return `<div class="dl dl-${align}" data-download>
   <div class="dl-buttons">
     ${button('windows', 'windows', t('download.windows'), t('download.windowsDetail'), DOWNLOADS.windows)}
-    ${button('mac', 'apple', t('download.mac'), t('download.macDetail'), DOWNLOADS.mac)}
+    ${button('mac', 'apple', t('download.mac'), t('download.macDetail'), DOWNLOADS.mac)}${extra}
   </div>
   <p class="dl-other">
     <span data-show="windows">${alsoMac}</span>

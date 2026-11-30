@@ -59,4 +59,26 @@
   })
   lightQuery.addEventListener('change', render)
   render()
+
+  // Mobile menu: a button that opens the main navigation as a panel under the header.
+  const header = document.querySelector('[data-header]')
+  const toggle = header?.querySelector('[data-nav-toggle]')
+  if (header && toggle) {
+    const setOpen = (open, { focus = false } = {}) => {
+      header.classList.toggle('is-open', open)
+      toggle.setAttribute('aria-expanded', String(open))
+      if (open) header.querySelector('.main-nav a')?.focus()
+      else if (focus) toggle.focus()
+    }
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'))
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && header.classList.contains('is-open')) setOpen(false, { focus: true })
+    })
+    document.addEventListener('click', (event) => {
+      if (!header.classList.contains('is-open')) return
+      if (!header.contains(event.target) || event.target.closest('.main-nav a')) setOpen(false)
+    })
+    // Closes when the screen grows past the phone layout, so the desktop links never stay in the panel state.
+    matchMedia('(min-width: 861px)').addEventListener('change', (event) => event.matches && setOpen(false))
+  }
 })()

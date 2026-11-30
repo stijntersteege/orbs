@@ -106,7 +106,9 @@
   "demo": {
     "banner": "<strong>Live-Demo.</strong> Beispieldaten, Antworten vom Echo-Anbieter, und alles bleibt in deinem Browser.",
     "reset": "Demo zurücksetzen",
-    "get": "Orbs holen"
+    "get": "Orbs holen",
+    "label": "Live-Demo",
+    "hide": "Demo-Hinweis einklappen"
   },
   "timeZone": {
     "label": "Zeitzone",
@@ -433,6 +435,7 @@
     "connecting": "Wird verbunden…",
     "upload": "Hochladen",
     "empty": "Noch kein Kontext. Füge eine Notiz oder Webseite hinzu, und deine Orbs können sie in Antworten nutzen.",
+    "addFirst": "Erste Quelle hinzufügen",
     "listLabel": "Verbundene Quellen",
     "characters_one": "{{formatted}} Zeichen",
     "characters_other": "{{formatted}} Zeichen",
@@ -506,7 +509,7 @@
   },
   "skills": {
     "subtitle": "Abläufe, denen jeder Orb folgen kann. Speichere die Schritte einer guten Antwort aus dem Aktivitätsbereich, schreibe hier einen oder importiere eine SKILL.md-Datei.",
-    "empty": "Noch keine Fähigkeiten.",
+    "empty": "Noch keine Fähigkeiten. Schreib unten eine, importiere eine SKILL.md-Datei oder speichere die Schritte einer guten Antwort im Aktivitäts-Panel.",
     "import": "Importieren",
     "importHint": "Füge eine SKILL.md-Datei hinzu. Eine Fähigkeit mit demselben Namen wird ersetzt.",
     "file": "SKILL.md-Datei",
@@ -529,7 +532,8 @@
     "webhookBody": "Kopiere sie jetzt: Sie enthält ein Geheimnis und wird nicht noch einmal angezeigt. Sende einen POST an sie; der Inhalt der Anfrage geht an den Orb.",
     "copy": "Kopieren",
     "done": "Fertig",
-    "empty": "Noch keine Zeitpläne.",
+    "empty": "Noch keine Zeitpläne. Leg unten einen an: wähle einen Orb und sag, was er wann tun soll.",
+    "needsOrb": "Noch keine Zeitpläne. Ein Zeitplan lässt einen Orb arbeiten, also <a>erstelle zuerst einen Orb</a>.",
     "off": "aus",
     "lastRun": "Zuletzt gelaufen {{when}}",
     "started": "Gestartet. Es läuft im Hintergrund.",
@@ -604,7 +608,8 @@
     "renameChat": "Chat umbenennen",
     "chatName": "Name des Chats",
     "options": "Chat-Optionen",
-    "deleteChat": "Chat löschen"
+    "deleteChat": "Chat löschen",
+    "startFirst": "Chat mit {{name}} starten"
   },
   "memory": {
     "title": "Gedächtnis",
@@ -654,7 +659,17 @@
     "empty": "Wenn {{name}} antwortet, siehst du hier, was er gelesen hat, welche Werkzeuge er genutzt hat und welches Modell die Antwort geschrieben hat.",
     "canRead": "Darf lesen",
     "nothing": "Noch nichts.",
-    "choose": "Wähle, was {{name}} lesen darf"
+    "choose": "Wähle, was {{name}} lesen darf",
+    "preview": {
+      "model": "Antwortet mit",
+      "reads": "Liest",
+      "readsNothing": "Noch nichts, nur das Modell",
+      "readsCount_one": "{{count}} Quelle, {{ready}} bereit",
+      "readsCount_other": "{{count}} Quellen, {{ready}} bereit",
+      "tools": "Werkzeuge, die er nutzen darf",
+      "noTools": "Keine",
+      "toolsMore": "{{tools}} und {{count}} weitere"
+    }
   },
   "approval": {
     "label": "{{name}} möchte {{tool}} nutzen",
@@ -717,10 +732,29 @@
     "noModel": "Orbs läuft mit dem Modell deiner Wahl. <a>Verbinde ein Modell</a>, um zu starten: OpenRouter, OpenAI, ein lokales Ollama oder ein anderer kompatibler Endpunkt.",
     "loadingEarlier": "Wird geladen…",
     "loadEarlier": "Frühere Nachrichten laden",
-    "usingTool": "Nutzt {{tool}}…",
     "thinking": "Denkt nach…",
     "sendFailed": "Senden fehlgeschlagen.",
-    "loadFailed": "Laden fehlgeschlagen."
+    "loadFailed": "Laden fehlgeschlagen.",
+    "status": {
+      "reading": "{{name}} liest {{source}}",
+      "tool": "{{name}} nutzt {{tool}}",
+      "writing": "{{name}} schreibt"
+    },
+    "live": {
+      "working": "{{name}} arbeitet an einer Antwort",
+      "waiting": "{{name}} wartet auf deine Freigabe",
+      "replied": "{{name}} hat geantwortet: {{text}}"
+    },
+    "starters": {
+      "label": "Ideen für Fragen an {{name}}",
+      "summarize": "Fasse {{name}} zusammen",
+      "standsOut": "Was fällt in {{name}} auf?",
+      "questions": "Welche Fragen kannst du anhand von {{name}} beantworten?",
+      "purpose": "{{description}}: Wo fangen wir an?",
+      "help": "Wobei kannst du mir helfen?",
+      "idea": "Gib mir eine Idee für heute",
+      "explain": "Erklär mir etwas Kniffliges ganz einfach"
+    }
   },
   "updates": {
     "title": "Updates",

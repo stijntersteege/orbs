@@ -17,7 +17,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(11, 10, 18, 0.55);
+  background: var(--scrim);
   backdrop-filter: blur(3px);
 }
 
@@ -91,9 +91,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 40px;
+  min-height: var(--hit);
   padding: 0 var(--space-3);
-  border-radius: 10px;
+  border-radius: var(--radius-item);
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
@@ -124,12 +124,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--hit);
+  height: var(--hit);
   margin: var(--space-3) var(--space-3) 0 0;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-item);
   background: var(--bg);
   color: var(--text);
 }
@@ -165,7 +165,7 @@
   .navHead {
     display: flex;
     align-items: center;
-    min-height: 40px;
+    min-height: var(--hit);
     padding: 0 56px var(--space-2) var(--space-2);
   }
 
