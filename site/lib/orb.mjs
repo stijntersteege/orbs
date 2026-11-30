@@ -66,9 +66,49 @@ const FRONT = {
   none: () => '',
 }
 
+/** Every choice for each part, in the app's order (frontend/src/api/types.ts). */
+export const OPTIONS = {
+  color: Object.keys(PALETTE),
+  shape: Object.keys(BODY),
+  eyes: Object.keys(EYES),
+  mouth: Object.keys(MOUTH),
+  accessory: ['none', 'antenna', 'halo', 'sprout', 'ring', 'headphones', 'crown'],
+}
+
+/**
+ * The orb's drawing alone: an <svg> with a 120×120 view box. `attrs` places it, for example inside another SVG.
+ */
+export function orbSvg({
+  color = 'plasma',
+  shape = 'circle',
+  eyes = 'happy',
+  mouth = 'smile',
+  accessory = 'antenna',
+  blush = true,
+  attrs = 'aria-hidden="true"',
+} = {}) {
+  const { tint, highlight, face } = PALETTE[color]
+  const blushes = blush
+    ? '<ellipse cx="38" cy="74" rx="6" ry="3.5" fill="#FF7AC6" opacity="0.6"/><ellipse cx="82" cy="74" rx="6" ry="3.5" fill="#FF7AC6" opacity="0.6"/>'
+    : ''
+  return (
+    `<svg viewBox="0 0 120 120" ${attrs}>` +
+    (BACK[accessory]?.(highlight) ?? '') +
+    BODY[shape](tint) +
+    `<ellipse cx="45" cy="47" rx="11" ry="6.5" transform="rotate(-32 45 47)" fill="${highlight}" opacity="0.95"/>` +
+    '<circle cx="36" cy="58" r="2.6" fill="#FFFFFF" opacity="0.85"/>' +
+    blushes +
+    EYES[eyes](face, highlight) +
+    MOUTH[mouth](face) +
+    FRONT[accessory](highlight) +
+    '</svg>'
+  )
+}
+
 /**
  * Renders one orb. Options match the app's appearance fields:
  * color, shape, eyes, mouth, accessory, blush, glow, floating, plus size (px) and an optional label.
+ * This module also runs in the browser (the face builder on the landing page), so it imports nothing.
  */
 export function orb({
   color = 'plasma',
@@ -83,25 +123,14 @@ export function orb({
   label,
   className = '',
 } = {}) {
-  const { tint, highlight, face } = PALETTE[color]
+  const { tint } = PALETTE[color]
   const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'
-  const blushes = blush
-    ? '<ellipse cx="38" cy="74" rx="6" ry="3.5" fill="#FF7AC6" opacity="0.6"/><ellipse cx="82" cy="74" rx="6" ry="3.5" fill="#FF7AC6" opacity="0.6"/>'
-    : ''
   const blur = Math.max(4, Math.round(size / 7))
   const glowSpan = glow ? `<span class="orb-glow" style="background:${tint};filter:blur(${blur}px)"></span>` : ''
   return (
     `<span class="orb${floating ? ' orb-float' : ''}${className ? ` ${className}` : ''}" style="width:${size}px;height:${size}px" ${a11y}>` +
     glowSpan +
-    '<svg viewBox="0 0 120 120" aria-hidden="true">' +
-    (BACK[accessory]?.(highlight) ?? '') +
-    BODY[shape](tint) +
-    `<ellipse cx="45" cy="47" rx="11" ry="6.5" transform="rotate(-32 45 47)" fill="${highlight}" opacity="0.95"/>` +
-    '<circle cx="36" cy="58" r="2.6" fill="#FFFFFF" opacity="0.85"/>' +
-    blushes +
-    EYES[eyes](face, highlight) +
-    MOUTH[mouth](face) +
-    FRONT[accessory](highlight) +
-    '</svg></span>'
+    orbSvg({ color, shape, eyes, mouth, accessory, blush }) +
+    '</span>'
   )
 }
