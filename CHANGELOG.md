@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **Clearer website.** Plainer wording that anyone can follow, a simpler menu (Features, Models, Privacy, Docs and Changelog) and a link to the latest release at the top of the home page.
 - **Next steps in empty places.** Empty chats, context, skills and schedules tell you what to do next.
 - The live demo notice can be folded away.
 - Orbs glow more cheaply, so a long list of orbs stays smooth on phones and older computers.
