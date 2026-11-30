@@ -28,6 +28,7 @@
 
   /* Shape: soft but quiet. Buttons and inputs 12, cards 20, chips pill. */
   --radius-sm: 8px;
+  --radius-item: 10px;
   --radius-button: 12px;
   --radius-input: 12px;
   --radius-md: 14px;
@@ -51,6 +52,15 @@
   --dur-pop: 240ms;
   --dur-settle: 160ms;
   --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--plasma);
+
+  /* Fixed colors that read the same in both themes. */
+  --on-accent: #ffffff;
+  --scrim: rgba(11, 10, 18, 0.55);
+  --scrim-soft: rgba(11, 10, 18, 0.45);
+  --lift: 0 1px 2px rgba(20, 18, 31, 0.1);
+
+  /* Minimum touch target; small icon buttons grow an invisible hit area to this size. */
+  --hit: 44px;
 }
 
 :root,
@@ -66,7 +76,7 @@
   --line: #262338;
   --line2: #1e1b2d;
   --muted: #9d99b4;
-  --faint: #75718c;
+  --faint: #8a86a2;
   --text: #f5f4fa;
   --accent-text: #b9a6ff;
   --ok: #2ee59d;
@@ -99,7 +109,7 @@
   --line: #eceaf2;
   --line2: #f1eff5;
   --muted: #67647c;
-  --faint: #8a879d;
+  --faint: #6e6b83;
   --text: #14121f;
   --accent-text: #5b2ee0;
   --ok: #0b7a50;
