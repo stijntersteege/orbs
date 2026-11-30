@@ -189,6 +189,15 @@ function MessageActions({
 }
 
 /**
+ * Whether the chat keeps following a growing reply after a scroll: reaching the bottom follows again, and moving
+ * up stops. Text that grows below you leaves `top` where it was, so it never counts as scrolling up.
+ */
+export function keepsFollowing(following: boolean, atEnd: boolean, top: number, lastTop: number): boolean {
+  if (atEnd) return true
+  return top < lastTop - 1 ? false : following
+}
+
+/**
  * The home screen: one conversation, a model picker on top and a message box.
  * The chat belongs to an orb (its face, context and instructions); the model can be switched any time.
  */
@@ -250,18 +259,26 @@ export function ChatPage() {
     if (orb && orb.id !== settings.lastOrbId) update({ lastOrbId: orb.id })
   }, [orb, settings.lastOrbId, update])
 
+  // Where the page was last scrolled to, so only moving up counts as leaving the bottom.
+  const lastTop = useRef(0)
   const scrollToEnd = useCallback(() => {
     const page = pageRef.current
-    if (page) page.scrollTop = page.scrollHeight
+    if (!page) return
+    page.scrollTop = page.scrollHeight
+    lastTop.current = page.scrollTop
   }, [])
 
-  /** Where you are: near the bottom keeps following the reply, anywhere else leaves you be. */
+  /**
+   * Where you are: reaching the bottom follows the reply again, and moving up leaves you be. Text that grows
+   * below you is not you scrolling, even when a big piece arrives at once (catching up on a running reply).
+   */
   const onPageScroll = () => {
     const page = pageRef.current
     if (!page) return
     const atEnd = page.scrollHeight - page.scrollTop - page.clientHeight < 32
-    pinned.current = atEnd
-    setScrolledUpIn(atEnd ? null : (conversationId ?? ''))
+    pinned.current = keepsFollowing(pinned.current, atEnd, page.scrollTop, lastTop.current)
+    lastTop.current = page.scrollTop
+    setScrolledUpIn(pinned.current ? null : (conversationId ?? ''))
   }
 
   // Scrolling up (wheel or keys) stops following at once, even while the reply keeps growing.

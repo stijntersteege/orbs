@@ -30,7 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- **Scrolling while an orb answers.** You can scroll up and read while a reply is still being written; the chat only follows new text while you are at the bottom, and **Jump to latest** brings you back.
+- **Scrolling while an orb answers.** You can scroll up and read while a reply is still being written; the chat only follows new text while you are at the bottom, and **Jump to latest** brings you back. Opening a chat whose orb is still writing, or a reply that arrives in big pieces, keeps following it.
 
 ## [1.2.0] - 2026-11-29
 

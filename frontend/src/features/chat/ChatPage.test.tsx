@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import type { Orb, Provider } from '@/api/types'
 import { DEFAULT_APPEARANCE } from '@/api/types'
 import { mockApi, renderRoute } from '@/test/render'
-import { ChatPage } from './ChatPage'
+import { ChatPage, keepsFollowing } from './ChatPage'
 
 const pip: Orb = {
   id: 'o1',
@@ -244,5 +244,21 @@ describe('ChatPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remove menu.md' }))
     expect(screen.queryByRole('list', { name: 'Files to send' })).not.toBeInTheDocument()
+  })
+})
+
+describe('keepsFollowing', () => {
+  it('stops following when you scroll up, and follows again at the bottom', () => {
+    expect(keepsFollowing(true, false, 400, 900)).toBe(false)
+    expect(keepsFollowing(false, true, 1200, 400)).toBe(true)
+  })
+
+  it('keeps following when a big piece of the reply arrives at once', () => {
+    // The page grew by far more than the bottom margin, but you did not move.
+    expect(keepsFollowing(true, false, 900, 900)).toBe(true)
+  })
+
+  it('stays put when you are reading higher up and the reply grows', () => {
+    expect(keepsFollowing(false, false, 400, 400)).toBe(false)
   })
 })
