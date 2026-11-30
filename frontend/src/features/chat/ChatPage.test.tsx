@@ -81,6 +81,31 @@ describe('ChatPage', () => {
     expect(links[0]).toHaveAttribute('href', '/models')
   })
 
+  it('offers starter prompts made from what the orb reads', async () => {
+    mockApi({
+      'GET /api/orbs': [{ ...pip, contextSourceIds: ['s1'] }],
+      'GET /api/providers': [],
+      'GET /api/context-sources': [
+        {
+          id: 's1',
+          name: 'Roadmap',
+          kind: 'text',
+          status: 'ready',
+          location: '',
+          input: '',
+          contentLength: 10,
+        },
+      ],
+    })
+
+    renderRoute(routes, '/orbs/o1/chat')
+
+    const ideas = await screen.findByRole('list', { name: 'Ideas to ask Pip' })
+    // Without a model nothing can be sent yet, so the idea goes into the message box.
+    await userEvent.click(within(ideas).getByRole('button', { name: 'Summarize Roadmap' }))
+    expect(screen.getByLabelText('Message Pip')).toHaveValue('Summarize Roadmap')
+  })
+
   it('shows an activity panel with what the orb can read', async () => {
     mockApi({
       'GET /api/orbs': [{ ...pip, contextSourceIds: ['s1'] }],
