@@ -5,6 +5,8 @@ import { orb } from './orb.mjs'
 export const REPO = 'https://github.com/stijntersteege/orbs'
 export const BRANCH = 'main'
 export const EMAIL = 'mail@stijntersteege.com'
+/** Public address of the website; CI passes the one GitHub Pages reports (SITE_URL). Ends with "/". */
+export const SITE_URL = (process.env.SITE_URL || 'https://stijntersteege.github.io/orbs/').replace(/\/?$/, '/')
 
 export function escapeHtml(text) {
   return String(text)
@@ -66,16 +68,18 @@ function header(ctx) {
     const active = current && current !== 'home' && href.startsWith(current) ? ' aria-current="page"' : ''
     return `<a href="${target}"${active}>${t(key)}</a>`
   }).join('')
-  return `<a class="announce" href="${home}get/">${t('chrome.announce')}</a>
-<header class="site-header">
+  // On small screens the header download makes way for the menu, which then carries the download and the demo.
+  const extras = `<a class="nav-extra" href="${home}get/">${t('chrome.download')}</a><a class="nav-extra" href="${root}demo/">${t('chrome.footer.liveDemo')}</a>`
+  return `<header class="site-header" data-header>
   <div class="header-inner">
     <a class="brand" href="${home}">${orb({ eyes: 'dots', accessory: 'none', blush: false, glow: false, size: 30 })}<span>orbs</span></a>
-    <nav class="main-nav" aria-label="${escapeHtml(t('chrome.nav.label'))}">${links}</nav>
+    <nav id="main-nav" class="main-nav" aria-label="${escapeHtml(t('chrome.nav.label'))}">${links}${extras}</nav>
     <div class="header-actions">
       ${languageMenu(ctx)}
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="${escapeHtml(t('chrome.themeToggle'))}" data-label-light="${escapeHtml(t('chrome.toLight'))}" data-label-dark="${escapeHtml(t('chrome.toDark'))}">${icon('sun', 18).replace('class="icon"', 'class="icon icon-sun"')}${icon('moon', 18).replace('class="icon"', 'class="icon icon-moon"')}</button>
       <a class="v2-btn v2-btn-small v2-btn-quiet ghost" href="${REPO}">${icon('star', 15)}${t('chrome.star')}</a>
-      <a class="v2-btn v2-btn-small v2-btn-solid" href="${home}get/">${icon('download', 15)}${t('chrome.download')}</a>
+      <a class="v2-btn v2-btn-small v2-btn-solid header-download" href="${home}get/">${icon('download', 15)}${t('chrome.download')}</a>
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav" aria-label="${escapeHtml(t('chrome.menu'))}">${icon('menu', 20)}</button>
     </div>
   </div>
 </header>`
@@ -143,10 +147,11 @@ export function policyNav(root, active) {
 /**
  * A whole HTML document. `current` marks the active main-nav item ('home', 'docs/', ...).
  * `lang` is the page's language. `page` is its path inside a language ('', 'get/', ...) when the page exists in
- * every language; it is left out for pages that are English only (docs, changelog, policies).
- * `siteUrl`, when known, makes the links between the language versions absolute, as search engines expect.
+ * every language; it is left out for pages that are English only (docs, changelog, policies), which pass their
+ * site path as `path` instead. `siteUrl` is the public address of the site, for the canonical link, the links
+ * between the language versions and the social preview image. `scripts` are extra module scripts for the page.
  */
-export function layout({ title, description, body, root, current, mermaid = false, lang = 'en', page, siteUrl = '' }) {
+export function layout({ title, description, body, root, current, mermaid = false, lang = 'en', page, path, siteUrl = SITE_URL, scripts = [] }) {
   const t = translator(lang)
   const ctx = { root, home: `${root}${prefixOf(lang)}`, current, t, lang, page }
   const base = siteUrl || root
@@ -156,6 +161,13 @@ export function layout({ title, description, body, root, current, mermaid = fals
       : [...LANGUAGES.map(({ code }) => [code, `${base}${prefixOf(code)}${page}`]), ['x-default', `${base}${page}`]]
           .map(([code, href]) => `\n    <link rel="alternate" hreflang="${code}" href="${href}" />`)
           .join('')
+  const own = page === undefined ? path : `${prefixOf(lang)}${page}`
+  const canonical = own === undefined ? '' : `${siteUrl}${own}`
+  const canonicalTags = canonical
+    ? `\n    <link rel="canonical" href="${canonical}" />\n    <meta property="og:url" content="${canonical}" />`
+    : ''
+  const image = `${siteUrl}og.png`
+  const imageAlt = escapeHtml(t('meta.imageAlt'))
   const ogLocale = LANGUAGES.find((l) => l.code === lang)?.locale ?? 'en_US'
   // Diagrams render in the current theme and re-render when the switch changes it.
   const mermaidScript = mermaid
@@ -189,8 +201,19 @@ export function layout({ title, description, body, root, current, mermaid = fals
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="${ogLocale}" />${alternates}
+    <meta property="og:site_name" content="Orbs" />
+    <meta property="og:locale" content="${ogLocale}" />
+    <meta property="og:image" content="${image}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${imageAlt}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(title)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${image}" />
+    <meta name="twitter:image:alt" content="${imageAlt}" />${canonicalTags}${alternates}
     <script>
+      document.documentElement.classList.add('js')
       // Apply a stored light/dark choice before the page paints (shared with the live demo).
       try {
         const settings = JSON.parse(localStorage.getItem('orbs.settings.v1') || '{}')
@@ -204,6 +227,7 @@ export function layout({ title, description, body, root, current, mermaid = fals
       } catch {}
     </script>
     <link rel="icon" type="image/svg+xml" href="${root}favicon.svg" />
+    <link rel="preload" href="${root}fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="${root}style.css" />
     <title>${escapeHtml(title)}</title>
   </head>
@@ -215,7 +239,7 @@ ${body}
     </main>
     ${footer(ctx)}
     <script src="${root}theme.js" defer></script>
-    <script src="${root}download.js" defer></script>
+    <script src="${root}download.js" defer></script>${scripts.map((src) => `\n    <script type="module" src="${root}${src}"></script>`).join('')}
     ${mermaidScript}
   </body>
 </html>

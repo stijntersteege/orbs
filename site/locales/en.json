@@ -6,11 +6,12 @@
     "getDescription": "Download Orbs for free on your Windows PC or Mac. Install it like any other app and chat with your first orb in minutes.",
     "openSourceTitle": "Open source · Orbs",
     "openSourceDescription": "Orbs is MIT licensed. What that means, and how to help.",
-    "notFoundTitle": "Not found · Orbs"
+    "notFoundTitle": "Not found · Orbs",
+    "imageAlt": "Five orbs with different faces, colours and hats on a dark background"
   },
   "chrome": {
     "skip": "Skip to content",
-    "announce": "New: Orbs for Windows and Mac. <span>Download it free →</span>",
+    "menu": "Menu",
     "nav": {
       "label": "Main",
       "ideas": "Ideas",
@@ -56,9 +57,11 @@
     "other": "Orbs is an app for Windows and Mac computers. Open this page on your computer to download it."
   },
   "home": {
-    "title": "Your own AI helpers, right on your computer",
-    "lead": "Orbs are friendly AI assistants that know your notes, documents and favourite websites. Give each one a job and a face of its own. Free, private and yours to keep.",
-    "fine": "Free · Windows and Mac · Your data stays with you · <a href=\"{{demo}}\">Try it in your browser</a>",
+    "tagline": "Little orbs. Big context.",
+    "title": "Private AI helpers that know your stuff",
+    "lead": "Orbs are friendly AI assistants that live on your own computer or server and know your notes, documents and favourite websites. Give each one a job and a face of its own. Free, open source and yours to keep.",
+    "demo": "Try it in your browser",
+    "fine": "Free · Open source · Windows, Mac or your own server",
     "app": {
       "label": "The Orbs app: a list of orbs, a chat with Pip and what Pip read to answer",
       "yourOrbs": "Your orbs",
@@ -118,7 +121,21 @@
     "faces": {
       "eyebrow": "03 · Any face",
       "title": "Make it unmistakably yours",
-      "body": "Pick a shape, eyes, a mouth, a hat and a colour. Tell your work orb from your kitchen orb at a glance."
+      "body": "Pick a shape, eyes, a mouth, a hat and a colour. Tell your work orb from your kitchen orb at a glance. Go on, try it.",
+      "builder": {
+        "title": "Build an orb",
+        "preview": "Your orb",
+        "preset": "Start from this orb",
+        "shuffle": "Surprise me",
+        "try": "Like it? <a href=\"{{demo}}\">Give it a job in the demo</a>.",
+        "parts": {
+          "color": { "label": "Colour", "options": { "plasma": "Plasma", "ocean": "Ocean", "sky": "Sky", "mint": "Mint", "sun": "Sun", "coral": "Coral", "bubblegum": "Bubblegum" } },
+          "shape": { "label": "Shape", "options": { "circle": "Round", "blob": "Blob", "squircle": "Squircle", "drop": "Drop" } },
+          "eyes": { "label": "Eyes", "options": { "dots": "Dots", "happy": "Happy", "wide": "Wide", "sleepy": "Sleepy", "wink": "Wink", "visor": "Visor" } },
+          "mouth": { "label": "Mouth", "options": { "smile": "Smile", "open": "Oh", "flat": "Flat", "grin": "Grin", "none": "None" } },
+          "accessory": { "label": "Hat", "options": { "none": "None", "antenna": "Antenna", "halo": "Halo", "sprout": "Sprout", "ring": "Ring", "headphones": "Headphones", "crown": "Crown" } }
+        }
+      }
     },
     "features": {
       "eyebrow": "04 · Does things",
@@ -133,7 +150,29 @@
         ["Team up", "Mention another orb with @ and let them answer together."],
         ["Routines", "Teach a routine once, and every orb can follow it."],
         ["Private by design", "No account with us, no ads, no tracking. Your orbs live on your computer."]
-      ]
+      ],
+      "ask": {
+        "who": "Pip wants to use a tool",
+        "tool": "Home Assistant · ask first",
+        "action": "Switch on the living room lights?",
+        "allow": "Allow",
+        "deny": "Not now"
+      }
+    },
+    "privacy": {
+      "eyebrow": "05 · Where your data lives",
+      "title": "Your stuff stays home",
+      "body": "Orbs keeps everything on the computer or server you run it on. When an orb answers, only your message and what that orb may read go out, straight to the AI service you picked. Nothing ever comes to us.",
+      "homeTitle": "Your computer or server",
+      "homeItems": ["Your orbs and chats", "Notes, files and websites you add", "Memories and settings", "API keys, encrypted"],
+      "flow": "Your question and what the orb may read",
+      "aiTitle": "The AI service you picked",
+      "aiText": "Such as OpenAI, Anthropic or Google, through your own account. Their privacy policy applies to what they receive.",
+      "localTitle": "Or AI on your own computer",
+      "localText": "With Ollama or LM Studio, nothing leaves your machine at all.",
+      "usTitle": "Us",
+      "usText": "No account, no telemetry, no analytics. We never see your data.",
+      "note": "Orbs also downloads the web pages you add, and asks GitHub now and then whether there is a new version (without anything about you; you can switch that off). The details are in the <a href=\"{{privacy}}\">privacy statement</a>."
     },
     "platforms": {
       "computerKicker": "On your computer",

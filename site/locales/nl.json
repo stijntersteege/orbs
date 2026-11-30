@@ -6,11 +6,12 @@
     "getDescription": "Download Orbs gratis op je Windows-pc of Mac. Installeer het zoals elke andere app en chat binnen een paar minuten met je eerste orb.",
     "openSourceTitle": "Open source · Orbs",
     "openSourceDescription": "Orbs valt onder de MIT-licentie. Wat dat betekent, en hoe je kunt helpen.",
-    "notFoundTitle": "Niet gevonden · Orbs"
+    "notFoundTitle": "Niet gevonden · Orbs",
+    "imageAlt": "Vijf orbs met verschillende gezichten, kleuren en hoedjes op een donkere achtergrond"
   },
   "chrome": {
     "skip": "Naar de inhoud",
-    "announce": "Nieuw: Orbs voor Windows en Mac. <span>Gratis downloaden →</span>",
+    "menu": "Menu",
     "nav": {
       "label": "Hoofdmenu",
       "ideas": "Ideeën",
@@ -56,9 +57,11 @@
     "other": "Orbs is een app voor Windows- en Mac-computers. Open deze pagina op je computer om hem te downloaden."
   },
   "home": {
-    "title": "Je eigen AI-hulpjes, gewoon op je computer",
-    "lead": "Orbs zijn vriendelijke AI-assistenten die je notities, documenten en favoriete websites kennen. Geef elke orb een eigen taak en een eigen gezicht. Gratis, privé en helemaal van jou.",
-    "fine": "Gratis · Windows en Mac · Je gegevens blijven bij jou · <a href=\"{{demo}}\">Probeer het in je browser</a>",
+    "tagline": "Kleine orbs. Grote context.",
+    "title": "Privé AI-hulpjes die je spullen kennen",
+    "lead": "Orbs zijn vriendelijke AI-assistenten die op je eigen computer of server wonen en je notities, documenten en favoriete websites kennen. Geef elke orb een eigen taak en een eigen gezicht. Gratis, open source en helemaal van jou.",
+    "demo": "Probeer het in je browser",
+    "fine": "Gratis · Open source · Windows, Mac of je eigen server",
     "app": {
       "label": "De Orbs-app: een lijst met orbs, een chat met Pip en wat Pip las om te antwoorden",
       "yourOrbs": "Jouw orbs",
@@ -118,7 +121,21 @@
     "faces": {
       "eyebrow": "03 · Elk gezicht",
       "title": "Maak hem onmiskenbaar van jou",
-      "body": "Kies een vorm, ogen, een mond, een hoedje en een kleur. Zo zie je in één oogopslag wat je werk-orb is en wat je keuken-orb."
+      "body": "Kies een vorm, ogen, een mond, een hoedje en een kleur. Zo zie je in één oogopslag wat je werk-orb is en wat je keuken-orb. Probeer het maar.",
+      "builder": {
+        "title": "Bouw een orb",
+        "preview": "Jouw orb",
+        "preset": "Begin met deze orb",
+        "shuffle": "Verras me",
+        "try": "Leuk? <a href=\"{{demo}}\">Geef hem een taak in de demo</a>.",
+        "parts": {
+          "color": { "label": "Kleur", "options": { "plasma": "Plasma", "ocean": "Oceaan", "sky": "Lucht", "mint": "Mint", "sun": "Zon", "coral": "Koraal", "bubblegum": "Kauwgom" } },
+          "shape": { "label": "Vorm", "options": { "circle": "Rond", "blob": "Klodder", "squircle": "Blokje", "drop": "Druppel" } },
+          "eyes": { "label": "Ogen", "options": { "dots": "Puntjes", "happy": "Blij", "wide": "Groot", "sleepy": "Slaperig", "wink": "Knipoog", "visor": "Vizier" } },
+          "mouth": { "label": "Mond", "options": { "smile": "Lach", "open": "O", "flat": "Recht", "grin": "Grijns", "none": "Geen" } },
+          "accessory": { "label": "Hoedje", "options": { "none": "Geen", "antenna": "Antenne", "halo": "Aureool", "sprout": "Spruitje", "ring": "Ring", "headphones": "Koptelefoon", "crown": "Kroon" } }
+        }
+      }
     },
     "features": {
       "eyebrow": "04 · Doet dingen",
@@ -133,7 +150,29 @@
         ["Samenwerken", "Noem een andere orb met @ en laat ze samen antwoorden."],
         ["Routines", "Leer één keer een routine aan, en elke orb kan hem volgen."],
         ["Privé vanaf het begin", "Geen account bij ons, geen advertenties, geen tracking. Je orbs wonen op je computer."]
-      ]
+      ],
+      "ask": {
+        "who": "Pip wil een hulpmiddel gebruiken",
+        "tool": "Home Assistant · eerst vragen",
+        "action": "De lampen in de woonkamer aanzetten?",
+        "allow": "Toestaan",
+        "deny": "Nu niet"
+      }
+    },
+    "privacy": {
+      "eyebrow": "05 · Waar je gegevens wonen",
+      "title": "Je spullen blijven thuis",
+      "body": "Orbs bewaart alles op de computer of server waarop je het draait. Als een orb antwoordt, gaat alleen je bericht mee met wat die orb mag lezen, rechtstreeks naar de AI-dienst die jij kiest. Bij ons komt nooit iets.",
+      "homeTitle": "Jouw computer of server",
+      "homeItems": ["Je orbs en chats", "Notities, bestanden en websites die je toevoegt", "Herinneringen en instellingen", "API-sleutels, versleuteld"],
+      "flow": "Je vraag en wat de orb mag lezen",
+      "aiTitle": "De AI-dienst die jij kiest",
+      "aiText": "Zoals OpenAI, Anthropic of Google, via je eigen account. Hun privacybeleid geldt voor wat zij ontvangen.",
+      "localTitle": "Of AI op je eigen computer",
+      "localText": "Met Ollama of LM Studio verlaat er helemaal niets je computer.",
+      "usTitle": "Wij",
+      "usText": "Geen account, geen telemetrie, geen analytics. Wij zien je gegevens nooit.",
+      "note": "Orbs downloadt ook de webpagina's die je toevoegt, en vraagt GitHub af en toe of er een nieuwe versie is (zonder iets over jou; dat kun je uitzetten). Alle details staan in de <a href=\"{{privacy}}\">privacyverklaring</a>."
     },
     "platforms": {
       "computerKicker": "Op je computer",

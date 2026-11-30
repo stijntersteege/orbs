@@ -6,11 +6,12 @@
     "getDescription": "Descarga Orbs gratis en tu PC con Windows o tu Mac. Instálalo como cualquier otra app y chatea con tu primer orb en minutos.",
     "openSourceTitle": "Código abierto · Orbs",
     "openSourceDescription": "Orbs tiene licencia MIT. Qué significa y cómo ayudar.",
-    "notFoundTitle": "No encontrado · Orbs"
+    "notFoundTitle": "No encontrado · Orbs",
+    "imageAlt": "Cinco orbs con caras, colores y sombreros distintos sobre un fondo oscuro"
   },
   "chrome": {
     "skip": "Ir al contenido",
-    "announce": "Novedad: Orbs para Windows y Mac. <span>Descárgalo gratis →</span>",
+    "menu": "Menú",
     "nav": {
       "label": "Principal",
       "ideas": "Ideas",
@@ -56,9 +57,11 @@
     "other": "Orbs es una app para ordenadores con Windows y Mac. Abre esta página en tu ordenador para descargarla."
   },
   "home": {
-    "title": "Tus propios asistentes de IA, en tu ordenador",
-    "lead": "Los orbs son asistentes de IA amables que conocen tus notas, documentos y webs favoritas. Dale a cada uno un trabajo y una cara propia. Gratis, privado y tuyo para siempre.",
-    "fine": "Gratis · Windows y Mac · Tus datos se quedan contigo · <a href=\"{{demo}}\">Pruébalo en tu navegador</a>",
+    "tagline": "Orbs pequeños. Gran contexto.",
+    "title": "Asistentes de IA privados que conocen tus cosas",
+    "lead": "Los orbs son asistentes de IA amables que viven en tu propio ordenador o servidor y conocen tus notas, documentos y webs favoritas. Dale a cada uno un trabajo y una cara propia. Gratis, de código abierto y tuyo para siempre.",
+    "demo": "Pruébalo en tu navegador",
+    "fine": "Gratis · Código abierto · Windows, Mac o tu propio servidor",
     "app": {
       "label": "La app Orbs: una lista de orbs, un chat con Pip y lo que Pip leyó para responder",
       "yourOrbs": "Tus orbs",
@@ -118,7 +121,21 @@
     "faces": {
       "eyebrow": "03 · Cualquier cara",
       "title": "Hazlo inconfundiblemente tuyo",
-      "body": "Elige una forma, ojos, una boca, un sombrero y un color. Distingue de un vistazo tu orb del trabajo de tu orb de cocina."
+      "body": "Elige una forma, ojos, una boca, un sombrero y un color. Distingue de un vistazo tu orb del trabajo de tu orb de cocina. Pruébalo.",
+      "builder": {
+        "title": "Crea un orb",
+        "preview": "Tu orb",
+        "preset": "Empezar con este orb",
+        "shuffle": "Sorpréndeme",
+        "try": "¿Te gusta? <a href=\"{{demo}}\">Dale un trabajo en la demo</a>.",
+        "parts": {
+          "color": { "label": "Color", "options": { "plasma": "Plasma", "ocean": "Océano", "sky": "Cielo", "mint": "Menta", "sun": "Sol", "coral": "Coral", "bubblegum": "Chicle" } },
+          "shape": { "label": "Forma", "options": { "circle": "Redonda", "blob": "Mancha", "squircle": "Cojín", "drop": "Gota" } },
+          "eyes": { "label": "Ojos", "options": { "dots": "Puntos", "happy": "Contentos", "wide": "Grandes", "sleepy": "Dormidos", "wink": "Guiño", "visor": "Visera" } },
+          "mouth": { "label": "Boca", "options": { "smile": "Sonrisa", "open": "Oh", "flat": "Recta", "grin": "Risa", "none": "Ninguna" } },
+          "accessory": { "label": "Sombrero", "options": { "none": "Ninguno", "antenna": "Antena", "halo": "Aureola", "sprout": "Brote", "ring": "Anillo", "headphones": "Auriculares", "crown": "Corona" } }
+        }
+      }
     },
     "features": {
       "eyebrow": "04 · Hace cosas",
@@ -133,7 +150,29 @@
         ["En equipo", "Menciona a otro orb con @ y deja que respondan juntos."],
         ["Rutinas", "Enseña una rutina una vez y cualquier orb podrá seguirla."],
         ["Privado desde el diseño", "Sin cuenta con nosotros, sin anuncios, sin rastreo. Tus orbs viven en tu ordenador."]
-      ]
+      ],
+      "ask": {
+        "who": "Pip quiere usar una herramienta",
+        "tool": "Home Assistant · preguntar antes",
+        "action": "¿Encender las luces del salón?",
+        "allow": "Permitir",
+        "deny": "Ahora no"
+      }
+    },
+    "privacy": {
+      "eyebrow": "05 · Dónde viven tus datos",
+      "title": "Tus cosas se quedan en casa",
+      "body": "Orbs guarda todo en el ordenador o servidor donde lo ejecutas. Cuando un orb responde, solo sale tu mensaje y lo que ese orb puede leer, directamente al servicio de IA que elegiste. A nosotros nunca nos llega nada.",
+      "homeTitle": "Tu ordenador o servidor",
+      "homeItems": ["Tus orbs y chats", "Notas, archivos y webs que añades", "Recuerdos y ajustes", "Claves de API, cifradas"],
+      "flow": "Tu pregunta y lo que el orb puede leer",
+      "aiTitle": "El servicio de IA que elijas",
+      "aiText": "Como OpenAI, Anthropic o Google, con tu propia cuenta. Su política de privacidad se aplica a lo que reciben.",
+      "localTitle": "O IA en tu propio ordenador",
+      "localText": "Con Ollama o LM Studio, nada sale de tu equipo.",
+      "usTitle": "Nosotros",
+      "usText": "Sin cuenta, sin telemetría, sin analíticas. Nunca vemos tus datos.",
+      "note": "Orbs también descarga las páginas web que añades y pregunta a GitHub de vez en cuando si hay una versión nueva (sin nada sobre ti; puedes desactivarlo). Todos los detalles están en la <a href=\"{{privacy}}\">declaración de privacidad</a>."
     },
     "platforms": {
       "computerKicker": "En tu ordenador",
