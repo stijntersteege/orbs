@@ -214,7 +214,7 @@ export function home({ root, home, t, release = null }) {
       ${features
         .map(
           ([title, text], i) =>
-            `<li><span class="feat-num" aria-hidden="true">${String(i + 2).padStart(2, '0')}</span><span class="feat-copy"><span class="v2-feature-title">${escapeHtml(title)}</span><span class="v2-feature-text">${escapeHtml(text)}</span></span></li>`,
+            `<li><span class="feat-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="feat-copy"><span class="v2-feature-title">${escapeHtml(title)}</span><span class="v2-feature-text">${escapeHtml(text)}</span></span></li>`,
         )
         .join('')}
     </ol>
