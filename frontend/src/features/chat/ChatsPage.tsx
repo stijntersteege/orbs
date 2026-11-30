@@ -76,7 +76,9 @@ function ChatRow({ chat, orbId }: { chat: ConversationSummary; orbId: string }) 
             <strong>{chat.title}</strong>
           </Link>
         )}
-        <span className={shared.muted}>{t('chats.lastMessage', { when: when(chat.updatedAt) })}</span>
+        <span className={shared.muted}>
+          {chat.replying ? t('chats.replying') : t('chats.lastMessage', { when: when(chat.updatedAt) })}
+        </span>
         <ErrorNotice error={actions.rename.error ?? actions.remove.error} />
       </span>
       {!renaming && (

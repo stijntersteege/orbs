@@ -225,6 +225,8 @@ export interface ConversationSummary {
   updatedAt: string
   /** Every orb in the chat; more than one makes it a group chat. */
   orbIds?: string[]
+  /** True while an orb is writing a reply in this chat. */
+  replying?: boolean
 }
 
 export interface Conversation extends ConversationSummary {

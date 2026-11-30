@@ -324,7 +324,10 @@ export class DemoServer {
               s.conversations
                 .filter((c) => !orbId || c.orbId === orbId)
                 .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-                .map(({ messages: _messages, ...summary }) => summary),
+                .map(({ messages: _messages, ...summary }) => ({
+                  ...summary,
+                  replying: this.replies.has(summary.id),
+                })),
             )
           }
           return json(this.startConversation(body), 201)

@@ -13,6 +13,12 @@ Feature: Background replies
     Then the chat ends with the reply "Thinking done."
     And the chat no longer says the orb is replying
 
+  Scenario: The chat list shows which chat is still being answered
+    When I say "Plan my week" to "Pip" and leave right away
+    Then my chats list that chat as replying
+    When the model finishes
+    Then my chats no longer list it as replying
+
   Scenario: Coming back to a chat while the orb is still answering
     When I say "Plan my week" to "Pip" and leave right away
     And I come back and follow the reply while the model finishes

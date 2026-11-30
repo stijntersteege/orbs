@@ -595,6 +595,7 @@
     }
   },
   "chats": {
+    "replying": "Schrijft…",
     "thisOrb": "deze orb",
     "title": "Chats met {{name}}",
     "subtitle": "Open, hernoem of verwijder je chats. Een verwijderde chat kun je niet terughalen.",

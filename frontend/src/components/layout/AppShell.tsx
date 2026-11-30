@@ -11,7 +11,7 @@ import {
   type RouteObject,
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { useContextSources, useOrbs } from '@/api/queries'
+import { useContextSources, useConversations, useOrbs } from '@/api/queries'
 import type { ContextSource, Orb as OrbModel } from '@/api/types'
 import { Orb } from '@/components/orb/Orb'
 import { Icon, type IconName } from '@/components/ui/icons'
@@ -165,6 +165,9 @@ export function AppShell({ background = [] }: { background?: RouteObject[] }) {
   const { t } = useTranslation()
   const { data: orbs } = useOrbs()
   const { data: sources } = useContextSources()
+  const { data: chats } = useConversations()
+  // The chat each orb is answering in right now; picking that orb opens it, so a reply you left is easy to find.
+  const replyingIn = new Map((chats ?? []).filter((c) => c.replying).map((c) => [c.orbId, c.id]))
   const { settings } = useSettings()
   // The layout sits above the chat route, so it reads the orb from the URL itself.
   const orbId = useMatch('/orbs/:orbId/*')?.params.orbId
@@ -240,20 +243,26 @@ export function AppShell({ background = [] }: { background?: RouteObject[] }) {
             const tone = statusOf(orb, sources)
             const statusLabel = t(`shell.status.${tone}`)
             const active = orb.id === activeId
+            const replying = replyingIn.get(orb.id)
             return (
               <Link
                 key={orb.id}
-                to={`/orbs/${orb.id}/chat`}
+                to={replying ? `/orbs/${orb.id}/chat/${replying}` : `/orbs/${orb.id}/chat`}
                 className={[styles.orbItem, active && styles.active].filter(Boolean).join(' ')}
                 aria-current={active ? 'page' : undefined}
               >
                 <Orb
                   size={32}
+                  state={replying ? 'thinking' : 'idle'}
                   appearance={{ ...orb.appearance, glow: false, floating: false, accessory: 'none' }}
                 />
                 <span className={styles.orbText}>
                   <span className={styles.orbName}>{orb.name}</span>
-                  {orb.description && <span className={styles.orbDescription}>{orb.description}</span>}
+                  {replying ? (
+                    <span className={styles.orbDescription}>{t('chats.replying')}</span>
+                  ) : (
+                    orb.description && <span className={styles.orbDescription}>{orb.description}</span>
+                  )}
                 </span>
                 <span className={styles.dot} data-tone={tone} title={statusLabel}>
                   <span className="visually-hidden">{statusLabel}</span>
