@@ -30,6 +30,37 @@ describe('reduceChatEvent', () => {
     ])
   })
 
+  it('keeps the tools a reply used on the finished message, so the chat can show them', () => {
+    let state = reduceChatEvent(empty, { type: 'start', model: 'm' })
+    state = reduceChatEvent(state, {
+      type: 'tool_call',
+      callId: 'c1',
+      tool: 'fetch_page',
+      arguments: '{"url":"a.test"}',
+    })
+    state = reduceChatEvent(state, {
+      type: 'tool_result',
+      callId: 'c1',
+      tool: 'fetch_page',
+      text: 'Title: A',
+      isError: false,
+      durationMs: 3,
+      decision: 'allowed',
+    })
+    state = reduceChatEvent(state, { type: 'delta', text: 'Done' })
+    state = reduceChatEvent(state, { type: 'done', messageId: 'm1' }, now)
+    expect(state.messages[0]!.toolCalls).toEqual([
+      {
+        tool: 'fetch_page',
+        arguments: '{"url":"a.test"}',
+        result: 'Title: A',
+        isError: false,
+        durationMs: 3,
+        decision: 'allowed',
+      },
+    ])
+  })
+
   it('stops streaming and keeps the error', () => {
     let state = reduceChatEvent(empty, { type: 'start', model: 'm' })
     state = reduceChatEvent(state, { type: 'error', text: 'provider down' })

@@ -140,6 +140,10 @@ public static class DependencyInjection
         services.AddSingleton<IContextConnector, FileConnector>();
         services.AddSingleton<ITool, CurrentTimeTool>();
         services.AddSingleton<ITool, CalculatorTool>();
+        services.AddSingleton<ITool, FetchPageTool>();
+        services.AddScoped<IToolMediaRepository, ToolMediaRepository>();
+        services.AddSingleton(Browser.BrowserOptions.From(configuration));
+        services.AddSingleton<IPageCapture, Browser.ChromePageCapture>();
 
         return services;
     }

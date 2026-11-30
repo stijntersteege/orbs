@@ -189,6 +189,8 @@ internal sealed class ContextFileRepository(OrbsDbContext db) : EfRepository<Con
     }
 }
 
+internal sealed class ToolMediaRepository(OrbsDbContext db) : EfRepository<ToolMedia>(db), IToolMediaRepository;
+
 internal sealed class ScheduleRepository(OrbsDbContext db) : EfRepository<Schedule>(db), IScheduleRepository
 {
     public async Task<IReadOnlyList<Schedule>> ListDueAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken = default) =>

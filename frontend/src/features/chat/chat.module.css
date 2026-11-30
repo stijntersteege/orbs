@@ -1182,3 +1182,99 @@
   font-size: 13px;
   cursor: pointer;
 }
+
+/* Tools an orb used, shown in its reply. */
+.toolCalls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.toolCall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.toolCall summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  cursor: pointer;
+  list-style: none;
+}
+
+.toolCall summary::-webkit-details-marker {
+  display: none;
+}
+
+.toolCall summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.toolCall[data-state='failed'] summary {
+  border-color: var(--err);
+}
+
+.toolLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toolFailed {
+  color: var(--err);
+}
+
+.toolSpinner {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent-text);
+  border-radius: 50%;
+  animation: tool-spin 0.8s linear infinite;
+}
+
+@keyframes tool-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolSpinner {
+    animation: none;
+  }
+}
+
+.toolDetail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--line);
+}
+
+.toolDetail a {
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+
+.toolDetail pre {
+  max-height: 200px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}

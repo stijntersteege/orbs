@@ -842,6 +842,41 @@ namespace Orbs.Infrastructure.Persistence.Migrations.Sqlite
                     b.ToTable("mcp_servers", (string)null);
                 });
 
+            modelBuilder.Entity("Orbs.Domain.Tools.ToolMedia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Caption")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CreatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UpdatedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("tool_media", (string)null);
+                });
+
             modelBuilder.Entity("Orbs.Domain.Users.PushSubscription", b =>
                 {
                     b.Property<Guid>("Id")

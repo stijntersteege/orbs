@@ -738,6 +738,22 @@
     "thinking": "Denkt nach…",
     "sendFailed": "Senden fehlgeschlagen.",
     "loadFailed": "Laden fehlgeschlagen.",
+    "mediaMissing": "Das Bild ist nicht mehr verfügbar.",
+    "mediaLoading": "Bild wird geladen",
+    "mediaEnlarge": "In voller Größe zeigen",
+    "tools": {
+      "reading": "{{site}} wird gelesen…",
+      "read": "{{site}} gelesen",
+      "screenshotting": "Screenshot von {{site}} wird erstellt…",
+      "screenshot": "Screenshot von {{site}} erstellt",
+      "searching": "Suche nach „{{query}}“…",
+      "searched": "Nach „{{query}}“ gesucht",
+      "readFailed": "{{site}} konnte nicht gelesen werden",
+      "screenshotFailed": "Screenshot von {{site}} nicht möglich",
+      "searchFailed": "Suche nach „{{query}}“ nicht möglich",
+      "failed": "fehlgeschlagen",
+      "declined": "abgelehnt"
+    },
     "status": {
       "reading": "{{name}} liest {{source}}",
       "tool": "{{name}} nutzt {{tool}}",

@@ -58,6 +58,8 @@ public class OrbsDbContext : DbContext, IUnitOfWork, IDataProtectionKeyContext
 
     public DbSet<ContextFile> ContextFiles => Set<ContextFile>();
 
+    public DbSet<ToolMedia> ToolMedia => Set<ToolMedia>();
+
     public DbSet<Schedule> Schedules => Set<Schedule>();
 
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
@@ -108,6 +110,7 @@ public class OrbsDbContext : DbContext, IUnitOfWork, IDataProtectionKeyContext
         FilterOwned<Skill>(modelBuilder);
         FilterOwned<ContextChunk>(modelBuilder);
         FilterOwned<ContextFile>(modelBuilder);
+        FilterOwned<ToolMedia>(modelBuilder);
         FilterOwned<Schedule>(modelBuilder);
         FilterOwned<PushSubscription>(modelBuilder);
         FilterOwned<Channel>(modelBuilder);

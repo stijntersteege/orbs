@@ -47,6 +47,7 @@ api.MapOrbEndpoints();
 api.MapProviderEndpoints();
 api.MapContextEndpoints();
 api.MapConversationEndpoints();
+api.MapMediaEndpoints();
 api.MapJobEndpoints();
 api.MapMcpEndpoints();
 api.MapMemoryEndpoints();

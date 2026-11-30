@@ -738,6 +738,22 @@
     "thinking": "Pensando…",
     "sendFailed": "No se pudo enviar.",
     "loadFailed": "No se pudo cargar.",
+    "mediaMissing": "La imagen ya no está disponible.",
+    "mediaLoading": "Cargando imagen",
+    "mediaEnlarge": "Ver a tamaño completo",
+    "tools": {
+      "reading": "Leyendo {{site}}…",
+      "read": "{{site}} leído",
+      "screenshotting": "Haciendo captura de {{site}}…",
+      "screenshot": "Captura de {{site}} hecha",
+      "searching": "Buscando «{{query}}»…",
+      "searched": "Buscado «{{query}}»",
+      "readFailed": "No se pudo leer {{site}}",
+      "screenshotFailed": "No se pudo capturar {{site}}",
+      "searchFailed": "No se pudo buscar «{{query}}»",
+      "failed": "falló",
+      "declined": "rechazado"
+    },
     "status": {
       "reading": "{{name}} está leyendo {{source}}",
       "tool": "{{name}} está usando {{tool}}",

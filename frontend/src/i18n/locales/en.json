@@ -738,6 +738,22 @@
     "thinking": "Thinking…",
     "sendFailed": "Sending failed.",
     "loadFailed": "Loading failed.",
+    "mediaMissing": "The picture is no longer available.",
+    "mediaLoading": "Loading picture",
+    "mediaEnlarge": "Show full size",
+    "tools": {
+      "reading": "Reading {{site}}…",
+      "read": "Read {{site}}",
+      "screenshotting": "Taking a screenshot of {{site}}…",
+      "screenshot": "Took a screenshot of {{site}}",
+      "searching": "Searching for “{{query}}”…",
+      "searched": "Searched for “{{query}}”",
+      "readFailed": "Could not read {{site}}",
+      "screenshotFailed": "Could not take a screenshot of {{site}}",
+      "searchFailed": "Could not search for “{{query}}”",
+      "failed": "failed",
+      "declined": "declined"
+    },
     "status": {
       "reading": "{{name}} is reading {{source}}",
       "tool": "{{name}} is using {{tool}}",

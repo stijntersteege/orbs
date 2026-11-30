@@ -63,6 +63,9 @@ public static class DependencyInjection
         services.AddScoped<IToolSource, BuiltInToolSource>();
         services.AddScoped<IToolSource, McpToolSource>();
         services.AddScoped<IToolSource, IntegrationToolSource>();
+        services.AddScoped<IToolSource, BrowserToolSource>();
+        services.AddScoped<ScreenshotPageTool>();
+        services.AddScoped<ToolMediaService>();
         services.AddScoped<IntegrationService>();
         services.AddScoped<McpServerService>();
         services.AddSingleton<McpToolCache>();

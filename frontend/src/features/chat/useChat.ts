@@ -25,6 +25,18 @@ export interface ToolActivity extends Partial<ToolCallRecord> {
   arguments: string
 }
 
+/** A finished tool call as the server stores it with the reply. */
+function toRecord(t: ToolActivity): ToolCallRecord {
+  return {
+    tool: t.tool,
+    arguments: t.arguments,
+    result: t.result ?? '',
+    isError: t.isError ?? false,
+    durationMs: t.durationMs ?? 0,
+    decision: t.decision,
+  }
+}
+
 /** Activity for replies loaded from the server: the model that wrote each one and the tools it used. */
 export function activityFromHistory(messages: Message[]): ActivityEntry[] {
   return messages
@@ -134,7 +146,8 @@ export function reduceChatEvent(state: ChatState, event: ChatEvent, now = new Da
       }))
     case 'delta':
       return { ...state, streaming: (state.streaming ?? '') + event.text }
-    case 'done':
+    case 'done': {
+      const tools = current(state)?.tools ?? []
       return {
         ...state,
         streaming: null,
@@ -147,9 +160,11 @@ export function reduceChatEvent(state: ChatState, event: ChatEvent, now = new Da
             content: state.streaming ?? '',
             createdAt: now.toISOString(),
             orbId: state.replyingOrbId,
+            toolCalls: tools.length ? tools.map(toRecord) : undefined,
           },
         ],
       }
+    }
     case 'error':
       return {
         ...state,

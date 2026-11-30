@@ -738,6 +738,22 @@
     "thinking": "Denkt na…",
     "sendFailed": "Versturen mislukt.",
     "loadFailed": "Laden mislukt.",
+    "mediaMissing": "De afbeelding is niet meer beschikbaar.",
+    "mediaLoading": "Afbeelding laden",
+    "mediaEnlarge": "Op volle grootte tonen",
+    "tools": {
+      "reading": "{{site}} lezen…",
+      "read": "{{site}} gelezen",
+      "screenshotting": "Screenshot van {{site}} maken…",
+      "screenshot": "Screenshot van {{site}} gemaakt",
+      "searching": "Zoeken naar “{{query}}”…",
+      "searched": "Gezocht naar “{{query}}”",
+      "readFailed": "Kon {{site}} niet lezen",
+      "screenshotFailed": "Kon geen screenshot van {{site}} maken",
+      "searchFailed": "Kon niet zoeken naar “{{query}}”",
+      "failed": "mislukt",
+      "declined": "geweigerd"
+    },
     "status": {
       "reading": "{{name}} leest {{source}}",
       "tool": "{{name}} gebruikt {{tool}}",

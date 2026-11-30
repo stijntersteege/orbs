@@ -28,6 +28,7 @@ import { Icon } from '@/components/ui/icons'
 import i18n from '@/i18n'
 import { useSettings } from '@/app/SettingsContext'
 import { ApprovalCard } from './ApprovalCard'
+import { ToolCalls } from './ToolCalls'
 import { useChat } from './useChat'
 import { recordingSupported, useVoice } from './useVoice'
 import { ModelPicker } from './ModelPicker'
@@ -825,6 +826,11 @@ export function ChatPage() {
                       />
                       <div className={styles.assistant}>
                         {isGroup && author && <span className={styles.author}>{author.name}</span>}
+                        {m.toolCalls && (
+                          <ToolCalls
+                            calls={m.toolCalls.map((call, i) => ({ ...call, callId: `${m.id}-${i}` }))}
+                          />
+                        )}
                         <Markdown>{m.content}</Markdown>
                         <Cites sources={citations.get(m.id)} />
                         <MessageActions message={m} onDelete={chat.removeMessage} />
@@ -848,14 +854,17 @@ export function ChatPage() {
                       {isGroup && orbById(chat.replyingOrbId) && (
                         <span className={styles.author}>{orbById(chat.replyingOrbId)!.name}</span>
                       )}
+                      <ToolCalls calls={chat.activity.at(-1)?.tools ?? []} />
                       {chat.streaming ? (
                         <Markdown>{chat.streaming}</Markdown>
                       ) : (
-                        <span className={styles.thinking}>
-                          {doing && doing.face !== 'listening' && doing.face !== 'speaking'
-                            ? doing.caption
-                            : t('chat.thinking')}
-                        </span>
+                        !runningTool && (
+                          <span className={styles.thinking}>
+                            {doing && doing.face !== 'listening' && doing.face !== 'speaking'
+                              ? doing.caption
+                              : t('chat.thinking')}
+                          </span>
+                        )
                       )}
                     </div>
                   </div>
