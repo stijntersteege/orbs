@@ -734,6 +734,7 @@
     "noModel": "Orbs runs on the model you choose. <a>Connect a model</a> to start: OpenRouter, OpenAI, a local Ollama or any compatible endpoint.",
     "loadingEarlier": "Loading…",
     "loadEarlier": "Load earlier messages",
+    "jumpToLatest": "Jump to latest",
     "thinking": "Thinking…",
     "sendFailed": "Sending failed.",
     "loadFailed": "Loading failed.",

@@ -28,6 +28,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Screen readers announce a finished reply once instead of reading the whole chat again, and menus can be used with the arrow keys and return focus to where you were.
 - On the website, the menu on phones opens as a list instead of scrolling sideways, and smooth scrolling is off when you prefer less motion.
 
+### Fixed
+
+- **Scrolling while an orb answers.** You can scroll up and read while a reply is still being written; the chat only follows new text while you are at the bottom, and **Jump to latest** brings you back. Opening a chat whose orb is still writing, or a reply that arrives in big pieces, keeps following it.
+
 ## [1.2.0] - 2026-11-29
 
 Orbs now speaks your language, and settings are easier to find. Pick English, Nederlands, Deutsch, Français or Español in the app and on the website, and find everything from your account to your models in one settings window.
