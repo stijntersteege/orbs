@@ -331,6 +331,7 @@ export class DemoServer {
                 .map(({ messages: _messages, ...summary }) => ({
                   ...summary,
                   replying: this.replies.has(summary.id),
+                  waitingForApproval: this.pending.has(summary.id),
                 })),
             )
           }

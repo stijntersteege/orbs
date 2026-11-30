@@ -145,6 +145,14 @@ internal sealed class ToolApprovalRepository(OrbsDbContext db) : EfRepository<To
 {
     public async Task<IReadOnlyList<ToolApproval>> ListPendingAsync(Guid conversationId, CancellationToken cancellationToken = default) =>
         await Query.Where(a => a.ConversationId == conversationId && a.Status == ApprovalStatus.Pending).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlySet<Guid>> ListWaitingAsync(IReadOnlyCollection<Guid> conversationIds, CancellationToken cancellationToken = default) =>
+        (await Query
+            .Where(a => conversationIds.Contains(a.ConversationId) && a.Status == ApprovalStatus.Pending)
+            .Select(a => a.ConversationId)
+            .Distinct()
+            .ToListAsync(cancellationToken))
+        .ToHashSet();
 }
 
 internal sealed class McpServerRepository(OrbsDbContext db) : EfRepository<McpServer>(db), IMcpServerRepository;

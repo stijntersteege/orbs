@@ -596,6 +596,7 @@
   },
   "chats": {
     "replying": "Schreibt…",
+    "waiting": "Wartet auf dich",
     "thisOrb": "diesem Orb",
     "title": "Chats mit {{name}}",
     "subtitle": "Öffne, benenne oder lösche deine Chats. Gelöschte Chats lassen sich nicht wiederherstellen.",
