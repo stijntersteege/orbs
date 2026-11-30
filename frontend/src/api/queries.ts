@@ -151,8 +151,13 @@ export function useDeleteContextSource() {
   })
 }
 
+/** Recent chats, of one orb or all of them. Checks again every few seconds while an orb is still replying in one. */
 export const useConversations = (orbId?: string) =>
-  useQuery({ queryKey: keys.conversations(orbId), queryFn: () => conversationsApi.list(orbId) })
+  useQuery({
+    queryKey: keys.conversations(orbId),
+    queryFn: () => conversationsApi.list(orbId),
+    refetchInterval: (query) => (query.state.data?.some((c) => c.replying) ? 2000 : false),
+  })
 
 export const useConversation = (id: string | undefined) =>
   useQuery({ queryKey: keys.conversation(id ?? ''), queryFn: () => conversationsApi.get(id!), enabled: !!id })

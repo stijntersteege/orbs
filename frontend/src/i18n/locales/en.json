@@ -106,7 +106,9 @@
   "demo": {
     "banner": "<strong>Live demo.</strong> Sample data, replies from the Echo provider, and everything stays in your browser.",
     "reset": "Reset demo",
-    "get": "Get Orbs"
+    "get": "Get Orbs",
+    "label": "Live demo",
+    "hide": "Fold the demo notice"
   },
   "timeZone": {
     "label": "Time zone",
@@ -433,6 +435,7 @@
     "connecting": "Connecting…",
     "upload": "Upload",
     "empty": "No context yet. Add a note or a web page and your orbs can use it in answers.",
+    "addFirst": "Add your first source",
     "listLabel": "Connected sources",
     "characters_one": "{{formatted}} character",
     "characters_other": "{{formatted}} characters",
@@ -506,7 +509,7 @@
   },
   "skills": {
     "subtitle": "Routines every orb can follow. Save the steps of a good reply from the activity panel, write one here, or import a SKILL.md file.",
-    "empty": "No skills yet.",
+    "empty": "No skills yet. Write one below, import a SKILL.md file, or save the steps of a good reply from the Activity panel.",
     "import": "Import",
     "importHint": "Add a SKILL.md file. A skill with the same name is replaced.",
     "file": "SKILL.md file",
@@ -529,7 +532,8 @@
     "webhookBody": "Copy it now: it holds a secret and is not shown again. POST to it; the request body goes to the orb.",
     "copy": "Copy",
     "done": "Done",
-    "empty": "No schedules yet.",
+    "empty": "No schedules yet. Make one below: pick an orb, say what it should do and when.",
+    "needsOrb": "No schedules yet. Schedules run an orb, so <a>make an orb</a> first.",
     "off": "off",
     "lastRun": "Last run {{when}}",
     "started": "Started. It runs in the background.",
@@ -591,6 +595,7 @@
     }
   },
   "chats": {
+    "replying": "Writing…",
     "thisOrb": "this orb",
     "title": "Chats with {{name}}",
     "subtitle": "Open, rename or delete your chats. Deleting a chat cannot be undone.",
@@ -604,7 +609,8 @@
     "renameChat": "Rename chat",
     "chatName": "Chat name",
     "options": "Chat options",
-    "deleteChat": "Delete chat"
+    "deleteChat": "Delete chat",
+    "startFirst": "Start a chat with {{name}}"
   },
   "memory": {
     "title": "Memory",
@@ -654,7 +660,17 @@
     "empty": "When {{name}} answers, you see here what it read, which tools it used and which model wrote the reply.",
     "canRead": "Can read",
     "nothing": "Nothing yet.",
-    "choose": "Choose what {{name}} can read"
+    "choose": "Choose what {{name}} can read",
+    "preview": {
+      "model": "Answers with",
+      "reads": "Reads",
+      "readsNothing": "Nothing yet, only the model",
+      "readsCount_one": "{{count}} source, {{ready}} ready",
+      "readsCount_other": "{{count}} sources, {{ready}} ready",
+      "tools": "Tools it may use",
+      "noTools": "None",
+      "toolsMore": "{{tools}} and {{count}} more"
+    }
   },
   "approval": {
     "label": "{{name}} wants to use {{tool}}",
@@ -718,7 +734,6 @@
     "loadingEarlier": "Loading…",
     "loadEarlier": "Load earlier messages",
     "jumpToLatest": "Jump to latest",
-    "usingTool": "Using {{tool}}…",
     "thinking": "Thinking…",
     "sendFailed": "Sending failed.",
     "loadFailed": "Loading failed.",
@@ -734,6 +749,26 @@
       "searched": "Searched for “{{query}}”",
       "failed": "failed",
       "declined": "declined"
+    },
+    "status": {
+      "reading": "{{name}} is reading {{source}}",
+      "tool": "{{name}} is using {{tool}}",
+      "writing": "{{name}} is writing"
+    },
+    "live": {
+      "working": "{{name}} is working on a reply",
+      "waiting": "{{name}} is waiting for your approval",
+      "replied": "{{name}} replied: {{text}}"
+    },
+    "starters": {
+      "label": "Ideas to ask {{name}}",
+      "summarize": "Summarize {{name}}",
+      "standsOut": "What stands out in {{name}}?",
+      "questions": "Which questions can you answer from {{name}}?",
+      "purpose": "{{description}}: where do we start?",
+      "help": "What can you help me with?",
+      "idea": "Give me one idea to try today",
+      "explain": "Explain something tricky to me, simply"
     }
   },
   "updates": {

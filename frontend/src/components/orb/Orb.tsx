@@ -215,14 +215,17 @@ export function Orb({ appearance, size = 64, thinking = false, state = 'idle', l
   }
   const { tint, highlight, face } = ORB_PALETTE[look.color]
   const wrapper: CSSProperties = { position: 'relative', width: size, height: size, flexShrink: 0 }
+  // A soft radial gradient instead of filter: blur(), so the glow costs nothing to paint at any size
+  // and the thinking pulse only animates opacity on its own layer.
   const glow: CSSProperties = {
     position: 'absolute',
-    inset: '18%',
+    inset: '2%',
     borderRadius: '50%',
-    background: tint,
+    background: `radial-gradient(closest-side, ${tint} 35%, transparent)`,
     opacity: 0.55,
-    filter: `blur(${Math.max(4, Math.round(size / 7))}px)`,
+    pointerEvents: 'none',
     animation: mood === 'thinking' ? 'orb-think 1.2s ease-in-out infinite' : undefined,
+    willChange: mood === 'thinking' ? 'opacity' : undefined,
   }
   const ring: CSSProperties = {
     position: 'absolute',

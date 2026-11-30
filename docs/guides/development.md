@@ -99,7 +99,11 @@ The project website is built from this repository by `site/build.mjs` and publis
 | Changelog (`/changelog/`) | `CHANGELOG.md` (an empty `[Unreleased]` section is hidden) |
 | Live demo (`/demo/`) | the real web app, built with `pnpm build:demo` |
 
-The orb mascots on the website come from `site/lib/orb.mjs`, a plain-SVG copy of `frontend/src/components/orb/Orb.tsx`. Keep the two in step when the orb changes. The site follows the app's design tokens: it follows the visitor's system preference until they use the light/dark switch (`site/theme.js`). The switch stores the choice the way the app does (`orbs.settings.v1` in local storage), so the website and the live demo always match.
+The orb mascots on the website come from `site/lib/orb.mjs`, a plain-SVG copy of `frontend/src/components/orb/Orb.tsx`. Keep the two in step when the orb changes. The same file also runs in the browser: the build copies it next to `site/home.js`, which drives the landing page's face builder, the scripted app preview and the moving hero orbs (all of them sit still when the visitor prefers reduced motion). The site follows the app's design tokens: it follows the visitor's system preference until they use the light/dark switch (`site/theme.js`, which also runs the mobile menu). The switch stores the choice the way the app does (`orbs.settings.v1` in local storage), so the website and the live demo always match.
+
+The link above the headline on the home page points to the newest release in `CHANGELOG.md` (the first `## [x.y.z]` heading), so it updates by itself with each release.
+
+Every page gets a canonical address and link-preview tags. The preview image (`og.png`, 1200×630) is drawn from the orbs at build time by `site/lib/og.mjs`, in plain Node without extra packages. Addresses use `SITE_URL`, which the Pages workflow sets; locally it falls back to `https://stijntersteege.github.io/orbs/`.
 
 Docs pages follow the folders: `docs/guides/`, `docs/architecture/` (arc42) and `docs/adr/` each get a section in the sidebar, in file-name order, titled by each file's first heading. Links between Markdown files become website links; links to other repository files point to GitHub. A new file in one of these folders shows up on the website without any extra step.
 

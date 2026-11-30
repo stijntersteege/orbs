@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
 import { skillsApi } from '@/api/endpoints'
-import { keys } from '@/api/queries'
+import { keys, useTools } from '@/api/queries'
 import type { ContextSource, Orb } from '@/api/types'
 import { Icon } from '@/components/ui/icons'
 import i18n from '@/i18n'
@@ -204,6 +204,8 @@ interface ActivityPanelProps {
   orb: Orb | undefined
   activity: ActivityEntry[]
   known: ContextSource[]
+  /** The model that answers, as people see it in the picker. */
+  model: string
   /** The saved chat, when there is one: replies in it can be saved as skills. */
   conversationId?: string
   open: boolean
@@ -211,7 +213,15 @@ interface ActivityPanelProps {
 }
 
 /** What the orb did: per reply, the sources it read and the model that wrote it. Newest on top. */
-export function ActivityPanel({ orb, activity, known, conversationId, open, onClose }: ActivityPanelProps) {
+export function ActivityPanel({
+  orb,
+  activity,
+  known,
+  model,
+  conversationId,
+  open,
+  onClose,
+}: ActivityPanelProps) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<'activity' | 'memory'>('activity')
   return (
@@ -252,9 +262,63 @@ export function ActivityPanel({ orb, activity, known, conversationId, open, onCl
       {tab === 'memory' && orb ? (
         <MemoryTab orb={orb} />
       ) : (
-        <ActivityContent orb={orb} activity={activity} known={known} conversationId={conversationId} />
+        <ActivityContent
+          orb={orb}
+          activity={activity}
+          known={known}
+          model={model}
+          conversationId={conversationId}
+        />
       )}
     </aside>
+  )
+}
+
+/** Before the first reply: who answers, what it reads and which tools it may use. */
+function Preview({ orb, model, known }: { orb: Orb | undefined; model: string; known: ContextSource[] }) {
+  const { t } = useTranslation()
+  const tools = useTools()
+  const permissions = orb?.toolPermissions ?? {}
+  const usable = (tools.data ?? []).filter(
+    (tool) => (permissions[tool.name] ?? (tool.allowedByDefault ? 'allow' : 'ask')) !== 'block',
+  )
+  const shown = usable.slice(0, 4).map((tool) => tool.displayName || tool.name)
+  const ready = known.filter((s) => s.status === 'ready').length
+  return (
+    <div className={styles.preview}>
+      <p className={styles.activityEmpty}>
+        {t('activity.empty', { name: orb?.name ?? t('orbs.editor.yourOrbInline') })}
+      </p>
+      <dl className={styles.previewList}>
+        <div>
+          <dt>{t('activity.preview.model')}</dt>
+          <dd className="mono">{model}</dd>
+        </div>
+        <div>
+          <dt>{t('activity.preview.reads')}</dt>
+          <dd>
+            {known.length === 0
+              ? t('activity.preview.readsNothing')
+              : t('activity.preview.readsCount', { count: known.length, ready })}
+          </dd>
+        </div>
+        {tools.data && (
+          <div>
+            <dt>{t('activity.preview.tools')}</dt>
+            <dd>
+              {usable.length === 0
+                ? t('activity.preview.noTools')
+                : usable.length > shown.length
+                  ? t('activity.preview.toolsMore', {
+                      tools: shown.join(', '),
+                      count: usable.length - shown.length,
+                    })
+                  : shown.join(', ')}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
   )
 }
 
@@ -262,15 +326,14 @@ function ActivityContent({
   orb,
   activity,
   known,
+  model,
   conversationId,
-}: Pick<ActivityPanelProps, 'orb' | 'activity' | 'known' | 'conversationId'>) {
+}: Pick<ActivityPanelProps, 'orb' | 'activity' | 'known' | 'model' | 'conversationId'>) {
   const { t } = useTranslation()
   return (
     <>
       {activity.length === 0 ? (
-        <p className={styles.activityEmpty}>
-          {t('activity.empty', { name: orb?.name ?? t('orbs.editor.yourOrbInline') })}
-        </p>
+        <Preview orb={orb} model={model} known={known} />
       ) : (
         <ol className={styles.actList} reversed>
           {[...activity].reverse().map((entry) => (

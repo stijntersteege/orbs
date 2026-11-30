@@ -68,6 +68,8 @@ export interface ChatState {
   approval: Approval | null
   /** The orb writing the reply that streams right now. */
   replyingOrbId?: string
+  /** The conversation this state belongs to. */
+  for?: string
 }
 
 const current = (state: ChatState) => state.activity.at(-1)
@@ -214,10 +216,16 @@ export function useChat(
       listening.current = mine
       // Only the reply on screen may change the state; one left behind just stops.
       const onScreen = () => listening.current === mine
+      let first = true
       try {
         for await (const event of events(controller.signal)) {
           if (!onScreen()) break
           setState((s) => reduceChatEvent(s, event))
+          if (first) {
+            first = false
+            // The chat lists show which chat is being answered, so they learn about the reply right away.
+            void client.invalidateQueries({ queryKey: ['conversations'] })
+          }
         }
       } catch (error) {
         if (onScreen() && !controller.signal.aborted) {
@@ -252,6 +260,7 @@ export function useChat(
     const same = activityFor.current === conversationId
     activityFor.current = conversationId
     setState((s) => ({
+      for: conversationId,
       messages: initial ?? [],
       streaming: null,
       model: null,
@@ -348,11 +357,28 @@ export function useChat(
   /** Call when a new conversation is created for the first message, so its activity is kept. */
   const adopt = useCallback((id: string) => {
     activityFor.current = id
+    setState((s) => ({ ...s, for: id }))
   }, [])
 
+  // Right after you switch chats, and before the effect above has loaded the new one, the state still belongs to
+  // the chat you left. Show the new chat's saved messages instead, so the old chat never flashes up in it.
+  const shown: ChatState =
+    state.for === conversationId
+      ? state
+      : {
+          for: conversationId,
+          messages: initial ?? [],
+          streaming: null,
+          model: null,
+          error: null,
+          activity: activityFromHistory(initial ?? []),
+          hasMore: initialHasMore,
+          approval: initialApproval,
+        }
+
   return {
-    ...state,
-    isStreaming: state.streaming !== null,
+    ...shown,
+    isStreaming: shown.streaming !== null,
     send,
     removeMessage,
     decide,

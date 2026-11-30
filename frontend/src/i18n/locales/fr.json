@@ -106,7 +106,9 @@
   "demo": {
     "banner": "<strong>Démo en direct.</strong> Données d'exemple, réponses du fournisseur Echo, et tout reste dans votre navigateur.",
     "reset": "Réinitialiser la démo",
-    "get": "Obtenir Orbs"
+    "get": "Obtenir Orbs",
+    "label": "Démo en direct",
+    "hide": "Replier l'avis de démo"
   },
   "timeZone": {
     "label": "Fuseau horaire",
@@ -433,6 +435,7 @@
     "connecting": "Connexion…",
     "upload": "Téléverser",
     "empty": "Pas encore de contexte. Ajoutez une note ou une page web et vos orbs pourront s'en servir dans leurs réponses.",
+    "addFirst": "Ajouter votre première source",
     "listLabel": "Sources connectées",
     "characters_one": "{{formatted}} caractère",
     "characters_other": "{{formatted}} caractères",
@@ -506,7 +509,7 @@
   },
   "skills": {
     "subtitle": "Des routines que chaque orb peut suivre. Enregistrez les étapes d'une bonne réponse depuis le panneau d'activité, écrivez-en une ici ou importez un fichier SKILL.md.",
-    "empty": "Pas encore de compétences.",
+    "empty": "Pas encore de compétences. Écrivez-en une ci-dessous, importez un fichier SKILL.md, ou enregistrez les étapes d'une bonne réponse depuis le panneau Activité.",
     "import": "Importer",
     "importHint": "Ajoutez un fichier SKILL.md. Une compétence du même nom est remplacée.",
     "file": "Fichier SKILL.md",
@@ -529,7 +532,8 @@
     "webhookBody": "Copiez-la maintenant : elle contient un secret et ne sera plus affichée. Envoyez-lui un POST ; le corps de la requête est transmis à l'orb.",
     "copy": "Copier",
     "done": "Terminé",
-    "empty": "Pas encore de planifications.",
+    "empty": "Pas encore de planifications. Créez-en une ci-dessous : choisissez un orb, dites-lui quoi faire et quand.",
+    "needsOrb": "Pas encore de planifications. Une planification fait travailler un orb, alors <a>créez d'abord un orb</a>.",
     "off": "désactivée",
     "lastRun": "Dernière exécution {{when}}",
     "started": "Lancée. Elle tourne en arrière-plan.",
@@ -591,6 +595,7 @@
     }
   },
   "chats": {
+    "replying": "En train d'écrire…",
     "thisOrb": "cet orb",
     "title": "Chats avec {{name}}",
     "subtitle": "Ouvrez, renommez ou supprimez vos chats. La suppression d'un chat est irréversible.",
@@ -604,7 +609,8 @@
     "renameChat": "Renommer le chat",
     "chatName": "Nom du chat",
     "options": "Options du chat",
-    "deleteChat": "Supprimer le chat"
+    "deleteChat": "Supprimer le chat",
+    "startFirst": "Commencer un chat avec {{name}}"
   },
   "memory": {
     "title": "Mémoire",
@@ -654,7 +660,17 @@
     "empty": "Quand {{name}} répond, vous voyez ici ce qu'il a lu, quels outils il a utilisés et quel modèle a rédigé la réponse.",
     "canRead": "Peut lire",
     "nothing": "Rien pour l'instant.",
-    "choose": "Choisir ce que {{name}} peut lire"
+    "choose": "Choisir ce que {{name}} peut lire",
+    "preview": {
+      "model": "Répond avec",
+      "reads": "Lit",
+      "readsNothing": "Rien pour l'instant, seulement le modèle",
+      "readsCount_one": "{{count}} source, {{ready}} prête",
+      "readsCount_other": "{{count}} sources, {{ready}} prêtes",
+      "tools": "Outils autorisés",
+      "noTools": "Aucun",
+      "toolsMore": "{{tools}} et {{count}} de plus"
+    }
   },
   "approval": {
     "label": "{{name}} veut utiliser {{tool}}",
@@ -718,7 +734,6 @@
     "loadingEarlier": "Chargement…",
     "loadEarlier": "Charger les messages précédents",
     "jumpToLatest": "Aller au plus récent",
-    "usingTool": "Utilise {{tool}}…",
     "thinking": "Réflexion…",
     "sendFailed": "L'envoi a échoué.",
     "loadFailed": "Le chargement a échoué.",
@@ -734,6 +749,26 @@
       "searched": "Recherché « {{query}} »",
       "failed": "échec",
       "declined": "refusé"
+    },
+    "status": {
+      "reading": "{{name}} lit {{source}}",
+      "tool": "{{name}} utilise {{tool}}",
+      "writing": "{{name}} écrit"
+    },
+    "live": {
+      "working": "{{name}} prépare une réponse",
+      "waiting": "{{name}} attend votre accord",
+      "replied": "{{name}} a répondu : {{text}}"
+    },
+    "starters": {
+      "label": "Idées de questions pour {{name}}",
+      "summarize": "Résume {{name}}",
+      "standsOut": "Qu'est-ce qui ressort dans {{name}} ?",
+      "questions": "À quelles questions peux-tu répondre à partir de {{name}} ?",
+      "purpose": "{{description}} : par où commencer ?",
+      "help": "En quoi peux-tu m'aider ?",
+      "idea": "Donne-moi une idée à essayer aujourd'hui",
+      "explain": "Explique-moi simplement quelque chose de compliqué"
     }
   },
   "updates": {

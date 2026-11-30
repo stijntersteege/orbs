@@ -1,48 +1,50 @@
 {
   "meta": {
-    "description": "Orbs: free, private AI helpers for your Windows PC or Mac. Pick any AI, choose what each orb may read, and give it a face.",
-    "homeTitle": "Orbs · Your own AI helpers, right on your computer",
+    "description": "Orbs is a free, private AI assistant app for Windows and Mac. Create assistants that know your notes, files and websites, using the AI model you prefer.",
+    "homeTitle": "Orbs · Private AI assistants that know your work",
     "getTitle": "Download Orbs for Windows and Mac",
     "getDescription": "Download Orbs for free on your Windows PC or Mac. Install it like any other app and chat with your first orb in minutes.",
     "openSourceTitle": "Open source · Orbs",
-    "openSourceDescription": "Orbs is MIT licensed. What that means, and how to help.",
-    "notFoundTitle": "Not found · Orbs"
+    "openSourceDescription": "Orbs is open source under the MIT license. What that means, and how to contribute.",
+    "notFoundTitle": "Page not found · Orbs",
+    "imageAlt": "Five orbs with different faces, colours and hats on a dark background"
   },
   "chrome": {
     "skip": "Skip to content",
-    "announce": "New: Orbs for Windows and Mac. <span>Download it free →</span>",
+    "menu": "Menu",
     "nav": {
       "label": "Main",
-      "ideas": "Ideas",
-      "features": "What it does",
-      "models": "AI models",
-      "help": "Help",
-      "openSource": "Open source"
+      "features": "Features",
+      "models": "Models",
+      "privacy": "Privacy",
+      "docs": "Docs",
+      "changelog": "Changelog"
     },
     "themeToggle": "Switch between light and dark mode",
     "toLight": "Switch to light mode",
     "toDark": "Switch to dark mode",
     "language": "Language",
     "englishOnly": "This page is in English.",
-    "star": "Star on GitHub",
     "download": "Download",
     "footer": {
-      "tagline": "Your own AI helpers, right on your computer.",
-      "orbs": "Orbs",
+      "tagline": "Private AI assistants that know your work.",
+      "product": "Product",
       "liveDemo": "Live demo",
-      "whatsNew": "What's new",
+      "changelog": "Changelog",
+      "selfHosting": "Self-hosting",
+      "resources": "Resources",
+      "guide": "User guide",
+      "docs": "Documentation",
       "openSource": "Open source",
-      "contribute": "Contribute",
-      "docs": "Docs",
-      "license": "License",
-      "security": "Security",
       "legal": "Legal",
       "privacy": "Privacy",
+      "security": "Security",
+      "license": "License",
       "conduct": "Code of conduct",
-      "contributing": "Contributing",
       "mit": "MIT License",
-      "madeWith": "Made with <span role=\"img\" aria-label=\"love\">❤️</span> by"
-    }
+      "madeBy": "Made by"
+    },
+    "tryDemo": "Try the demo"
   },
   "download": {
     "windows": "Download for Windows",
@@ -56,9 +58,10 @@
     "other": "Orbs is an app for Windows and Mac computers. Open this page on your computer to download it."
   },
   "home": {
-    "title": "Your own AI helpers, right on your computer",
-    "lead": "Orbs are friendly AI assistants that know your notes, documents and favourite websites. Give each one a job and a face of its own. Free, private and yours to keep.",
-    "fine": "Free · Windows and Mac · Your data stays with you · <a href=\"{{demo}}\">Try it in your browser</a>",
+    "title": "AI assistants that know your work",
+    "lead": "Create personal AI assistants that understand your notes, documents and websites. Choose the AI model, decide what each assistant can see, and keep everything on your own computer.",
+    "demo": "Try it in your browser",
+    "fine": "Free and open source · Windows, Mac and self-hosted",
     "app": {
       "label": "The Orbs app: a list of orbs, a chat with Pip and what Pip read to answer",
       "yourOrbs": "Your orbs",
@@ -78,35 +81,35 @@
       ]
     },
     "jobs": {
-      "title": "Give each orb a job",
-      "sub": "One orb per task works best. Each one gets its own AI, its own things to read and its own face.",
+      "title": "An assistant for every task",
+      "sub": "Set up a separate orb for each part of your work and life. Each one has its own AI model, its own sources and its own look.",
       "items": [
-        ["Project sidekick", "Knows the roadmap and your notes. Writes your status updates."],
-        ["Website explainer", "Reads a website for you and answers in plain words."],
-        ["Kitchen buddy", "Plans dinners from what’s in the fridge and your recipes."],
-        ["Study buddy", "Quizzes you on your notes until it sticks."],
-        ["Ghostwriter", "Drafts posts and emails in your voice, from your notes."],
-        ["Homework helper", "Explains your schoolbooks step by step, without just giving the answer."],
-        ["Research scout", "Reads the pages you add and shows where each answer came from."],
-        ["Meeting prep", "Turns your meeting notes into a short brief."]
+        ["Project assistant", "Follows your roadmap and notes, and drafts your status updates."],
+        ["Website explainer", "Reads any web page and explains it in plain language."],
+        ["Meal planner", "Plans meals around your recipes and what is in the fridge."],
+        ["Study partner", "Quizzes you on your notes until you know them."],
+        ["Writing assistant", "Drafts emails and posts in your own tone of voice."],
+        ["Homework helper", "Explains schoolwork step by step instead of giving away the answer."],
+        ["Research assistant", "Answers from the pages you add and cites every source."],
+        ["Meeting prep", "Turns your notes into a short briefing before each meeting."]
       ]
     },
     "models": {
-      "eyebrow": "01 · Any AI",
-      "title": "Pick the AI you like",
-      "body": "Use ChatGPT, Claude, Gemini and hundreds more with one OpenRouter account, or with the account you already have. Prefer free and fully private? Run AI on your own computer. Every orb can use a different one, and you can switch whenever something better comes out.",
+      "eyebrow": "Models",
+      "title": "Works with the AI you prefer",
+      "body": "Use ChatGPT, Claude, Gemini and hundreds of other models through a single OpenRouter account, or connect an account you already have. For complete privacy, run a model on your own computer at no cost. Each orb can use a different model, and you can switch at any time.",
       "tags": {
         "openrouter": "300+ models",
-        "europe": "from Europe",
-        "local": "free, on your computer",
+        "europe": "made in Europe",
+        "local": "free, runs locally",
         "more": "And more",
-        "monthly": "new ones every month"
+        "monthly": "new models every month"
       }
     },
     "context": {
-      "eyebrow": "02 · Your stuff",
-      "title": "It knows your stuff. Only what you allow.",
-      "body": "Add notes, websites and files like PDFs, Word documents and photos. Choose for each orb what it may read, or drop a file into a single chat. Every answer shows where it came from.",
+      "eyebrow": "Your sources",
+      "title": "Answers grounded in your information",
+      "body": "Add notes, websites and files such as PDFs, Word documents and images. Decide for each orb what it may read, or attach a file to a single conversation. Every answer shows its sources.",
       "sources": [
         ["Roadmap", "Note · shared with Pip"],
         ["Team handbook", "Note · shared with Pip and Inky"],
@@ -116,58 +119,99 @@
       ]
     },
     "faces": {
-      "eyebrow": "03 · Any face",
-      "title": "Make it unmistakably yours",
-      "body": "Pick a shape, eyes, a mouth, a hat and a colour. Tell your work orb from your kitchen orb at a glance."
+      "eyebrow": "Personalisation",
+      "title": "Give every orb its own look",
+      "body": "Choose a shape, eyes, mouth, accessory and colour, so you can tell your assistants apart at a glance. Try it here.",
+      "builder": {
+        "title": "Build an orb",
+        "preview": "Your orb",
+        "preset": "Start from this orb",
+        "shuffle": "Surprise me",
+        "try": "Like this one? <a href=\"{{demo}}\">Put it to work in the demo</a>.",
+        "parts": {
+          "color": { "label": "Colour", "options": { "plasma": "Plasma", "ocean": "Ocean", "sky": "Sky", "mint": "Mint", "sun": "Sun", "coral": "Coral", "bubblegum": "Bubblegum" } },
+          "shape": { "label": "Shape", "options": { "circle": "Round", "blob": "Blob", "squircle": "Squircle", "drop": "Drop" } },
+          "eyes": { "label": "Eyes", "options": { "dots": "Dots", "happy": "Happy", "wide": "Wide", "sleepy": "Sleepy", "wink": "Wink", "visor": "Visor" } },
+          "mouth": { "label": "Mouth", "options": { "smile": "Smile", "open": "Oh", "flat": "Flat", "grin": "Grin", "none": "None" } },
+          "accessory": { "label": "Accessory", "options": { "none": "None", "antenna": "Antenna", "halo": "Halo", "sprout": "Sprout", "ring": "Ring", "headphones": "Headphones", "crown": "Crown" } }
+        }
+      }
     },
     "features": {
-      "eyebrow": "04 · Does things",
-      "title": "More than a chat box",
-      "sub": "Orbs remember, help out, keep an eye on things and show up where you already chat. Whenever something would change, they ask you first.",
+      "eyebrow": "Capabilities",
+      "title": "More than a chat window",
+      "sub": "Orbs can look things up, take action, remember context and work on a schedule. Before anything changes, you approve it.",
       "items": [
-        ["Helps out, asks first", "Search the web, check your calendar, read your email or switch on the lights. Orbs ask before they change anything."],
-        ["Remembers", "Orbs remember what matters to you. You can see and change everything they remember."],
-        ["Talk out loud", "Talk to an orb and hear it answer, each one in its own voice."],
-        ["Works on its own", "A weekly summary, a heads-up when a website changes, a reply to a new email: orbs can do things on a schedule and let you know."],
-        ["In your chat apps", "Chat with your orbs in Telegram, Discord, Signal or by email."],
-        ["Team up", "Mention another orb with @ and let them answer together."],
-        ["Routines", "Teach a routine once, and every orb can follow it."],
-        ["Private by design", "No account with us, no ads, no tracking. Your orbs live on your computer."]
-      ]
+        ["Takes action, with your approval", "Search the web, check your calendar, read email or control your smart home. Orbs always ask before they change anything."],
+        ["Memory you control", "Orbs remember what matters to you. You can review and edit everything they keep."],
+        ["Voice", "Speak to an orb and hear it reply, each in its own voice."],
+        ["Scheduled tasks", "Weekly summaries, alerts when a website changes, replies to new email: orbs can work on a schedule and keep you informed."],
+        ["In your messaging apps", "Chat with your orbs in Telegram, Discord, Signal or by email."],
+        ["Teamwork", "Mention another orb with @ to bring it into the conversation."],
+        ["Skills", "Teach a routine once, and every orb can follow it."],
+        ["Private by design", "No account, no ads, no tracking. Your data stays on your device."]
+      ],
+      "ask": {
+        "who": "Pip wants to use a tool",
+        "tool": "Home Assistant · Ask first",
+        "action": "Turn on the living room lights?",
+        "allow": "Allow",
+        "deny": "Not now"
+      }
+    },
+    "privacy": {
+      "eyebrow": "Privacy",
+      "title": "Your data stays with you",
+      "body": "Everything is stored on the computer or server where Orbs runs. When an orb answers, only your message and the sources it may read are sent, directly to the AI provider you chose. Nothing is ever sent to us.",
+      "homeTitle": "Your computer or server",
+      "homeItems": ["Orbs and conversations", "Notes, files and websites", "Memories and settings", "API keys, encrypted"],
+      "flow": "Your message and permitted sources",
+      "aiTitle": "Your chosen AI provider",
+      "aiText": "For example OpenAI, Anthropic or Google, with your own account. Their privacy policy applies to the data they receive.",
+      "localTitle": "Or a model on your own computer",
+      "localText": "With Ollama or LM Studio, nothing leaves your device.",
+      "usTitle": "The Orbs project",
+      "usText": "No account, no telemetry, no analytics. We never see your data.",
+      "note": "Orbs also downloads the web pages you add, and checks GitHub for updates now and then without sending anything about you. You can turn that off. Read the full <a href=\"{{privacy}}\">privacy statement</a>."
     },
     "platforms": {
-      "computerKicker": "On your computer",
+      "computerKicker": "Desktop",
       "computerTitle": "Windows and Mac",
-      "computerText": "Download the app, and everything runs and stays on your own computer. <a href=\"{{get}}\">Download Orbs</a>",
-      "browserKicker": "In your browser",
+      "computerText": "Install the app, and everything runs on your own computer. <a href=\"{{get}}\">Download Orbs</a>",
+      "browserKicker": "Browser",
       "browserTitle": "Try it first",
-      "browserText": "Not ready to install? Try the live demo right here, with nothing to download. <a href=\"{{demo}}\">Open the demo</a>",
-      "serverKicker": "For tech-savvy folks",
-      "serverTitle": "On a home server",
-      "serverText": "Run Orbs on a server and use it from any device, with your family or team. <a href=\"{{server}}\">How it works</a>"
+      "browserText": "See how Orbs works in the live demo, with nothing to install. <a href=\"{{demo}}\">Open the demo</a>",
+      "serverKicker": "Self-hosted",
+      "serverTitle": "On your own server",
+      "serverText": "Host Orbs for your household or team, and use it from any device. <a href=\"{{server}}\">Learn more</a>"
     },
     "open": {
-      "eyebrow": "Free and open",
-      "title": "Free for everyone. No catch.",
-      "body": "Orbs is made by volunteers and shared openly, so anyone can see how it works. No subscription, no ads, no account with us. Use it at home or at work.",
-      "star": "Star on GitHub",
-      "help": "Help make Orbs better"
+      "eyebrow": "Open source",
+      "title": "Free to use. Open to everyone.",
+      "body": "Orbs is open source under the MIT license. There is no subscription, no advertising and no account to create. Use it at home or at work, and see exactly how it works.",
+      "github": "View on GitHub",
+      "help": "Contribute"
     },
     "faq": {
-      "title": "Questions",
+      "title": "Frequently asked questions",
       "items": [
-        ["Is Orbs really free?", "Yes, Orbs itself is free, now and later. Most AI services ask a small fee for each question (often a few cents a day). You can also use free AI that runs on your own computer."],
-        ["Do I need to be good with computers?", "No. Download the app, install it like any other program and start chatting. Orbs shows you how to connect an AI service the first time."],
-        ["Which AI can I use?", "ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and hundreds more with one OpenRouter account. Or free AI on your own computer with Ollama or LM Studio. Every orb can use a different one."],
-        ["Where does my data go?", "Your orbs, chats and files stay on your computer. Only your question, and what an orb needs to answer it, goes to the AI service you picked. We never see any of it: no tracking, no data collection."],
-        ["My computer warns me when I open Orbs. Is it safe?", "Yes. Orbs is free and made by volunteers, and being recognised by Microsoft and Apple costs money every year. So your computer asks once if you trust it. The download page shows how to continue."],
-        ["Can my orbs do things for me?", "Yes. They can search the web, look at your calendar, read your email and more. Whenever something would change, they ask you first."],
-        ["Can I use Orbs on my phone?", "The app is for Windows and Mac computers. If someone sets Orbs up on a home server, you can also open it on your phone."]
+        ["Is Orbs free?", "Yes. Orbs is free, and it will stay free. Most AI providers charge a small fee per use, often a few cents a day. You can also run a free model on your own computer."],
+        ["Do I need technical knowledge?", "No. Download the app, install it like any other program and start a conversation. The first time, Orbs guides you through connecting an AI provider."],
+        ["Which AI models can I use?", "ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) and hundreds more through one OpenRouter account, or free models on your own computer with Ollama or LM Studio. Each orb can use a different model."],
+        ["Where is my data stored?", "Your orbs, conversations and files stay on your computer. Only your message, and what an orb needs to answer it, is sent to the AI provider you chose. We never receive any of it."],
+        ["My computer shows a warning when I open Orbs. Is it safe?", "Yes. Orbs is an independent open-source project, and registering with Microsoft and Apple costs a yearly fee. So the first time, your computer asks whether you trust the app. The download page explains how to continue."],
+        ["Can orbs take actions for me?", "Yes. They can search the web, check your calendar, read your email and more. They always ask for your approval before they change anything."],
+        ["Can I use Orbs on my phone?", "The app is for Windows and Mac. When Orbs runs on a server, you can also open it in your phone's browser and add it to your home screen."]
       ]
     },
     "final": {
       "title": "Meet your first orb",
-      "text": "Free, private and ready in a few minutes."
+      "text": "Private AI assistants, ready in minutes."
+    },
+    "release": {
+      "tag": "New",
+      "text": "Orbs {{version}} is available",
+      "link": "See what's new"
     }
   },
   "get": {
@@ -176,11 +220,11 @@
     "stepsTitle": "Up and running in three steps",
     "steps": [
       ["Install it", "Open the file you downloaded and follow the steps, like any other app."],
-      ["Say hi to Pip", "A sample orb called Pip is waiting for you, so you can look around straight away."],
-      ["Pick an AI", "Go to Models and add the AI you want to use, such as ChatGPT, Claude or Gemini. Or use free AI on your own computer."]
+      ["Meet Pip", "A sample orb called Pip is ready for you, so you can explore right away."],
+      ["Choose an AI model", "Go to Models and add the AI you want to use, such as ChatGPT, Claude or Gemini. Or use a free model on your own computer."]
     ],
     "warningTitle": "Seeing a warning when you open it?",
-    "warningIntro": "That is normal. Orbs is free and made by volunteers, and being recognised by Microsoft and Apple costs money every year. So the first time, your computer asks if you trust it. Here is how to continue:",
+    "warningIntro": "This is expected. Orbs is an independent open-source project, and registering with Microsoft and Apple costs a yearly fee. So the first time, your computer asks whether you trust it. To continue:",
     "onWindows": "On Windows",
     "windowsSteps": [
       "When you see <em>Windows protected your PC</em>, click <strong>More info</strong>.",
@@ -201,7 +245,7 @@
     "lookTitle": "Just want a look?",
     "lookText": "Try Orbs right here in your browser first. Nothing to install, and nothing you type is saved.",
     "lookButton": "Try the live demo",
-    "serverSummary": "<strong>Running Orbs on a server?</strong> <span class=\"muted\">For tech-savvy users: use it from any device, with your family or team.</span>",
+    "serverSummary": "<strong>Running Orbs on a server?</strong> <span class=\"muted\">Use it from any device, with your household or team.</span>",
     "serverText": "Orbs also runs on a home server or cloud machine with Docker. Everyone then opens it in their browser and gets their own account, and you can add it to your phone's home screen. The <a href=\"{{guide}}\">self-hosting guide</a> covers backups, HTTPS and updates.",
     "installMethod": "Install method",
     "methods": {
@@ -210,7 +254,7 @@
       "source": "From source"
     },
     "helpTitle": "Need help?",
-    "helpText": "Orbs is made by volunteers, so answers can take a little while, but every question is welcome.",
+    "helpText": "Orbs is maintained in spare time, so a reply can take a little while. Every question is welcome.",
     "readGuide": "Read the guide",
     "ask": "Ask a question",
     "report": "Report a problem"
@@ -265,9 +309,9 @@
     "browse": "Browse everything on <a href=\"{{github}}\">GitHub</a>."
   },
   "notFound": {
-    "title": "This orb wandered off",
-    "lead": "The page you're looking for isn't here. It may have moved, or the link has a typo.",
+    "title": "Page not found",
+    "lead": "The page you are looking for does not exist. It may have moved, or the link may be incorrect.",
     "home": "Back to home",
-    "docs": "Read the docs"
+    "docs": "Browse the docs"
   }
 }

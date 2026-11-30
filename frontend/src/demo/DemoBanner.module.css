@@ -14,6 +14,7 @@
 
 .actions {
   display: flex;
+  align-items: center;
   gap: var(--space-4);
 }
 
@@ -26,4 +27,62 @@
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.hide {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: calc(-1 * var(--space-2));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.hide::after {
+  content: '';
+  position: absolute;
+  inset: calc((100% - var(--hit)) / 2);
+}
+
+.hide:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.folded {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.chip {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--raised);
+}
+
+@media (max-width: 899px) {
+  .banner {
+    gap: var(--space-1) var(--space-3);
+    margin-bottom: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-size: 13px;
+  }
 }

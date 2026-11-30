@@ -34,7 +34,16 @@ export function ChatsPage() {
         <Card>
           {chats.isPending && <Spinner />}
           <ErrorNotice error={chats.error ?? orb.error} />
-          {chats.data?.length === 0 && <p className={shared.muted}>{t('chats.empty')}</p>}
+          {chats.data?.length === 0 && (
+            <div className={shared.stack}>
+              <p className={shared.muted}>{t('chats.empty')}</p>
+              <div>
+                <ButtonLink to={`/orbs/${orbId}/chat`} small>
+                  {t('chats.startFirst', { name })}
+                </ButtonLink>
+              </div>
+            </div>
+          )}
           <ul className={shared.list} aria-label={t('chats.listLabel')}>
             {chats.data?.map((c) => (
               <ChatRow key={c.id} chat={c} orbId={orbId!} />
@@ -67,7 +76,9 @@ function ChatRow({ chat, orbId }: { chat: ConversationSummary; orbId: string }) 
             <strong>{chat.title}</strong>
           </Link>
         )}
-        <span className={shared.muted}>{t('chats.lastMessage', { when: when(chat.updatedAt) })}</span>
+        <span className={shared.muted}>
+          {chat.replying ? t('chats.replying') : t('chats.lastMessage', { when: when(chat.updatedAt) })}
+        </span>
         <ErrorNotice error={actions.rename.error ?? actions.remove.error} />
       </span>
       {!renaming && (
