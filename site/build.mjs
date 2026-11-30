@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url'
 import { Marked } from 'marked'
 import { LANGUAGES, prefixOf, translator } from './lib/i18n.mjs'
 import { BRANCH as branch, escapeHtml, layout, policyNav, REPO as repo } from './lib/layout.mjs'
+import { ogImagePng } from './lib/og.mjs'
 import { get } from './pages/get.mjs'
 import { home } from './pages/home.mjs'
 import { licenseBody, notFound } from './pages/misc.mjs'
@@ -29,8 +30,6 @@ const repoRoot = join(here, '..')
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const out = args[0] ? resolve(args[0]) : join(repoRoot, '_site')
 const demo = args[1] ? resolve(args[1]) : undefined
-// The public address of the site (set in CI), for absolute links between the language versions of a page.
-const siteUrl = process.env.SITE_URL ?? ''
 const fontFiles = [
   ['geist', 'frontend/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'],
   ['geist-mono', 'frontend/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2'],
@@ -169,6 +168,17 @@ export function prepareChangelog(markdown) {
   return empty ? [...lines.slice(0, start), ...lines.slice(end)].join('\n') : markdown
 }
 
+/**
+ * The newest released version in the changelog, for the "what's new" link on the home page:
+ * `{ version, anchor }`, where `anchor` is the id its heading gets on the changelog page. Null without a release.
+ */
+export function latestRelease(markdown) {
+  const match = markdown.match(/^## \[(\d+\.\d+\.\d+)\](?: - (\d{4}-\d{2}-\d{2}))?\s*$/m)
+  if (!match) return null
+  const [, version, date] = match
+  return { version, anchor: slugify(date ? `${version} - ${date}` : version, new Map()) }
+}
+
 // ---------------------------------------------------------------------------
 // Docs navigation
 
@@ -244,6 +254,8 @@ function build() {
   rmSync(out, { recursive: true, force: true })
   mkdirSync(out, { recursive: true })
   const description = translator('en')('meta.description')
+  const changelogMarkdown = readFileSync(join(repoRoot, 'CHANGELOG.md'), 'utf8')
+  const release = latestRelease(changelogMarkdown)
 
   // Hand-made pages, in every language: English at the root, the others under /<code>/.
   for (const { code } of LANGUAGES) {
@@ -265,15 +277,15 @@ function build() {
           current,
           lang: code,
           page,
-          siteUrl,
-          body: render({ root, home: `${root}${prefix}`, t }),
+          scripts: current === 'home' ? ['home.js'] : [],
+          body: render({ root, home: `${root}${prefix}`, t, release }),
         }),
       )
     }
   }
 
   // Changelog
-  const changelog = renderMarkdown(prepareChangelog(readFileSync(join(repoRoot, 'CHANGELOG.md'), 'utf8')), 'CHANGELOG.md', 'changelog/')
+  const changelog = renderMarkdown(prepareChangelog(changelogMarkdown), 'CHANGELOG.md', 'changelog/')
   write(
     join(out, 'changelog/index.html'),
     layout({
@@ -281,6 +293,7 @@ function build() {
       description: 'Every notable change to Orbs.',
       root: '../',
       current: 'changelog/',
+      path: 'changelog/',
       body: `<div class="wrap narrow-page"><article class="prose">${changelog.html}</article></div>`,
     }),
   )
@@ -294,6 +307,7 @@ function build() {
         title: `${doc.title} · Orbs`,
         description: `${doc.title} for Orbs, a personal open-source hobby project.`,
         root: '../',
+        path: sitePath,
         body: withSidebar(
           policyNav('../', id),
           `${lastUpdated(file)}\n${doc.html}`,
@@ -308,6 +322,7 @@ function build() {
       title: 'License · Orbs',
       description: 'Orbs is released under the MIT License.',
       root: '../',
+      path: 'license/',
       body: withSidebar(
         policyNav('../', 'license'),
         licenseBody(readFileSync(join(repoRoot, 'LICENSE'), 'utf8')),
@@ -328,6 +343,7 @@ function build() {
         description: `${doc.title}: Orbs documentation.`,
         root,
         current: 'docs/',
+        path: sitePath,
         mermaid: doc.mermaid,
         body: withSidebar(docsNav(file, root), doc.html, `<p class="edit"><a href="${repo}/edit/${branch}/${file}">Edit this page on GitHub</a></p>`),
       }),
@@ -351,6 +367,11 @@ function build() {
   cpSync(join(here, 'style.css'), join(out, 'style.css'))
   cpSync(join(here, 'theme.js'), join(out, 'theme.js'))
   cpSync(join(here, 'download.js'), join(out, 'download.js'))
+  // The landing page's script draws orbs in the browser with the same code that drew them here.
+  cpSync(join(here, 'home.js'), join(out, 'home.js'))
+  cpSync(join(here, 'lib/orb.mjs'), join(out, 'orb.mjs'))
+  // Social preview for link previews (lib/og.mjs draws it from the same orbs).
+  writeFileSync(join(out, 'og.png'), ogImagePng())
   cpSync(join(repoRoot, 'frontend/public/favicon.svg'), join(out, 'favicon.svg'))
   mkdirSync(join(out, 'assets'), { recursive: true })
   if (existsSync(mermaidBundle)) cpSync(mermaidBundle, join(out, 'assets/mermaid.min.js'))

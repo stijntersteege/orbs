@@ -34,6 +34,58 @@
   letter-spacing: -0.01em;
 }
 
+/* What the orb is doing, next to its name while it works. */
+.faceStatus {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faceStatus[data-face='waiting'] {
+  color: var(--warn);
+}
+
+/* Ideas for a first message, under the message box of an empty chat. */
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.starter {
+  min-height: var(--hit);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-settle) ease-out,
+    border-color var(--dur-settle) ease-out;
+}
+
+.starter:hover:not(:disabled) {
+  background: var(--raised);
+  border-color: color-mix(in srgb, var(--plasma) 40%, var(--line));
+}
+
+.starter:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .headerSources {
   min-width: 0;
   overflow: hidden;
@@ -50,12 +102,36 @@
   gap: 6px;
   min-height: 36px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-item);
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
+}
+
+/* Small controls keep their look but get a full-size invisible hit area. */
+.headerButton,
+.modelTrigger,
+.send,
+.voiceButton,
+.fileRemove {
+  position: relative;
+}
+
+.headerButton::after,
+.modelTrigger::after,
+.send::after,
+.voiceButton::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit)) / 2));
+}
+
+.fileRemove::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
 }
 
 .headerButton:hover,
@@ -71,9 +147,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: var(--hit);
+  height: var(--hit);
+  border-radius: var(--radius-item);
   color: var(--muted);
 }
 
@@ -179,7 +255,7 @@
   min-height: 40px;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
 }
@@ -218,10 +294,10 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 40px;
+  min-height: var(--hit);
   padding: 6px 10px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
   font-size: 14px;
@@ -252,7 +328,7 @@
 
 .modelTag {
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--chip);
   color: var(--accent-text);
   font-size: 11px;
@@ -328,7 +404,7 @@
   align-self: flex-end;
   max-width: min(600px, 85%);
   padding: 10px 16px;
-  border-radius: 20px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   border: 1px solid var(--line);
   white-space: pre-wrap;
@@ -487,7 +563,7 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border-radius: 24px;
+  border-radius: var(--radius-panel);
   border: 1px solid var(--line);
   background: var(--card);
   box-shadow: 0 16px 40px -28px var(--shadow);
@@ -549,7 +625,7 @@
 
 .cites span {
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   color: var(--muted);
   font-size: 12px;
@@ -587,10 +663,10 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--hit);
+  height: var(--hit);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-item);
   background: transparent;
   color: var(--muted);
 }
@@ -600,6 +676,39 @@
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.previewList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 13px;
+}
+
+.previewList > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.previewList dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.previewList dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .actList {
@@ -629,7 +738,7 @@
   margin-top: 1px;
   border-radius: 50%;
   background: var(--mint);
-  color: #14121f;
+  color: var(--void);
   font-size: 11px;
   font-weight: 700;
 }
@@ -795,7 +904,8 @@
     padding: var(--space-2) var(--space-3);
   }
 
-  .headerSources {
+  .headerSources,
+  .faceStatus {
     display: none;
   }
 
@@ -855,7 +965,7 @@
   border: 0;
   background: none;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--muted);
   font: inherit;
   font-size: 12px;
@@ -927,9 +1037,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--muted);
@@ -999,7 +1109,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   background: var(--card);
   color: inherit;
@@ -1036,7 +1146,7 @@
   gap: 6px;
   max-width: 260px;
   padding: 4px 6px 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   background: var(--surface);
   font-size: 13px;
@@ -1053,7 +1163,7 @@
   border: 0;
   background: none;
   padding: 2px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--muted);
   cursor: pointer;
 }

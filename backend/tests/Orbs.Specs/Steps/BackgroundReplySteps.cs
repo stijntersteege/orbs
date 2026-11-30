@@ -25,6 +25,16 @@ public sealed class BackgroundReplySteps(SpecContext context)
     [Then("the chat says the orb is still replying")]
     public async Task ThenStillReplying() => (await Load()).Replying.ShouldBeTrue();
 
+    [Then("my chats list that chat as replying")]
+    public async Task ThenListedAsReplying() => (await Listed()).Replying.ShouldBeTrue();
+
+    [Then("my chats no longer list it as replying")]
+    public async Task ThenNoLongerListed()
+    {
+        await WaitUntilDone();
+        (await Listed()).Replying.ShouldBeFalse();
+    }
+
     [When("the model finishes")]
     public void WhenTheModelFinishes() => context.Factory.Gated.Release();
 
@@ -57,6 +67,9 @@ public sealed class BackgroundReplySteps(SpecContext context)
     [When("I stop the reply")]
     public async Task WhenIStop() =>
         (await context.Api.Http.DeleteAsync(new Uri($"/api/conversations/{context.Conversation!.Id}/reply", UriKind.Relative))).EnsureSuccessStatusCode();
+
+    private async Task<ConversationSummaryDto> Listed() =>
+        (await context.Api.GetAsync<List<ConversationSummaryDto>>("/api/conversations")).Single(c => c.Id == context.Conversation!.Id);
 
     private Task<ConversationDto> Load() => context.Api.GetAsync<ConversationDto>($"/api/conversations/{context.Conversation!.Id}");
 

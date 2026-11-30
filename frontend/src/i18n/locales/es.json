@@ -106,7 +106,9 @@
   "demo": {
     "banner": "<strong>Demo en vivo.</strong> Datos de ejemplo, respuestas del proveedor Echo, y todo se queda en tu navegador.",
     "reset": "Restablecer demo",
-    "get": "Conseguir Orbs"
+    "get": "Conseguir Orbs",
+    "label": "Demo en vivo",
+    "hide": "Plegar el aviso de demo"
   },
   "timeZone": {
     "label": "Zona horaria",
@@ -433,6 +435,7 @@
     "connecting": "Conectando…",
     "upload": "Subir",
     "empty": "Todavía no hay contexto. Añade una nota o una página web y tus orbs podrán usarla en sus respuestas.",
+    "addFirst": "Añadir tu primera fuente",
     "listLabel": "Fuentes conectadas",
     "characters_one": "{{formatted}} carácter",
     "characters_other": "{{formatted}} caracteres",
@@ -506,7 +509,7 @@
   },
   "skills": {
     "subtitle": "Rutinas que cualquier orb puede seguir. Guarda los pasos de una buena respuesta desde el panel de actividad, escribe una aquí o importa un archivo SKILL.md.",
-    "empty": "Todavía no hay habilidades.",
+    "empty": "Todavía no hay habilidades. Escribe una abajo, importa un archivo SKILL.md o guarda los pasos de una buena respuesta desde el panel Actividad.",
     "import": "Importar",
     "importHint": "Añade un archivo SKILL.md. Una habilidad con el mismo nombre se sustituye.",
     "file": "Archivo SKILL.md",
@@ -529,7 +532,8 @@
     "webhookBody": "Cópiala ahora: contiene un secreto y no se volverá a mostrar. Envíale un POST; el cuerpo de la petición va al orb.",
     "copy": "Copiar",
     "done": "Hecho",
-    "empty": "Todavía no hay programaciones.",
+    "empty": "Todavía no hay programaciones. Crea una abajo: elige un orb, di qué debe hacer y cuándo.",
+    "needsOrb": "Todavía no hay programaciones. Una programación pone a trabajar a un orb, así que <a>crea primero un orb</a>.",
     "off": "desactivada",
     "lastRun": "Última ejecución {{when}}",
     "started": "Iniciada. Se ejecuta en segundo plano.",
@@ -591,6 +595,7 @@
     }
   },
   "chats": {
+    "replying": "Escribiendo…",
     "thisOrb": "este orb",
     "title": "Chats con {{name}}",
     "subtitle": "Abre, renombra o elimina tus chats. Eliminar un chat no se puede deshacer.",
@@ -604,7 +609,8 @@
     "renameChat": "Renombrar chat",
     "chatName": "Nombre del chat",
     "options": "Opciones del chat",
-    "deleteChat": "Eliminar chat"
+    "deleteChat": "Eliminar chat",
+    "startFirst": "Empezar un chat con {{name}}"
   },
   "memory": {
     "title": "Memoria",
@@ -654,7 +660,17 @@
     "empty": "Cuando {{name}} responda, verás aquí qué leyó, qué herramientas usó y qué modelo escribió la respuesta.",
     "canRead": "Puede leer",
     "nothing": "Nada todavía.",
-    "choose": "Elegir qué puede leer {{name}}"
+    "choose": "Elegir qué puede leer {{name}}",
+    "preview": {
+      "model": "Responde con",
+      "reads": "Lee",
+      "readsNothing": "Nada todavía, solo el modelo",
+      "readsCount_one": "{{count}} fuente, {{ready}} lista",
+      "readsCount_other": "{{count}} fuentes, {{ready}} listas",
+      "tools": "Herramientas que puede usar",
+      "noTools": "Ninguna",
+      "toolsMore": "{{tools}} y {{count}} más"
+    }
   },
   "approval": {
     "label": "{{name}} quiere usar {{tool}}",
@@ -718,10 +734,29 @@
     "loadingEarlier": "Cargando…",
     "loadEarlier": "Cargar mensajes anteriores",
     "jumpToLatest": "Ir a lo más reciente",
-    "usingTool": "Usando {{tool}}…",
     "thinking": "Pensando…",
     "sendFailed": "No se pudo enviar.",
-    "loadFailed": "No se pudo cargar."
+    "loadFailed": "No se pudo cargar.",
+    "status": {
+      "reading": "{{name}} está leyendo {{source}}",
+      "tool": "{{name}} está usando {{tool}}",
+      "writing": "{{name}} está escribiendo"
+    },
+    "live": {
+      "working": "{{name}} está preparando una respuesta",
+      "waiting": "{{name}} espera tu aprobación",
+      "replied": "{{name}} respondió: {{text}}"
+    },
+    "starters": {
+      "label": "Ideas para preguntar a {{name}}",
+      "summarize": "Resume {{name}}",
+      "standsOut": "¿Qué destaca en {{name}}?",
+      "questions": "¿Qué preguntas puedes responder con {{name}}?",
+      "purpose": "{{description}}: ¿por dónde empezamos?",
+      "help": "¿En qué me puedes ayudar?",
+      "idea": "Dame una idea para probar hoy",
+      "explain": "Explícame algo complicado de forma sencilla"
+    }
   },
   "updates": {
     "title": "Actualizaciones",

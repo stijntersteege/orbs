@@ -33,6 +33,8 @@ import { recordingSupported, useVoice } from './useVoice'
 import { ModelPicker } from './ModelPicker'
 import { ActivityPanel, kindLabel } from './ActivityPanel'
 import { ChatOptions } from './ChatOptions'
+import { starterPrompts } from './starterPrompts'
+import { useReplyAnnouncement } from './useReplyAnnouncement'
 import { usePopover } from '@/lib/usePopover'
 import styles from './chat.module.css'
 
@@ -62,6 +64,7 @@ function ChatsMenu({ orb, current }: { orb: OrbModel; current?: string }) {
         aria-expanded={popover.open}
         aria-haspopup="true"
         aria-label={t('chat.chats')}
+        title={t('chat.chats')}
         onClick={popover.toggle}
       >
         <Icon name="chat" size={16} />
@@ -90,6 +93,7 @@ function ChatsMenu({ orb, current }: { orb: OrbModel; current?: string }) {
                 onClick={popover.close}
               >
                 <span className={styles.modelName}>{c.title}</span>
+                {c.replying && <span className={styles.modelTag}>{t('chats.replying')}</span>}
               </Link>
             ))}
             <Link
@@ -315,6 +319,14 @@ export function ChatPage() {
     }
   }, [lastMessage, chat.isStreaming, settings.voiceReplies, voiceStatus.data?.canSpeak, voice, orb?.id])
 
+  // Screen readers hear that a reply is coming and then the reply, not every streamed word.
+  const announcement = useReplyAnnouncement({
+    messages: chat.messages,
+    isStreaming: chat.isStreaming,
+    waiting: !!chat.approval,
+    name: orb?.name ?? 'Pip',
+  })
+
   if (orbs.isPending || providers.isPending) return <Spinner />
   if (orbs.error) return <ErrorNotice error={orbs.error} />
   if (params.orbId && !orb) return <ErrorNotice error={new Error(t('chat.orbNotFound'))} />
@@ -350,19 +362,30 @@ export function ChatPage() {
     : voiceStatus.data && !voiceStatus.data.canListen
       ? 'no-model'
       : null
-  // The orb's face shows what it is doing right now.
-  const faceState: OrbState =
+  // The orb's face (and a short caption) shows what it is doing right now.
+  const reading = chat.isStreaming ? (chat.activity.at(-1)?.sources ?? []) : []
+  const doing: { face: OrbState; caption: string } | null =
     voice.state === 'listening' || voice.state === 'transcribing'
-      ? 'listening'
+      ? { face: 'listening', caption: t('chat.face.listening', { name }) }
       : voice.state === 'speaking'
-        ? 'speaking'
+        ? { face: 'speaking', caption: t('chat.face.speaking', { name }) }
         : chat.approval
-          ? 'waiting'
-          : chat.isStreaming
-            ? 'thinking'
-            : 'idle'
+          ? { face: 'waiting', caption: t('chat.face.waiting', { name }) }
+          : chat.isStreaming && runningTool
+            ? { face: 'thinking', caption: t('chat.status.tool', { name, tool: runningTool }) }
+            : chat.streaming
+              ? { face: 'speaking', caption: t('chat.status.writing', { name }) }
+              : chat.isStreaming && reading[0]
+                ? { face: 'thinking', caption: t('chat.status.reading', { name, source: reading[0].name }) }
+                : chat.isStreaming
+                  ? { face: 'thinking', caption: t('chat.face.thinking', { name }) }
+                  : null
+  const faceState: OrbState = doing?.face ?? 'idle'
   const canSpeak = !!voiceStatus.data?.canSpeak
   const empty = chat.messages.length === 0 && !chat.isStreaming && !conversation.isFetching
+  const starters = empty ? starterPrompts(orb, known) : []
+  const activeModel = chat.model ?? model?.model ?? t('models.picker.auto')
+  const activeProvider = allProviders.find((p) => p.id === model?.providerId)?.name
 
   const pickModel = (ref: ModelRef | null) => {
     if (!orb) {
@@ -382,15 +405,19 @@ export function ChatPage() {
     })
   }
 
-  const submit = async (e?: FormEvent) => {
+  const submit = async (e?: FormEvent, starter?: string) => {
     e?.preventDefault()
-    const sending = files
+    // A starter prompt is sent on its own; whatever is in the message box stays there.
+    const sending = starter === undefined ? files : []
     const text =
-      draft.trim() ||
-      (sending.length ? t('chat.attachedMessage', { names: sending.map((f) => f.name).join(', ') }) : '')
+      starter ??
+      (draft.trim() ||
+        (sending.length ? t('chat.attachedMessage', { names: sending.map((f) => f.name).join(', ') }) : ''))
     if (!text || chat.isStreaming) return
-    setDraft('')
-    if (inputRef.current) inputRef.current.style.height = 'auto'
+    if (starter === undefined) {
+      setDraft('')
+      if (inputRef.current) inputRef.current.style.height = 'auto'
+    }
     setError(null)
     let targetId = conversationId
     try {
@@ -426,7 +453,7 @@ export function ChatPage() {
       }
     } catch (err) {
       setError(err)
-      setDraft(draft)
+      setDraft(starter ?? draft)
       return
     } finally {
       setAttaching(false)
@@ -547,7 +574,7 @@ export function ChatPage() {
           {orb
             ? t('chat.answersWith', {
                 name: orb.name,
-                model: chat.model ?? model?.model ?? t('models.picker.auto'),
+                model: activeModel,
               })
             : t('chat.firstOrbHint')}
         </span>
@@ -641,11 +668,16 @@ export function ChatPage() {
             <Orb
               size={28}
               state={faceState}
-              label={faceState === 'idle' ? undefined : t(`chat.face.${faceState}`, { name: orb.name })}
+              label={doing?.caption}
               appearance={{ ...orb.appearance, glow: false, floating: false, accessory: 'none' }}
             />
           )}
           <h1 className={styles.orbTitle}>{name}</h1>
+          {doing && (
+            <span className={styles.faceStatus} data-face={doing.face} aria-hidden="true">
+              {doing.caption}
+            </span>
+          )}
           {isGroup &&
             [...chatOrbIds]
               .filter((id) => id !== orb?.id)
@@ -680,6 +712,7 @@ export function ChatPage() {
             className={[styles.headerButton, styles.activityToggle].join(' ')}
             aria-expanded={activityOpen}
             aria-label={t('activity.title')}
+            title={t('activity.title')}
             onClick={() => setActivityOpen((o) => !o)}
           >
             <Icon name="pulse" size={16} />
@@ -690,6 +723,7 @@ export function ChatPage() {
               to={`/orbs/${orb.id}`}
               className={styles.headerLink}
               aria-label={t('orbs.setUp', { name: orb.name })}
+              title={t('orbs.setUp', { name: orb.name })}
             >
               <Icon name="settings" size={18} />
             </Link>
@@ -709,10 +743,32 @@ export function ChatPage() {
             )}
             <ErrorNotice error={error ?? (chat.error ? new Error(chat.error) : null)} />
             {composer}
+            {starters.length > 0 && (
+              <ul className={styles.starters} aria-label={t('chat.starters.label', { name })}>
+                {starters.map((prompt) => (
+                  <li key={prompt}>
+                    <button
+                      type="button"
+                      className={styles.starter}
+                      disabled={attaching || saveOrb.isPending}
+                      onClick={() => {
+                        if (hasModel) void submit(undefined, prompt)
+                        else {
+                          setDraft(prompt)
+                          inputRef.current?.focus()
+                        }
+                      }}
+                    >
+                      {prompt}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ) : (
           <>
-            <div className={styles.messages} aria-live="polite">
+            <div className={styles.messages}>
               <div className={styles.thread}>
                 {conversation.isFetching && !conversation.data && <Spinner />}
                 {chat.hasMore && (
@@ -760,6 +816,7 @@ export function ChatPage() {
                     <Orb
                       size={28}
                       state={faceState === 'idle' ? 'thinking' : faceState}
+                      label={doing?.caption}
                       appearance={{
                         ...((orbById(chat.replyingOrbId) ?? orb)?.appearance ?? DEFAULT_APPEARANCE),
                         floating: false,
@@ -774,7 +831,9 @@ export function ChatPage() {
                         <Markdown>{chat.streaming}</Markdown>
                       ) : (
                         <span className={styles.thinking}>
-                          {runningTool ? t('chat.usingTool', { tool: runningTool }) : t('chat.thinking')}
+                          {doing && doing.face !== 'listening' && doing.face !== 'speaking'
+                            ? doing.caption
+                            : t('chat.thinking')}
                         </span>
                       )}
                     </div>
@@ -810,10 +869,14 @@ export function ChatPage() {
         orb={orb}
         activity={chat.activity}
         known={known}
+        model={activeProvider ? `${activeModel} · ${activeProvider}` : activeModel}
         conversationId={conversationId}
         open={activityOpen}
         onClose={() => setActivityOpen(false)}
       />
+      <output className="visually-hidden" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </output>
     </div>
   )
 }

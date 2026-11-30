@@ -1,5 +1,5 @@
 import { readServerSentEvents } from '@/api/sse'
-import type { ChatEvent, Conversation, Orb } from '@/api/types'
+import type { ChatEvent, Conversation, ConversationSummary, Orb } from '@/api/types'
 import { installDemo } from './install'
 import { DemoServer } from './server'
 
@@ -57,6 +57,8 @@ describe('DemoServer', () => {
     await sent.body!.cancel()
 
     expect((await call<Conversation>(server, 'GET', path)).body.replying).toBe(true)
+    const listed = await call<ConversationSummary[]>(server, 'GET', '/api/conversations')
+    expect(listed.body.find((c) => c.id === conversation.body.id)?.replying).toBe(true)
     const followed = await server.handle('GET', new URL(`${path}/reply`, base), undefined)
     const events: ChatEvent[] = []
     for await (const event of readServerSentEvents<ChatEvent>(followed.body!)) events.push(event)

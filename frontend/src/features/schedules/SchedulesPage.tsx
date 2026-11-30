@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { apiBase } from '@/api/client'
 import { schedulesApi } from '@/api/endpoints'
 import { keys, useIntegrations, useOrbs, useSchedules } from '@/api/queries'
@@ -83,7 +83,15 @@ export function SchedulesPage() {
         <Card>
           {schedules.isPending && <Spinner />}
           <ErrorNotice error={schedules.error} />
-          {schedules.data?.length === 0 && <p className={shared.muted}>{t('schedules.empty')}</p>}
+          {schedules.data?.length === 0 && (
+            <p className={shared.muted}>
+              {orbs.data && orbs.data.length === 0 ? (
+                <Trans i18nKey="schedules.needsOrb" components={{ a: <Link to="/orbs/new" /> }} />
+              ) : (
+                t('schedules.empty')
+              )}
+            </p>
+          )}
           <ul className={shared.list} aria-label={t('nav.schedules.label')}>
             {schedules.data?.map((s) => (
               <ScheduleRow

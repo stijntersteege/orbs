@@ -199,6 +199,9 @@ export function ContextPage() {
           <EmptyState>
             <Icon name="context" size={32} />
             <p>{t('context.empty')}</p>
+            <Button variant="primary" onClick={() => setAdding(true)}>
+              <Icon name="plus" size={18} /> {t('context.addFirst')}
+            </Button>
           </EmptyState>
         )}
         {sources.data && sources.data.length > 0 && (

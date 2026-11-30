@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { DEFAULT_APPEARANCE } from '@/api/types'
 import { mockApi, renderPage } from '@/test/render'
 import { ActivityPanel } from './ActivityPanel'
 import type { ActivityEntry } from './useChat'
@@ -23,6 +24,7 @@ describe('ActivityPanel', () => {
         orb={undefined}
         activity={[reply]}
         known={[]}
+        model="echo-1"
         conversationId="c1"
         open
         onClose={() => {}}
@@ -44,6 +46,7 @@ describe('ActivityPanel', () => {
         orb={undefined}
         activity={[{ ...reply, tools: [] }]}
         known={[]}
+        model="echo-1"
         conversationId="c1"
         open
         onClose={() => {}}
@@ -51,5 +54,38 @@ describe('ActivityPanel', () => {
     )
 
     expect(screen.queryByRole('button', { name: 'Save these steps as a skill' })).not.toBeInTheDocument()
+  })
+
+  it('previews the model, sources and tools before the first reply', async () => {
+    mockApi({
+      'GET /api/tools': [
+        { name: 'calculator', displayName: 'Calculator', description: '', risk: 'read' },
+        { name: 'send_email', displayName: 'Send email', description: '', risk: 'write' },
+      ],
+    })
+    renderPage(
+      <ActivityPanel
+        orb={{
+          id: 'o1',
+          name: 'Pip',
+          description: '',
+          instructions: '',
+          appearance: DEFAULT_APPEARANCE,
+          contextSourceIds: [],
+          createdAt: '',
+          updatedAt: '',
+          toolPermissions: { send_email: 'block' },
+        }}
+        activity={[]}
+        known={[]}
+        model="echo-1 · Echo"
+        open
+        onClose={() => {}}
+      />,
+    )
+
+    expect(screen.getByText('echo-1 · Echo')).toBeInTheDocument()
+    expect(await screen.findByText('Calculator')).toBeInTheDocument()
+    expect(screen.queryByText(/Send email/)).not.toBeInTheDocument()
   })
 })

@@ -1,4 +1,8 @@
-import { activityFromHistory, reduceChatEvent, type ChatState } from './useChat'
+import type { ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { renderHook } from '@testing-library/react'
+import type { Message } from '@/api/types'
+import { activityFromHistory, reduceChatEvent, useChat, type ChatState } from './useChat'
 
 const empty: ChatState = {
   messages: [],
@@ -136,5 +140,29 @@ describe('reduceChatEvent', () => {
     let state = reduceChatEvent(empty, { type: 'start', model: 'm' })
     state = reduceChatEvent(state, { type: 'error', text: 'boom' })
     expect(state.activity[0]).toMatchObject({ failed: true, sources: [] })
+  })
+})
+
+describe('useChat', () => {
+  const message = (id: string): Message => ({ id, role: 'user', content: id, createdAt: now.toISOString() })
+
+  it('never shows the chat you left in the chat you open', () => {
+    const client = new QueryClient()
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    )
+    const seen: string[][] = []
+    const { rerender } = renderHook(
+      ({ id, messages }: { id: string; messages: Message[] }) => {
+        const chat = useChat(id, messages)
+        seen.push(chat.messages.map((m) => m.id))
+        return chat
+      },
+      { wrapper, initialProps: { id: 'a', messages: [message('a1')] } },
+    )
+    const before = seen.length
+    rerender({ id: 'b', messages: [message('b1')] })
+
+    expect(seen.slice(before).every((ids) => ids.join() === 'b1')).toBe(true)
   })
 })
