@@ -1,12 +1,12 @@
 {
   "meta": {
-    "description": "Orbs: gratis, privé AI-hulpjes voor je Windows-pc of Mac. Kies welke AI je wilt, bepaal wat elke orb mag lezen en geef hem een gezicht.",
-    "homeTitle": "Orbs · Je eigen AI-hulpjes, gewoon op je computer",
+    "description": "Orbs is een gratis, privé AI-assistent-app voor Windows en Mac. Maak assistenten die je notities, bestanden en websites kennen, met het AI-model dat jij kiest.",
+    "homeTitle": "Orbs · Privé AI-assistenten die je werk kennen",
     "getTitle": "Orbs downloaden voor Windows en Mac",
     "getDescription": "Download Orbs gratis op je Windows-pc of Mac. Installeer het zoals elke andere app en chat binnen een paar minuten met je eerste orb.",
     "openSourceTitle": "Open source · Orbs",
-    "openSourceDescription": "Orbs valt onder de MIT-licentie. Wat dat betekent, en hoe je kunt helpen.",
-    "notFoundTitle": "Niet gevonden · Orbs",
+    "openSourceDescription": "Orbs is open source onder de MIT-licentie. Wat dat betekent, en hoe je kunt bijdragen.",
+    "notFoundTitle": "Pagina niet gevonden · Orbs",
     "imageAlt": "Vijf orbs met verschillende gezichten, kleuren en hoedjes op een donkere achtergrond"
   },
   "chrome": {
@@ -14,36 +14,37 @@
     "menu": "Menu",
     "nav": {
       "label": "Hoofdmenu",
-      "ideas": "Ideeën",
-      "features": "Wat het doet",
-      "models": "AI-modellen",
-      "help": "Hulp",
-      "openSource": "Open source"
+      "features": "Functies",
+      "models": "Modellen",
+      "privacy": "Privacy",
+      "docs": "Documentatie",
+      "changelog": "Wat is er nieuw"
     },
     "themeToggle": "Wisselen tussen licht en donker",
     "toLight": "Naar lichte weergave",
     "toDark": "Naar donkere weergave",
     "language": "Taal",
     "englishOnly": "Deze pagina is in het Engels.",
-    "star": "Ster op GitHub",
     "download": "Downloaden",
     "footer": {
-      "tagline": "Je eigen AI-hulpjes, gewoon op je computer.",
-      "orbs": "Orbs",
+      "tagline": "Privé AI-assistenten die je werk kennen.",
+      "product": "Product",
       "liveDemo": "Live demo",
-      "whatsNew": "Wat is er nieuw",
-      "openSource": "Open source",
-      "contribute": "Meehelpen",
+      "changelog": "Wat is er nieuw",
+      "selfHosting": "Zelf hosten",
+      "resources": "Hulpbronnen",
+      "guide": "Handleiding",
       "docs": "Documentatie",
-      "license": "Licentie",
-      "security": "Beveiliging",
+      "openSource": "Open source",
       "legal": "Juridisch",
       "privacy": "Privacy",
+      "security": "Beveiliging",
+      "license": "Licentie",
       "conduct": "Gedragscode",
-      "contributing": "Bijdragen",
       "mit": "MIT-licentie",
-      "madeWith": "Gemaakt met <span role=\"img\" aria-label=\"liefde\">❤️</span> door"
-    }
+      "madeBy": "Gemaakt door"
+    },
+    "tryDemo": "Probeer de demo"
   },
   "download": {
     "windows": "Downloaden voor Windows",
@@ -57,11 +58,10 @@
     "other": "Orbs is een app voor Windows- en Mac-computers. Open deze pagina op je computer om hem te downloaden."
   },
   "home": {
-    "tagline": "Kleine orbs. Grote context.",
-    "title": "Privé AI-hulpjes die je spullen kennen",
-    "lead": "Orbs zijn vriendelijke AI-assistenten die op je eigen computer of server wonen en je notities, documenten en favoriete websites kennen. Geef elke orb een eigen taak en een eigen gezicht. Gratis, open source en helemaal van jou.",
+    "title": "AI-assistenten die je werk kennen",
+    "lead": "Maak persoonlijke AI-assistenten die je notities, documenten en websites begrijpen. Kies het AI-model, bepaal wat elke assistent mag zien en houd alles op je eigen computer.",
     "demo": "Probeer het in je browser",
-    "fine": "Gratis · Open source · Windows, Mac of je eigen server",
+    "fine": "Gratis en open source · Windows, Mac en zelf gehost",
     "app": {
       "label": "De Orbs-app: een lijst met orbs, een chat met Pip en wat Pip las om te antwoorden",
       "yourOrbs": "Jouw orbs",
@@ -81,35 +81,35 @@
       ]
     },
     "jobs": {
-      "title": "Geef elke orb een taak",
-      "sub": "Eén orb per taak werkt het best. Elke orb krijgt een eigen AI, eigen dingen om te lezen en een eigen gezicht.",
+      "title": "Een assistent voor elke taak",
+      "sub": "Maak een aparte orb voor elk deel van je werk en leven. Elke orb heeft een eigen AI-model, eigen bronnen en een eigen uiterlijk.",
       "items": [
-        ["Projectmaatje", "Kent de roadmap en je notities. Schrijft je statusupdates."],
-        ["Website-uitlegger", "Leest een website voor je en antwoordt in gewone taal."],
-        ["Keukenmaatje", "Plant het avondeten met wat er in de koelkast ligt en je recepten."],
-        ["Studiemaatje", "Overhoort je over je aantekeningen tot het blijft hangen."],
-        ["Ghostwriter", "Schrijft berichten en e-mails in jouw stijl, vanuit je notities."],
-        ["Huiswerkhulp", "Legt je schoolboeken stap voor stap uit, zonder meteen het antwoord te geven."],
-        ["Onderzoeksverkenner", "Leest de pagina's die je toevoegt en laat zien waar elk antwoord vandaan komt."],
-        ["Vergadervoorbereiding", "Maakt van je vergadernotities een korte briefing."]
+        ["Projectassistent", "Volgt je roadmap en notities, en schrijft je statusupdates."],
+        ["Website-uitlegger", "Leest elke webpagina en legt die uit in gewone taal."],
+        ["Maaltijdplanner", "Plant maaltijden rond je recepten en wat er in de koelkast ligt."],
+        ["Studiemaatje", "Overhoort je over je notities tot je ze kent."],
+        ["Schrijfassistent", "Schrijft e-mails en berichten in je eigen toon."],
+        ["Huiswerkhulp", "Legt schoolwerk stap voor stap uit, zonder het antwoord voor te zeggen."],
+        ["Onderzoeksassistent", "Antwoordt vanuit de pagina's die je toevoegt en noemt elke bron."],
+        ["Vergadervoorbereiding", "Maakt van je notities een korte briefing voor elke vergadering."]
       ]
     },
     "models": {
-      "eyebrow": "01 · Elke AI",
-      "title": "Kies de AI die jij fijn vindt",
-      "body": "Gebruik ChatGPT, Claude, Gemini en honderden andere met één OpenRouter-account, of met het account dat je al hebt. Liever gratis en helemaal privé? Draai AI op je eigen computer. Elke orb kan een andere gebruiken, en je wisselt wanneer er iets beters uitkomt.",
+      "eyebrow": "Modellen",
+      "title": "Werkt met de AI die jij wilt",
+      "body": "Gebruik ChatGPT, Claude, Gemini en honderden andere modellen via één OpenRouter-account, of koppel een account dat je al hebt. Voor volledige privacy draai je gratis een model op je eigen computer. Elke orb kan een ander model gebruiken, en je kunt altijd wisselen.",
       "tags": {
         "openrouter": "300+ modellen",
         "europe": "uit Europa",
-        "local": "gratis, op je computer",
+        "local": "gratis, draait lokaal",
         "more": "En meer",
-        "monthly": "elke maand nieuwe"
+        "monthly": "elke maand nieuwe modellen"
       }
     },
     "context": {
-      "eyebrow": "02 · Jouw spullen",
-      "title": "Hij kent jouw spullen. Alleen wat jij toestaat.",
-      "body": "Voeg notities, websites en bestanden toe, zoals PDF's, Word-documenten en foto's. Kies per orb wat hij mag lezen, of zet een bestand in één chat. Bij elk antwoord zie je waar het vandaan komt.",
+      "eyebrow": "Je bronnen",
+      "title": "Antwoorden op basis van jouw informatie",
+      "body": "Voeg notities, websites en bestanden toe, zoals pdf's, Word-documenten en afbeeldingen. Bepaal per orb wat die mag lezen, of voeg een bestand toe aan één gesprek. Bij elk antwoord zie je de bronnen.",
       "sources": [
         ["Roadmap", "Notitie · gedeeld met Pip"],
         ["Teamhandboek", "Notitie · gedeeld met Pip en Inky"],
@@ -119,94 +119,99 @@
       ]
     },
     "faces": {
-      "eyebrow": "03 · Elk gezicht",
-      "title": "Maak hem onmiskenbaar van jou",
-      "body": "Kies een vorm, ogen, een mond, een hoedje en een kleur. Zo zie je in één oogopslag wat je werk-orb is en wat je keuken-orb. Probeer het maar.",
+      "eyebrow": "Personalisatie",
+      "title": "Geef elke orb een eigen uiterlijk",
+      "body": "Kies een vorm, ogen, mond, accessoire en kleur, zodat je je assistenten in één oogopslag uit elkaar houdt. Probeer het hier.",
       "builder": {
         "title": "Bouw een orb",
         "preview": "Jouw orb",
         "preset": "Begin met deze orb",
         "shuffle": "Verras me",
-        "try": "Leuk? <a href=\"{{demo}}\">Geef hem een taak in de demo</a>.",
+        "try": "Mooi zo? <a href=\"{{demo}}\">Zet hem aan het werk in de demo</a>.",
         "parts": {
           "color": { "label": "Kleur", "options": { "plasma": "Plasma", "ocean": "Oceaan", "sky": "Lucht", "mint": "Mint", "sun": "Zon", "coral": "Koraal", "bubblegum": "Kauwgom" } },
           "shape": { "label": "Vorm", "options": { "circle": "Rond", "blob": "Klodder", "squircle": "Blokje", "drop": "Druppel" } },
           "eyes": { "label": "Ogen", "options": { "dots": "Puntjes", "happy": "Blij", "wide": "Groot", "sleepy": "Slaperig", "wink": "Knipoog", "visor": "Vizier" } },
           "mouth": { "label": "Mond", "options": { "smile": "Lach", "open": "O", "flat": "Recht", "grin": "Grijns", "none": "Geen" } },
-          "accessory": { "label": "Hoedje", "options": { "none": "Geen", "antenna": "Antenne", "halo": "Aureool", "sprout": "Spruitje", "ring": "Ring", "headphones": "Koptelefoon", "crown": "Kroon" } }
+          "accessory": { "label": "Accessoire", "options": { "none": "Geen", "antenna": "Antenne", "halo": "Aureool", "sprout": "Spruitje", "ring": "Ring", "headphones": "Koptelefoon", "crown": "Kroon" } }
         }
       }
     },
     "features": {
-      "eyebrow": "04 · Doet dingen",
+      "eyebrow": "Mogelijkheden",
       "title": "Meer dan een chatvenster",
-      "sub": "Orbs onthouden, helpen mee, houden dingen in de gaten en zijn er waar jij al chat. Als er iets zou veranderen, vragen ze het je eerst.",
+      "sub": "Orbs zoeken dingen op, voeren taken uit, onthouden context en werken volgens een schema. Voordat er iets verandert, keur jij het goed.",
       "items": [
-        ["Helpt mee, vraagt eerst", "Zoeken op internet, je agenda bekijken, je e-mail lezen of de lampen aanzetten. Orbs vragen het voordat ze iets veranderen."],
-        ["Onthoudt", "Orbs onthouden wat voor jou belangrijk is. Je kunt alles wat ze onthouden zien en aanpassen."],
-        ["Hardop praten", "Praat met een orb en hoor hem antwoorden, elk met een eigen stem."],
-        ["Werkt zelfstandig", "Een weekoverzicht, een seintje als een website verandert, een antwoord op een nieuwe e-mail: orbs doen dingen volgens planning en laten het je weten."],
-        ["In je chatapps", "Chat met je orbs in Telegram, Discord, Signal of via e-mail."],
-        ["Samenwerken", "Noem een andere orb met @ en laat ze samen antwoorden."],
-        ["Routines", "Leer één keer een routine aan, en elke orb kan hem volgen."],
-        ["Privé vanaf het begin", "Geen account bij ons, geen advertenties, geen tracking. Je orbs wonen op je computer."]
+        ["Voert taken uit, met jouw toestemming", "Zoek op het web, bekijk je agenda, lees e-mail of bedien je slimme huis. Orbs vragen altijd eerst voordat ze iets veranderen."],
+        ["Geheugen dat jij beheert", "Orbs onthouden wat voor jou belangrijk is. Je kunt alles wat ze bewaren bekijken en aanpassen."],
+        ["Spraak", "Praat met een orb en hoor het antwoord, elk met een eigen stem."],
+        ["Geplande taken", "Wekelijkse samenvattingen, een melding als een website verandert, een antwoord op nieuwe e-mail: orbs werken volgens een schema en houden je op de hoogte."],
+        ["In je chat-apps", "Chat met je orbs in Telegram, Discord, Signal of via e-mail."],
+        ["Samenwerken", "Noem een andere orb met @ om die bij het gesprek te halen."],
+        ["Vaardigheden", "Leer één keer een werkwijze aan, en elke orb kan die volgen."],
+        ["Privé vanaf het begin", "Geen account, geen advertenties, geen tracking. Je gegevens blijven op je apparaat."]
       ],
       "ask": {
         "who": "Pip wil een hulpmiddel gebruiken",
-        "tool": "Home Assistant · eerst vragen",
+        "tool": "Home Assistant · Eerst vragen",
         "action": "De lampen in de woonkamer aanzetten?",
         "allow": "Toestaan",
         "deny": "Nu niet"
       }
     },
     "privacy": {
-      "eyebrow": "05 · Waar je gegevens wonen",
-      "title": "Je spullen blijven thuis",
-      "body": "Orbs bewaart alles op de computer of server waarop je het draait. Als een orb antwoordt, gaat alleen je bericht mee met wat die orb mag lezen, rechtstreeks naar de AI-dienst die jij kiest. Bij ons komt nooit iets.",
-      "homeTitle": "Jouw computer of server",
-      "homeItems": ["Je orbs en chats", "Notities, bestanden en websites die je toevoegt", "Herinneringen en instellingen", "API-sleutels, versleuteld"],
-      "flow": "Je vraag en wat de orb mag lezen",
-      "aiTitle": "De AI-dienst die jij kiest",
-      "aiText": "Zoals OpenAI, Anthropic of Google, via je eigen account. Hun privacybeleid geldt voor wat zij ontvangen.",
-      "localTitle": "Of AI op je eigen computer",
-      "localText": "Met Ollama of LM Studio verlaat er helemaal niets je computer.",
-      "usTitle": "Wij",
+      "eyebrow": "Privacy",
+      "title": "Je gegevens blijven bij jou",
+      "body": "Alles wordt opgeslagen op de computer of server waar Orbs draait. Als een orb antwoordt, gaan alleen je bericht en de bronnen die hij mag lezen weg, rechtstreeks naar de AI-aanbieder die je koos. Er gaat nooit iets naar ons.",
+      "homeTitle": "Je computer of server",
+      "homeItems": ["Orbs en gesprekken", "Notities, bestanden en websites", "Herinneringen en instellingen", "API-sleutels, versleuteld"],
+      "flow": "Je bericht en toegestane bronnen",
+      "aiTitle": "De AI-aanbieder die je koos",
+      "aiText": "Bijvoorbeeld OpenAI, Anthropic of Google, met je eigen account. Hun privacybeleid geldt voor wat zij ontvangen.",
+      "localTitle": "Of een model op je eigen computer",
+      "localText": "Met Ollama of LM Studio verlaat niets je apparaat.",
+      "usTitle": "Het Orbs-project",
       "usText": "Geen account, geen telemetrie, geen analytics. Wij zien je gegevens nooit.",
-      "note": "Orbs downloadt ook de webpagina's die je toevoegt, en vraagt GitHub af en toe of er een nieuwe versie is (zonder iets over jou; dat kun je uitzetten). Alle details staan in de <a href=\"{{privacy}}\">privacyverklaring</a>."
+      "note": "Orbs downloadt ook de webpagina's die je toevoegt, en kijkt af en toe bij GitHub of er een update is, zonder iets over jou te sturen. Dat kun je uitzetten. Lees de volledige <a href=\"{{privacy}}\">privacyverklaring</a>."
     },
     "platforms": {
-      "computerKicker": "Op je computer",
+      "computerKicker": "Desktop",
       "computerTitle": "Windows en Mac",
-      "computerText": "Download de app, en alles draait en blijft op je eigen computer. <a href=\"{{get}}\">Orbs downloaden</a>",
-      "browserKicker": "In je browser",
-      "browserTitle": "Eerst proberen",
-      "browserText": "Nog niet klaar om te installeren? Probeer de live demo hier, zonder iets te downloaden. <a href=\"{{demo}}\">Demo openen</a>",
-      "serverKicker": "Voor technische mensen",
-      "serverTitle": "Op een thuisserver",
-      "serverText": "Draai Orbs op een server en gebruik het vanaf elk apparaat, met je gezin of team. <a href=\"{{server}}\">Zo werkt het</a>"
+      "computerText": "Installeer de app, en alles draait op je eigen computer. <a href=\"{{get}}\">Download Orbs</a>",
+      "browserKicker": "Browser",
+      "browserTitle": "Probeer het eerst",
+      "browserText": "Zie hoe Orbs werkt in de live demo, zonder iets te installeren. <a href=\"{{demo}}\">Open de demo</a>",
+      "serverKicker": "Zelf gehost",
+      "serverTitle": "Op je eigen server",
+      "serverText": "Host Orbs voor je huishouden of team, en gebruik het op elk apparaat. <a href=\"{{server}}\">Meer informatie</a>"
     },
     "open": {
-      "eyebrow": "Gratis en open",
-      "title": "Gratis voor iedereen. Zonder addertje.",
-      "body": "Orbs wordt gemaakt door vrijwilligers en open gedeeld, zodat iedereen kan zien hoe het werkt. Geen abonnement, geen advertenties, geen account bij ons. Gebruik het thuis of op je werk.",
-      "star": "Ster op GitHub",
-      "help": "Help Orbs beter maken"
+      "eyebrow": "Open source",
+      "title": "Gratis te gebruiken. Open voor iedereen.",
+      "body": "Orbs is open source onder de MIT-licentie. Geen abonnement, geen advertenties en geen account om aan te maken. Gebruik het thuis of op je werk, en zie precies hoe het werkt.",
+      "github": "Bekijk op GitHub",
+      "help": "Bijdragen"
     },
     "faq": {
-      "title": "Vragen",
+      "title": "Veelgestelde vragen",
       "items": [
-        ["Is Orbs echt gratis?", "Ja, Orbs zelf is gratis, nu en later. De meeste AI-diensten vragen een klein bedrag per vraag (vaak een paar cent per dag). Je kunt ook gratis AI gebruiken die op je eigen computer draait."],
-        ["Moet ik handig zijn met computers?", "Nee. Download de app, installeer hem zoals elk ander programma en begin met chatten. Orbs laat je de eerste keer zien hoe je een AI-dienst koppelt."],
-        ["Welke AI kan ik gebruiken?", "ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) en honderden andere met één OpenRouter-account. Of gratis AI op je eigen computer met Ollama of LM Studio. Elke orb kan een andere gebruiken."],
-        ["Waar gaan mijn gegevens naartoe?", "Je orbs, chats en bestanden blijven op je computer. Alleen je vraag, en wat een orb nodig heeft om te antwoorden, gaat naar de AI-dienst die je koos. Wij zien er niets van: geen tracking, geen dataverzameling."],
-        ["Mijn computer waarschuwt als ik Orbs open. Is het veilig?", "Ja. Orbs is gratis en gemaakt door vrijwilligers, en erkend worden door Microsoft en Apple kost elk jaar geld. Daarom vraagt je computer één keer of je het vertrouwt. Op de downloadpagina staat hoe je verdergaat."],
-        ["Kunnen mijn orbs dingen voor me doen?", "Ja. Ze kunnen zoeken op internet, in je agenda kijken, je e-mail lezen en meer. Als er iets zou veranderen, vragen ze het je eerst."],
-        ["Kan ik Orbs op mijn telefoon gebruiken?", "De app is voor Windows- en Mac-computers. Als iemand Orbs op een thuisserver zet, kun je het ook op je telefoon openen."]
+        ["Is Orbs gratis?", "Ja. Orbs is gratis en blijft gratis. De meeste AI-aanbieders vragen een klein bedrag per gebruik, vaak een paar cent per dag. Je kunt ook een gratis model op je eigen computer draaien."],
+        ["Heb ik technische kennis nodig?", "Nee. Download de app, installeer hem zoals elk ander programma en begin een gesprek. De eerste keer helpt Orbs je een AI-aanbieder te koppelen."],
+        ["Welke AI-modellen kan ik gebruiken?", "ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) en honderden meer via één OpenRouter-account, of gratis modellen op je eigen computer met Ollama of LM Studio. Elke orb kan een ander model gebruiken."],
+        ["Waar worden mijn gegevens opgeslagen?", "Je orbs, gesprekken en bestanden blijven op je computer. Alleen je bericht, en wat een orb nodig heeft om te antwoorden, gaat naar de AI-aanbieder die je koos. Wij ontvangen daar niets van."],
+        ["Mijn computer geeft een waarschuwing als ik Orbs open. Is het veilig?", "Ja. Orbs is een onafhankelijk open-sourceproject, en registratie bij Microsoft en Apple kost elk jaar geld. Daarom vraagt je computer de eerste keer of je de app vertrouwt. Op de downloadpagina staat hoe je verdergaat."],
+        ["Kunnen orbs taken voor me uitvoeren?", "Ja. Ze kunnen op het web zoeken, je agenda bekijken, je e-mail lezen en meer. Ze vragen altijd om toestemming voordat ze iets veranderen."],
+        ["Kan ik Orbs op mijn telefoon gebruiken?", "De app is er voor Windows en Mac. Als Orbs op een server draait, kun je het ook in de browser van je telefoon openen en aan je beginscherm toevoegen."]
       ]
     },
     "final": {
       "title": "Maak kennis met je eerste orb",
-      "text": "Gratis, privé en klaar in een paar minuten."
+      "text": "Privé AI-assistenten, binnen een paar minuten klaar."
+    },
+    "release": {
+      "tag": "Nieuw",
+      "text": "Orbs {{version}} is beschikbaar",
+      "link": "Bekijk wat er nieuw is"
     }
   },
   "get": {
@@ -214,12 +219,12 @@
     "lead": "Gratis voor Windows en Mac. Installeer het zoals elke andere app en chat binnen een paar minuten met je eerste orb. Alles blijft op je eigen computer.",
     "stepsTitle": "In drie stappen aan de slag",
     "steps": [
-      ["Installeer het", "Open het bestand dat je hebt gedownload en volg de stappen, zoals bij elke andere app."],
-      ["Zeg hoi tegen Pip", "Een voorbeeld-orb genaamd Pip wacht op je, zodat je meteen kunt rondkijken."],
-      ["Kies een AI", "Ga naar Modellen en voeg de AI toe die je wilt gebruiken, zoals ChatGPT, Claude of Gemini. Of gebruik gratis AI op je eigen computer."]
+      ["Installeer het", "Open het gedownloade bestand en volg de stappen, zoals bij elke andere app."],
+      ["Maak kennis met Pip", "Een voorbeeld-orb genaamd Pip staat klaar, zodat je meteen kunt rondkijken."],
+      ["Kies een AI-model", "Ga naar Modellen en voeg de AI toe die je wilt gebruiken, zoals ChatGPT, Claude of Gemini. Of gebruik een gratis model op je eigen computer."]
     ],
     "warningTitle": "Zie je een waarschuwing als je het opent?",
-    "warningIntro": "Dat is normaal. Orbs is gratis en gemaakt door vrijwilligers, en erkend worden door Microsoft en Apple kost elk jaar geld. Daarom vraagt je computer de eerste keer of je het vertrouwt. Zo ga je verder:",
+    "warningIntro": "Dat is te verwachten. Orbs is een onafhankelijk open-sourceproject, en registratie bij Microsoft en Apple kost elk jaar geld. Daarom vraagt je computer de eerste keer of je het vertrouwt. Zo ga je verder:",
     "onWindows": "Op Windows",
     "windowsSteps": [
       "Zie je <em>Windows heeft uw pc beschermd</em>, klik dan op <strong>Meer informatie</strong>.",
@@ -240,7 +245,7 @@
     "lookTitle": "Eerst even kijken?",
     "lookText": "Probeer Orbs eerst hier in je browser. Niets te installeren, en niets wat je typt wordt bewaard.",
     "lookButton": "Probeer de live demo",
-    "serverSummary": "<strong>Orbs op een server draaien?</strong> <span class=\"muted\">Voor technische gebruikers: gebruik het vanaf elk apparaat, met je gezin of team.</span>",
+    "serverSummary": "<strong>Orbs op een server draaien?</strong> <span class=\"muted\">Gebruik het op elk apparaat, met je huishouden of team.</span>",
     "serverText": "Orbs draait ook op een thuisserver of cloudmachine met Docker. Iedereen opent het dan in de browser en krijgt een eigen account, en je kunt het op het beginscherm van je telefoon zetten. De <a href=\"{{guide}}\">handleiding voor zelf hosten</a> (in het Engels) behandelt back-ups, HTTPS en updates.",
     "installMethod": "Installatiemethode",
     "methods": {
@@ -249,7 +254,7 @@
       "source": "Vanuit de broncode"
     },
     "helpTitle": "Hulp nodig?",
-    "helpText": "Orbs wordt gemaakt door vrijwilligers, dus een antwoord kan even duren, maar elke vraag is welkom.",
+    "helpText": "Orbs wordt in vrije tijd onderhouden, dus een antwoord kan even duren. Elke vraag is welkom.",
     "readGuide": "Lees de handleiding",
     "ask": "Stel een vraag",
     "report": "Meld een probleem"
@@ -304,9 +309,9 @@
     "browse": "Bekijk alles op <a href=\"{{github}}\">GitHub</a>."
   },
   "notFound": {
-    "title": "Deze orb is afgedwaald",
-    "lead": "De pagina die je zoekt is er niet. Misschien is hij verplaatst, of zit er een typfout in de link.",
+    "title": "Pagina niet gevonden",
+    "lead": "De pagina die je zoekt bestaat niet. Misschien is hij verplaatst, of klopt de link niet.",
     "home": "Terug naar home",
-    "docs": "Lees de documentatie"
+    "docs": "Bekijk de documentatie"
   }
 }

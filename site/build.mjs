@@ -168,6 +168,17 @@ export function prepareChangelog(markdown) {
   return empty ? [...lines.slice(0, start), ...lines.slice(end)].join('\n') : markdown
 }
 
+/**
+ * The newest released version in the changelog, for the "what's new" link on the home page:
+ * `{ version, anchor }`, where `anchor` is the id its heading gets on the changelog page. Null without a release.
+ */
+export function latestRelease(markdown) {
+  const match = markdown.match(/^## \[(\d+\.\d+\.\d+)\](?: - (\d{4}-\d{2}-\d{2}))?\s*$/m)
+  if (!match) return null
+  const [, version, date] = match
+  return { version, anchor: slugify(date ? `${version} - ${date}` : version, new Map()) }
+}
+
 // ---------------------------------------------------------------------------
 // Docs navigation
 
@@ -243,6 +254,8 @@ function build() {
   rmSync(out, { recursive: true, force: true })
   mkdirSync(out, { recursive: true })
   const description = translator('en')('meta.description')
+  const changelogMarkdown = readFileSync(join(repoRoot, 'CHANGELOG.md'), 'utf8')
+  const release = latestRelease(changelogMarkdown)
 
   // Hand-made pages, in every language: English at the root, the others under /<code>/.
   for (const { code } of LANGUAGES) {
@@ -265,14 +278,14 @@ function build() {
           lang: code,
           page,
           scripts: current === 'home' ? ['home.js'] : [],
-          body: render({ root, home: `${root}${prefix}`, t }),
+          body: render({ root, home: `${root}${prefix}`, t, release }),
         }),
       )
     }
   }
 
   // Changelog
-  const changelog = renderMarkdown(prepareChangelog(readFileSync(join(repoRoot, 'CHANGELOG.md'), 'utf8')), 'CHANGELOG.md', 'changelog/')
+  const changelog = renderMarkdown(prepareChangelog(changelogMarkdown), 'CHANGELOG.md', 'changelog/')
   write(
     join(out, 'changelog/index.html'),
     layout({

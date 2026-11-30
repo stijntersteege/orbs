@@ -17,7 +17,6 @@ export function escapeHtml(text) {
 }
 
 const ICONS = {
-  star: '<path d="M12 3l2.8 5.6 6.2.9-4.5 4.4 1 6.1L12 17.1 6.5 20l1-6.1L3 9.5l6.2-.9z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
@@ -39,11 +38,11 @@ export function icon(name, size = 18) {
 
 /** Header links: [text key, link, link on the home page itself, 'root' for pages that are English only]. */
 const NAV = [
-  ['chrome.nav.ideas', '#jobs', '#jobs'],
   ['chrome.nav.features', '#features', '#features'],
   ['chrome.nav.models', '#models', '#models'],
-  ['chrome.nav.help', 'docs/guides/desktop-app/', null, 'root'],
-  ['chrome.nav.openSource', 'open-source/'],
+  ['chrome.nav.privacy', '#privacy', '#privacy'],
+  ['chrome.nav.docs', 'docs/', null, 'root'],
+  ['chrome.nav.changelog', 'changelog/', null, 'root'],
 ]
 
 /** Links to this page in every language. Pages that are English only link to each language's home instead. */
@@ -69,7 +68,7 @@ function header(ctx) {
     return `<a href="${target}"${active}>${t(key)}</a>`
   }).join('')
   // On small screens the header download makes way for the menu, which then carries the download and the demo.
-  const extras = `<a class="nav-extra" href="${home}get/">${t('chrome.download')}</a><a class="nav-extra" href="${root}demo/">${t('chrome.footer.liveDemo')}</a>`
+  const extras = `<a class="nav-extra" href="${home}get/">${t('chrome.download')}</a><a class="nav-extra" href="${root}demo/">${t('chrome.tryDemo')}</a>`
   return `<header class="site-header" data-header>
   <div class="header-inner">
     <a class="brand" href="${home}">${orb({ eyes: 'dots', accessory: 'none', blush: false, glow: false, size: 30 })}<span>orbs</span></a>
@@ -77,7 +76,7 @@ function header(ctx) {
     <div class="header-actions">
       ${languageMenu(ctx)}
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="${escapeHtml(t('chrome.themeToggle'))}" data-label-light="${escapeHtml(t('chrome.toLight'))}" data-label-dark="${escapeHtml(t('chrome.toDark'))}">${icon('sun', 18).replace('class="icon"', 'class="icon icon-sun"')}${icon('moon', 18).replace('class="icon"', 'class="icon icon-moon"')}</button>
-      <a class="v2-btn v2-btn-small v2-btn-quiet ghost" href="${REPO}">${icon('star', 15)}${t('chrome.star')}</a>
+      <a class="v2-btn v2-btn-small v2-btn-quiet ghost" href="${root}demo/">${t('chrome.tryDemo')}</a>
       <a class="v2-btn v2-btn-small v2-btn-solid header-download" href="${home}get/">${icon('download', 15)}${t('chrome.download')}</a>
       <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="main-nav" aria-label="${escapeHtml(t('chrome.menu'))}">${icon('menu', 20)}</button>
     </div>
@@ -97,28 +96,28 @@ function footer({ root, home, t }) {
         <span class="footer-brand">orbs</span>
         <p>${t('chrome.footer.tagline')}</p>
       </div>
-      ${col(t('chrome.footer.orbs'), [
+      ${col(t('chrome.footer.product'), [
         [t('chrome.download'), `${home}get/`],
         [t('chrome.footer.liveDemo'), `${root}demo/`],
-        [t('chrome.nav.help'), `${root}docs/guides/desktop-app/`],
-        [t('chrome.footer.whatsNew'), `${root}changelog/`],
+        [t('chrome.footer.changelog'), `${root}changelog/`],
+        [t('chrome.footer.selfHosting'), `${root}docs/guides/self-hosting/`],
       ])}
-      ${col(t('chrome.footer.openSource'), [
-        ['GitHub', REPO],
-        [t('chrome.footer.contribute'), `${home}open-source/`],
+      ${col(t('chrome.footer.resources'), [
+        [t('chrome.footer.guide'), `${root}docs/guides/using-orbs/`],
         [t('chrome.footer.docs'), `${root}docs/`],
-        [t('chrome.footer.license'), `${root}license/`],
-        [t('chrome.footer.security'), `${root}security/`],
+        [t('chrome.footer.openSource'), `${home}open-source/`],
+        ['GitHub', REPO],
       ])}
       ${col(t('chrome.footer.legal'), [
         [t('chrome.footer.privacy'), `${root}privacy/`],
+        [t('chrome.footer.security'), `${root}security/`],
+        [t('chrome.footer.license'), `${root}license/`],
         [t('chrome.footer.conduct'), `${root}code-of-conduct/`],
-        [t('chrome.footer.contributing'), `${root}contributing/`],
       ])}
     </div>
     <div class="footer-bottom">
       <span>© 2026 Orbs contributors · <a href="${root}license/">${t('chrome.footer.mit')}</a></span>
-      <span>${t('chrome.footer.madeWith')} <a href="https://stijntersteege.nl/">Stijn ter Steege</a></span>
+      <span>${t('chrome.footer.madeBy')} <a href="https://stijntersteege.nl/">Stijn ter Steege</a></span>
     </div>
   </div>
 </footer>`
