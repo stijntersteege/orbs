@@ -19,6 +19,13 @@ Feature: Using tools
     When I approve the tool call
     Then the reply finishes and the last saved reply lists the tool "current_time"
 
+  Scenario: My chats show which chat waits for my approval
+    When I say "/tool current_time" to "Pip"
+    Then "Pip" asks to use "current_time"
+    And my chats list that chat as waiting for my approval
+    When I approve the tool call
+    Then my chats no longer list it as waiting for my approval
+
   Scenario: Declining a tool call
     When I say '/tool calculator {"expression":"1+1"}' to "Pip"
     And I decline the tool call

@@ -11,6 +11,9 @@ namespace Orbs.Application.Conversations;
 public interface IToolApprovalRepository : IRepository<ToolApproval>
 {
     Task<IReadOnlyList<ToolApproval>> ListPendingAsync(Guid conversationId, CancellationToken cancellationToken = default);
+
+    /// <summary>Which of these conversations have a tool call that waits for the person's approval.</summary>
+    Task<IReadOnlySet<Guid>> ListWaitingAsync(IReadOnlyCollection<Guid> conversationIds, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

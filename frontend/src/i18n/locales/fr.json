@@ -595,6 +595,8 @@
     }
   },
   "chats": {
+    "replying": "En train d'écrire…",
+    "waiting": "Vous attend",
     "thisOrb": "cet orb",
     "title": "Chats avec {{name}}",
     "subtitle": "Ouvrez, renommez ou supprimez vos chats. La suppression d'un chat est irréversible.",

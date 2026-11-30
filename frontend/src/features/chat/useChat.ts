@@ -56,6 +56,8 @@ export interface ChatState {
   approval: Approval | null
   /** The orb writing the reply that streams right now. */
   replyingOrbId?: string
+  /** The conversation this state belongs to. */
+  for?: string
 }
 
 const current = (state: ChatState) => state.activity.at(-1)
@@ -158,12 +160,22 @@ export function reduceChatEvent(state: ChatState, event: ChatEvent, now = new Da
   }
 }
 
-/** Sends messages to one conversation and streams the orb's replies. */
+/** The reply this page shows as it streams: which chat it belongs to and how to stop listening. */
+interface Listening {
+  conversationId: string
+  controller: AbortController
+}
+
+/**
+ * Sends messages to one conversation and streams the orb's replies. Replies run on the server: leaving the chat
+ * only stops listening, and opening a chat whose orb is still answering picks the reply up again.
+ */
 export function useChat(
   conversationId: string | undefined,
   initial: Message[] | undefined,
   initialHasMore = false,
   initialApproval: Approval | null = null,
+  initialReplying = false,
 ) {
   const client = useQueryClient()
   const [state, setState] = useState<ChatState>({
@@ -176,17 +188,64 @@ export function useChat(
     approval: null,
   })
   const [loadingEarlier, setLoadingEarlier] = useState(false)
-  const abort = useRef<AbortController | null>(null)
+  const listening = useRef<Listening | null>(null)
   // The conversation whose activity is on screen. Refetching it keeps the activity; another chat starts empty.
   const activityFor = useRef<string | undefined>(conversationId)
 
-  // Load server messages when the conversation changes, but never over a reply that is still streaming
-  // (starting a new chat navigates to its id while the first reply is in flight).
+  /** Streams events into the state, whatever started them: a message, an approval or picking up a running reply. */
+  const stream = useCallback(
+    async (targetId: string, events: (signal: AbortSignal) => AsyncGenerator<ChatEvent>) => {
+      listening.current?.controller.abort()
+      const controller = new AbortController()
+      const mine: Listening = { conversationId: targetId, controller }
+      listening.current = mine
+      // Only the reply on screen may change the state; one left behind just stops.
+      const onScreen = () => listening.current === mine
+      let first = true
+      try {
+        for await (const event of events(controller.signal)) {
+          if (!onScreen()) break
+          setState((s) => reduceChatEvent(s, event))
+          if (first) {
+            first = false
+            // The chat lists show which chat is being answered, so they learn about the reply right away.
+            void client.invalidateQueries({ queryKey: ['conversations'] })
+          }
+        }
+      } catch (error) {
+        if (onScreen() && !controller.signal.aborted) {
+          setState((s) => ({
+            ...s,
+            streaming: null,
+            error: error instanceof Error ? error.message : i18n.t('chat.sendFailed'),
+          }))
+        }
+      } finally {
+        if (onScreen()) {
+          listening.current = null
+          // A stream that ends without a done or error event (stopped, or the reply had just finished).
+          setState((s) => (s.streaming === null ? s : { ...s, streaming: null }))
+        }
+        void client.invalidateQueries({ queryKey: ['conversations'] })
+        void client.invalidateQueries({ queryKey: keys.conversation(targetId) })
+        // The orb may have remembered or forgotten something.
+        void client.invalidateQueries({ queryKey: ['memories'] })
+      }
+    },
+    [client],
+  )
+
+  // Load server messages when the conversation changes, but never over a reply on screen that is still streaming
+  // (starting a new chat navigates to its id while the first reply is in flight). Another chat stops listening to
+  // the old reply, which carries on at the server, and picks up its own reply if its orb is still answering.
   useEffect(() => {
-    if (abort.current) return
+    if (listening.current?.conversationId === conversationId) return
+    listening.current?.controller.abort()
+    listening.current = null
     const same = activityFor.current === conversationId
     activityFor.current = conversationId
     setState((s) => ({
+      for: conversationId,
       messages: initial ?? [],
       streaming: null,
       model: null,
@@ -195,38 +254,18 @@ export function useChat(
       hasMore: initialHasMore,
       approval: initialApproval,
     }))
-  }, [initial, conversationId, initialHasMore, initialApproval])
+    if (conversationId && initialReplying) {
+      void stream(conversationId, (signal) => conversationsApi.follow(conversationId, signal))
+    }
+  }, [initial, conversationId, initialHasMore, initialApproval, initialReplying, stream])
 
-  useEffect(() => () => abort.current?.abort(), [])
-
-  /** Streams events into the state, whatever started them: a message or an answer to an approval. */
-  const stream = useCallback(
-    async (targetId: string, events: (signal: AbortSignal) => AsyncGenerator<ChatEvent>) => {
-      const controller = new AbortController()
-      abort.current = controller
-      try {
-        for await (const event of events(controller.signal)) {
-          setState((s) => reduceChatEvent(s, event))
-        }
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          setState((s) => ({
-            ...s,
-            streaming: null,
-            error: error instanceof Error ? error.message : i18n.t('chat.sendFailed'),
-          }))
-        } else {
-          setState((s) => ({ ...s, streaming: null }))
-        }
-      } finally {
-        abort.current = null
-        void client.invalidateQueries({ queryKey: ['conversations'] })
-        void client.invalidateQueries({ queryKey: keys.conversation(targetId) })
-        // The orb may have remembered or forgotten something.
-        void client.invalidateQueries({ queryKey: ['memories'] })
-      }
+  // Leaving the page stops listening; the reply itself carries on at the server.
+  useEffect(
+    () => () => {
+      listening.current?.controller.abort()
+      listening.current = null
     },
-    [client],
+    [],
   )
 
   const send = useCallback(
@@ -263,7 +302,12 @@ export function useChat(
     [conversationId, state.approval, stream],
   )
 
-  const stop = useCallback(() => abort.current?.abort(), [])
+  /** Stops the orb's reply at the server, not just listening to it. */
+  const stop = useCallback(() => {
+    const target = listening.current?.conversationId ?? conversationId
+    listening.current?.controller.abort()
+    if (target) void conversationsApi.stop(target).catch(() => undefined)
+  }, [conversationId])
 
   /** Prepends the page of messages before the oldest one on screen. */
   const loadEarlier = useCallback(async () => {
@@ -298,11 +342,28 @@ export function useChat(
   /** Call when a new conversation is created for the first message, so its activity is kept. */
   const adopt = useCallback((id: string) => {
     activityFor.current = id
+    setState((s) => ({ ...s, for: id }))
   }, [])
 
+  // Right after you switch chats, and before the effect above has loaded the new one, the state still belongs to
+  // the chat you left. Show the new chat's saved messages instead, so the old chat never flashes up in it.
+  const shown: ChatState =
+    state.for === conversationId
+      ? state
+      : {
+          for: conversationId,
+          messages: initial ?? [],
+          streaming: null,
+          model: null,
+          error: null,
+          activity: activityFromHistory(initial ?? []),
+          hasMore: initialHasMore,
+          approval: initialApproval,
+        }
+
   return {
-    ...state,
-    isStreaming: state.streaming !== null,
+    ...shown,
+    isStreaming: shown.streaming !== null,
     send,
     removeMessage,
     decide,

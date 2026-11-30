@@ -225,6 +225,10 @@ export interface ConversationSummary {
   updatedAt: string
   /** Every orb in the chat; more than one makes it a group chat. */
   orbIds?: string[]
+  /** True while an orb is writing a reply in this chat. */
+  replying?: boolean
+  /** True while a tool call in this chat waits for your approval. */
+  waitingForApproval?: boolean
 }
 
 export interface Conversation extends ConversationSummary {
@@ -235,6 +239,8 @@ export interface Conversation extends ConversationSummary {
   pendingApproval?: Approval
   /** Context sources (usually files) that only this chat reads. */
   attachedSourceIds?: string[]
+  /** True while an orb is writing a reply; follow it with `conversationsApi.follow`. */
+  replying?: boolean
 }
 
 export interface MessagePage {

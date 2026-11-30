@@ -130,6 +130,22 @@ export const conversationsApi = {
     yield* readServerSentEvents<ChatEvent>(response.body)
   },
 
+  /**
+   * Follows the reply an orb is writing right now, from its start. Yields nothing when it is not replying.
+   * Replies run on the server, so a chat you left keeps going and you can pick it up here.
+   */
+  async *follow(id: string, signal?: AbortSignal): AsyncGenerator<ChatEvent> {
+    const response = await request(`/api/conversations/${id}/reply`, {
+      headers: { Accept: 'text/event-stream' },
+      signal,
+    })
+    if (response.status === 204 || !response.body) return
+    yield* readServerSentEvents<ChatEvent>(response.body)
+  },
+
+  /** Stops the reply an orb is writing; what it wrote so far is not saved. */
+  stop: (id: string) => http.delete(`/api/conversations/${id}/reply`),
+
   /** Answers a tool call that waits for approval and yields the rest of the reply. */
   async *decide(
     id: string,

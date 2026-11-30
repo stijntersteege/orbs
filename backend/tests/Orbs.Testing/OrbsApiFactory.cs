@@ -64,6 +64,9 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
     /// <summary>Whether the server may look for updates (<c>Orbs:Updates:Check</c>).</summary>
     public bool UpdateChecks { get; init; } = true;
 
+    /// <summary>The model that waits for the test before it finishes a reply.</summary>
+    public GatedModelAdapter Gated { get; } = new();
+
     /// <summary>The in-memory MCP client every MCP server talks to in tests.</summary>
     public FakeMcpClient McpClient { get; } = new();
 
@@ -177,6 +180,7 @@ public class OrbsApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IModelAdapter, AnthropicModelAdapter>();
             services.AddSingleton<IModelAdapter, GeminiModelAdapter>();
             services.AddSingleton<IModelAdapter>(new FailingModelAdapter());
+            services.AddSingleton<IModelAdapter>(Gated);
 
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);

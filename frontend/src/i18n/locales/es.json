@@ -595,6 +595,8 @@
     }
   },
   "chats": {
+    "replying": "Escribiendo…",
+    "waiting": "Te espera",
     "thisOrb": "este orb",
     "title": "Chats con {{name}}",
     "subtitle": "Abre, renombra o elimina tus chats. Eliminar un chat no se puede deshacer.",

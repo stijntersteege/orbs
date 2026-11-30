@@ -34,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<ToolCatalog>();
         services.AddScoped<ToolRunner>();
         services.AddScoped<ReplyEngine>();
+        services.AddSingleton<ReplyHub>();
         services.AddScoped<MemoryService>();
         services.AddScoped<EmbedderResolver>();
         services.AddScoped<ContextIndexer>();

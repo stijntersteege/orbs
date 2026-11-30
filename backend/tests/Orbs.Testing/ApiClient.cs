@@ -56,6 +56,28 @@ public sealed class ApiClient(HttpClient http)
         return await CollectAsync(response);
     }
 
+    /// <summary>Sends a message and stops listening as soon as the reply starts, like closing the page.</summary>
+    public async Task SendAndLeaveAsync(Guid conversationId, string content)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/conversations/{conversationId}/messages")
+        {
+            Content = JsonContent.Create(new SendMessageRequest(content), options: Json),
+        };
+        using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        response.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>
+    /// Follows the reply an orb is writing right now; no events when it is not replying. <paramref name="whileListening"/>
+    /// runs once the server has started sending.
+    /// </summary>
+    public async Task<SendResult> FollowReplyAsync(Guid conversationId, Action? whileListening = null)
+    {
+        var response = await Http.GetAsync(new Uri($"/api/conversations/{conversationId}/reply", UriKind.Relative), HttpCompletionOption.ResponseHeadersRead);
+        whileListening?.Invoke();
+        return await CollectAsync(response);
+    }
+
     private static async Task<SendResult> CollectAsync(HttpResponseMessage response)
     {
         if (!response.IsSuccessStatusCode)

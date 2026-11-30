@@ -1,5 +1,6 @@
 using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
+using Orbs.Application.Accounts;
 using Orbs.Application.Conversations;
 
 namespace Orbs.Api.Endpoints;
@@ -53,21 +54,34 @@ internal static class ConversationEndpoints
             })
             .WithSummary("Delete a conversation");
 
-        group.MapPost("/{id:guid}/messages", async (Guid id, SendMessageRequest request, ChatService chat, CancellationToken ct) =>
+        group.MapPost("/{id:guid}/messages", async (Guid id, SendMessageRequest request, ReplyHub hub, CurrentUser user, CancellationToken ct) =>
             {
-                var events = await chat.SendAsync(id, request, ct);
-                return TypedResults.ServerSentEvents(ToSse(events, ct));
+                var reply = await hub.StartAsync(id, user, (chat, token) => chat.SendAsync(id, request, token));
+                return TypedResults.ServerSentEvents(ToSse(reply.ReadAsync(ct), ct));
             })
-            .WithSummary("Send a message and stream the reply as server-sent events (start, delta, tool_call, tool_result, approval_required, done, error)");
+            .WithSummary("Send a message and stream the reply as server-sent events (start, delta, tool_call, tool_result, approval_required, done, error). The reply keeps going when you stop listening.");
+
+        group.MapGet("/{id:guid}/reply", async Task<IResult> (Guid id, ChatService chat, CancellationToken ct) =>
+                await chat.WatchAsync(id, ct) is { } events
+                    ? TypedResults.ServerSentEvents(ToSse(events, ct))
+                    : TypedResults.NoContent())
+            .WithSummary("Follow the reply an orb is writing right now, from its start, as server-sent events; 204 when it is not replying");
+
+        group.MapDelete("/{id:guid}/reply", async (Guid id, ChatService chat, CancellationToken ct) =>
+            {
+                await chat.StopAsync(id, ct);
+                return TypedResults.NoContent();
+            })
+            .WithSummary("Stop the reply an orb is writing; what it wrote so far is not saved");
 
         MapApprovals(group);
     }
 
     private static void MapApprovals(RouteGroupBuilder group) =>
-        group.MapPost("/{id:guid}/approvals/{approvalId:guid}", async (Guid id, Guid approvalId, DecideRequest request, ChatService chat, CancellationToken ct) =>
+        group.MapPost("/{id:guid}/approvals/{approvalId:guid}", async (Guid id, Guid approvalId, DecideRequest request, ReplyHub hub, CurrentUser user, CancellationToken ct) =>
             {
-                var events = await chat.DecideAsync(id, approvalId, request, ct);
-                return TypedResults.ServerSentEvents(ToSse(events, ct));
+                var reply = await hub.StartAsync(id, user, (chat, token) => chat.DecideAsync(id, approvalId, request, token));
+                return TypedResults.ServerSentEvents(ToSse(reply.ReadAsync(ct), ct));
             })
             .WithSummary("Answer a tool call that waits for approval (approve, deny or always) and stream the rest of the reply");
 

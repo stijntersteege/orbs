@@ -23,6 +23,15 @@ public sealed class CurrentUser
         IsSystem = false;
     }
 
+    /// <summary>Acts for whoever <paramref name="other"/> acts for, such as background work a request started.</summary>
+    public void ActAs(CurrentUser other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        UserId = other.UserId;
+        IsAdmin = other.IsAdmin;
+        IsSystem = other.IsSystem;
+    }
+
     public void ActAsSystem()
     {
         UserId = null;

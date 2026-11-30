@@ -11,7 +11,7 @@ import {
   type RouteObject,
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { useContextSources, useOrbs } from '@/api/queries'
+import { useContextSources, useConversations, useOrbs } from '@/api/queries'
 import type { ContextSource, Orb as OrbModel } from '@/api/types'
 import { Orb } from '@/components/orb/Orb'
 import { Icon, type IconName } from '@/components/ui/icons'
@@ -165,6 +165,15 @@ export function AppShell({ background = [] }: { background?: RouteObject[] }) {
   const { t } = useTranslation()
   const { data: orbs } = useOrbs()
   const { data: sources } = useContextSources()
+  const { data: chats } = useConversations()
+  // The chat each orb is busy in: answering, or waiting for your approval. Picking that orb opens it, so a reply
+  // you left, or a question it asked you there, is easy to find. Answering wins over waiting.
+  const busyIn = new Map<string, { chatId: string; replying: boolean }>()
+  for (const c of chats ?? []) {
+    if (c.replying) busyIn.set(c.orbId, { chatId: c.id, replying: true })
+    else if (c.waitingForApproval && !busyIn.has(c.orbId))
+      busyIn.set(c.orbId, { chatId: c.id, replying: false })
+  }
   const { settings } = useSettings()
   // The layout sits above the chat route, so it reads the orb from the URL itself.
   const orbId = useMatch('/orbs/:orbId/*')?.params.orbId
@@ -240,20 +249,28 @@ export function AppShell({ background = [] }: { background?: RouteObject[] }) {
             const tone = statusOf(orb, sources)
             const statusLabel = t(`shell.status.${tone}`)
             const active = orb.id === activeId
+            const busy = busyIn.get(orb.id)
             return (
               <Link
                 key={orb.id}
-                to={`/orbs/${orb.id}/chat`}
+                to={busy ? `/orbs/${orb.id}/chat/${busy.chatId}` : `/orbs/${orb.id}/chat`}
                 className={[styles.orbItem, active && styles.active].filter(Boolean).join(' ')}
                 aria-current={active ? 'page' : undefined}
               >
                 <Orb
                   size={32}
+                  state={busy ? (busy.replying ? 'thinking' : 'waiting') : 'idle'}
                   appearance={{ ...orb.appearance, glow: false, floating: false, accessory: 'none' }}
                 />
                 <span className={styles.orbText}>
                   <span className={styles.orbName}>{orb.name}</span>
-                  {orb.description && <span className={styles.orbDescription}>{orb.description}</span>}
+                  {busy ? (
+                    <span className={styles.orbDescription} data-waiting={!busy.replying || undefined}>
+                      {busy.replying ? t('chats.replying') : t('chats.waiting')}
+                    </span>
+                  ) : (
+                    orb.description && <span className={styles.orbDescription}>{orb.description}</span>
+                  )}
                 </span>
                 <span className={styles.dot} data-tone={tone} title={statusLabel}>
                   <span className="visually-hidden">{statusLabel}</span>

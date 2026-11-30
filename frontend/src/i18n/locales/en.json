@@ -595,6 +595,8 @@
     }
   },
   "chats": {
+    "replying": "Writing…",
+    "waiting": "Waiting for you",
     "thisOrb": "this orb",
     "title": "Chats with {{name}}",
     "subtitle": "Open, rename or delete your chats. Deleting a chat cannot be undone.",

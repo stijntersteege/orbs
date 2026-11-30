@@ -1,5 +1,5 @@
 import { readServerSentEvents } from '@/api/sse'
-import type { ChatEvent, Conversation, Orb } from '@/api/types'
+import type { ChatEvent, Conversation, ConversationSummary, Orb } from '@/api/types'
 import { installDemo } from './install'
 import { DemoServer } from './server'
 
@@ -47,6 +47,48 @@ describe('DemoServer', () => {
     expect(result.body.detail).toBe('The name is required.')
   })
 
+  it('keeps replying after the page stops listening, and lets it pick the reply up again', async () => {
+    const server = new DemoServer({ wordDelay: 5 })
+    const conversation = await call<Conversation>(server, 'POST', '/api/conversations', {
+      orbId: 'demo-orb-pip',
+    })
+    const path = `/api/conversations/${conversation.body.id}`
+    const sent = await server.handle('POST', new URL(`${path}/messages`, base), { content: 'one two three' })
+    await sent.body!.cancel()
+
+    expect((await call<Conversation>(server, 'GET', path)).body.replying).toBe(true)
+    const listed = await call<ConversationSummary[]>(server, 'GET', '/api/conversations')
+    expect(listed.body.find((c) => c.id === conversation.body.id)?.replying).toBe(true)
+    const followed = await server.handle('GET', new URL(`${path}/reply`, base), undefined)
+    const events: ChatEvent[] = []
+    for await (const event of readServerSentEvents<ChatEvent>(followed.body!)) events.push(event)
+
+    expect(events[0]!.type).toBe('start')
+    expect(events.at(-1)!.type).toBe('done')
+    const after = await call<Conversation>(server, 'GET', path)
+    expect(after.body.replying).toBe(false)
+    expect(after.body.messages.at(-1)!.role).toBe('assistant')
+    expect((await server.handle('GET', new URL(`${path}/reply`, base), undefined)).status).toBe(204)
+  })
+
+  it('stops a reply on request without saving it', async () => {
+    const server = new DemoServer({ wordDelay: 20 })
+    const conversation = await call<Conversation>(server, 'POST', '/api/conversations', {
+      orbId: 'demo-orb-pip',
+    })
+    const path = `/api/conversations/${conversation.body.id}`
+    const sent = await server.handle('POST', new URL(`${path}/messages`, base), {
+      content: 'one two three four',
+    })
+    expect((await call(server, 'DELETE', `${path}/reply`)).status).toBe(204)
+    for await (const _ of readServerSentEvents<ChatEvent>(sent.body!)) {
+      // Drain until the stopped reply ends.
+    }
+    const after = await call<Conversation>(server, 'GET', path)
+    expect(after.body.replying).toBe(false)
+    expect(after.body.messages.map((m) => m.role)).toEqual(['user'])
+  })
+
   it('asks before a tool call and continues once approved', async () => {
     const server = new DemoServer({ wordDelay: 0 })
     const conversation = await call<Conversation>(server, 'POST', '/api/conversations', {
@@ -67,12 +109,18 @@ describe('DemoServer', () => {
     const ask = asked.at(-1)
     expect(ask?.type).toBe('approval_required')
     const approvalId = ask?.type === 'approval_required' ? ask.approvalId : ''
+    const waiting = async () =>
+      (await call<ConversationSummary[]>(server, 'GET', '/api/conversations')).body.find(
+        (c) => c.id === conversation.body.id,
+      )?.waitingForApproval
+    expect(await waiting()).toBe(true)
 
     const rest = await read(
       await server.handle('POST', new URL(`${path}/approvals/${approvalId}`, base), { decision: 'approve' }),
     )
     expect(rest.flatMap((e) => (e.type === 'delta' ? [e.text] : [])).join('')).toBe('calculator said: 42')
     expect(rest.find((e) => e.type === 'tool_result')).toMatchObject({ decision: 'approved' })
+    expect(await waiting()).toBe(false)
   })
 
   it('streams an echo reply and stores the conversation', async () => {
