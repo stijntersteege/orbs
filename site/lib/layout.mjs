@@ -117,7 +117,7 @@ function footer({ root, home, t }) {
     </div>
     <div class="footer-bottom">
       <span>© 2026 Orbs contributors · <a href="${root}license/">${t('chrome.footer.mit')}</a></span>
-      <span>${t('chrome.footer.madeBy')} <a href="https://stijntersteege.nl/">Stijn ter Steege</a></span>
+      <span>${t('chrome.footer.madeWith')} <a href="https://stijntersteege.nl/">Stijn ter Steege</a></span>
     </div>
   </div>
 </footer>`

@@ -42,7 +42,7 @@
       "license": "Licentie",
       "conduct": "Gedragscode",
       "mit": "MIT-licentie",
-      "madeBy": "Gemaakt door"
+      "madeWith": "Gemaakt met <span role=\"img\" aria-label=\"liefde\">❤️</span> door"
     },
     "tryDemo": "Probeer de demo"
   },

@@ -42,7 +42,7 @@
       "license": "Licencia",
       "conduct": "Código de conducta",
       "mit": "Licencia MIT",
-      "madeBy": "Creado por"
+      "madeWith": "Hecho con <span role=\"img\" aria-label=\"amor\">❤️</span> por"
     },
     "tryDemo": "Probar la demo"
   },
