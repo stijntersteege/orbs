@@ -109,12 +109,18 @@ describe('DemoServer', () => {
     const ask = asked.at(-1)
     expect(ask?.type).toBe('approval_required')
     const approvalId = ask?.type === 'approval_required' ? ask.approvalId : ''
+    const waiting = async () =>
+      (await call<ConversationSummary[]>(server, 'GET', '/api/conversations')).body.find(
+        (c) => c.id === conversation.body.id,
+      )?.waitingForApproval
+    expect(await waiting()).toBe(true)
 
     const rest = await read(
       await server.handle('POST', new URL(`${path}/approvals/${approvalId}`, base), { decision: 'approve' }),
     )
     expect(rest.flatMap((e) => (e.type === 'delta' ? [e.text] : [])).join('')).toBe('calculator said: 42')
     expect(rest.find((e) => e.type === 'tool_result')).toMatchObject({ decision: 'approved' })
+    expect(await waiting()).toBe(false)
   })
 
   it('streams an echo reply and stores the conversation', async () => {

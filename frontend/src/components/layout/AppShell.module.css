@@ -137,6 +137,12 @@
   white-space: nowrap;
 }
 
+/* An orb that waits for your approval asks you to do something, so it stands out. */
+.orbDescription[data-waiting] {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
 .dot {
   flex-shrink: 0;
   width: 7px;
