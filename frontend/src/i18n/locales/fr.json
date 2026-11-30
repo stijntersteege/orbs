@@ -747,6 +747,9 @@
       "screenshot": "Capture d’écran de {{site}} prise",
       "searching": "Recherche de « {{query}} »…",
       "searched": "Recherché « {{query}} »",
+      "readFailed": "Impossible de lire {{site}}",
+      "screenshotFailed": "Impossible de capturer {{site}}",
+      "searchFailed": "Impossible de rechercher « {{query}} »",
       "failed": "échec",
       "declined": "refusé"
     },

@@ -41,6 +41,26 @@ describe('ToolCalls', () => {
     )
   })
 
+  it('says plainly when a tool did not work', () => {
+    renderPage(
+      <ToolCalls
+        calls={[
+          {
+            callId: '1',
+            tool: 'fetch_page',
+            arguments: '{"url":"https://example.com"}',
+            result: 'Refused',
+            isError: true,
+          },
+          { callId: '2', tool: 'calculator', arguments: '{}', result: 'Bad sum', isError: true },
+        ]}
+      />,
+    )
+    expect(screen.getByText('Could not read example.com')).toBeInTheDocument()
+    expect(screen.queryByText('Read example.com')).not.toBeInTheDocument()
+    expect(screen.getAllByText('failed')).toHaveLength(1)
+  })
+
   it('marks a declined tool call', () => {
     renderPage(
       <ToolCalls

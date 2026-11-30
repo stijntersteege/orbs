@@ -747,6 +747,9 @@
       "screenshot": "Screenshot van {{site}} gemaakt",
       "searching": "Zoeken naar “{{query}}”…",
       "searched": "Gezocht naar “{{query}}”",
+      "readFailed": "Kon {{site}} niet lezen",
+      "screenshotFailed": "Kon geen screenshot van {{site}} maken",
+      "searchFailed": "Kon niet zoeken naar “{{query}}”",
       "failed": "mislukt",
       "declined": "geweigerd"
     },

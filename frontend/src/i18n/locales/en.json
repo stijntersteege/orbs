@@ -747,6 +747,9 @@
       "screenshot": "Took a screenshot of {{site}}",
       "searching": "Searching for “{{query}}”…",
       "searched": "Searched for “{{query}}”",
+      "readFailed": "Could not read {{site}}",
+      "screenshotFailed": "Could not take a screenshot of {{site}}",
+      "searchFailed": "Could not search for “{{query}}”",
       "failed": "failed",
       "declined": "declined"
     },

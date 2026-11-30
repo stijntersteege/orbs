@@ -33,19 +33,29 @@ const ICONS: Record<string, IconName> = {
   web_search: 'search',
 }
 
-/** What the orb did, said plainly: "Read example.com", "Took a screenshot of example.com". */
+/** Tools whose label already says when they did not work, so they need no "failed" tag. */
+const SAYS_FAILED = new Set(['fetch_page', 'screenshot_page', 'web_search'])
+
+/**
+ * What the orb did, said plainly: "Read example.com", "Took a screenshot of example.com", or "Could not read
+ * example.com" when it did not work.
+ */
 function useLabel() {
   const { t } = useTranslation()
-  return (call: ToolActivity) => {
+  return (call: ToolActivity, failed: boolean) => {
     const running = call.result === undefined
+    const pick = <K extends string>(doing: K, done: K, notDone: K): K =>
+      running ? doing : failed ? notDone : done
     const url = argument(call.arguments, 'url')
     switch (call.tool) {
       case 'fetch_page':
-        return t(running ? 'chat.tools.reading' : 'chat.tools.read', { site: site(url) })
+        return t(pick('chat.tools.reading', 'chat.tools.read', 'chat.tools.readFailed'), { site: site(url) })
       case 'screenshot_page':
-        return t(running ? 'chat.tools.screenshotting' : 'chat.tools.screenshot', { site: site(url) })
+        return t(pick('chat.tools.screenshotting', 'chat.tools.screenshot', 'chat.tools.screenshotFailed'), {
+          site: site(url),
+        })
       case 'web_search':
-        return t(running ? 'chat.tools.searching' : 'chat.tools.searched', {
+        return t(pick('chat.tools.searching', 'chat.tools.searched', 'chat.tools.searchFailed'), {
           query: argument(call.arguments, 'query') ?? '',
         })
       default:
@@ -78,9 +88,9 @@ export function ToolCalls({ calls }: { calls: ToolActivity[] }) {
             <details>
               <summary>
                 <Icon name={ICONS[call.tool] ?? 'tool'} size={14} />
-                <span className={styles.toolLabel}>{label(call)}</span>
+                <span className={styles.toolLabel}>{label(call, failed)}</span>
                 {running && <span className={styles.toolSpinner} aria-hidden="true" />}
-                {failed && (
+                {failed && (call.decision === 'denied' || !SAYS_FAILED.has(call.tool)) && (
                   <span className={styles.toolFailed}>
                     {call.decision === 'denied' ? t('chat.tools.declined') : t('chat.tools.failed')}
                   </span>
