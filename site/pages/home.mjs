@@ -24,7 +24,7 @@ const DEFAULT_LOOK = { color: 'plasma', shape: 'circle', eyes: 'happy', mouth: '
  * The landing page. `root` points at the site root (docs, demo, assets), `home` at the home of the page's
  * language (its download and open-source pages), `t` translates.
  */
-export function home({ root, home, t }) {
+export function home({ root, home, t, release = null }) {
   const app = (key) => t(`home.app.${key}`)
   const rosterText = app('roster')
   const roster = [
@@ -117,7 +117,11 @@ export function home({ root, home, t }) {
         `<span class="hero-orb" style="--x:${x}%;--y:${y}%;--d:${depth};--delay:${delay}s">${orb({ glow: size > 100, floating: true, size, ...look })}</span>`,
     ).join('\n    ')}
   </div>
-  <p class="hero-tagline">${t('home.tagline')}</p>
+  ${
+    release
+      ? `<a class="release-pill" href="${root}changelog/#${release.anchor}"><span class="release-tag">${t('home.release.tag')}</span><span class="release-text">${t('home.release.text', { version: release.version })}</span><span class="release-link">${t('home.release.link')}${icon('arrow', 14)}</span></a>`
+      : ''
+  }
   <h1 class="v2-display">${t('home.title')}</h1>
   <p class="v2-lead">${t('home.lead')}</p>
   ${buttons}
@@ -188,6 +192,35 @@ export function home({ root, home, t }) {
   </div>
 </section>
 
+<section id="features" class="v2-wrap v2-section">
+  <div class="v2-section-head">
+    <div class="v2-head-stack">
+      <span class="v2-eyebrow">${t('home.features.eyebrow')}</span>
+      <h2 class="v2-h2">${t('home.features.title')}</h2>
+    </div>
+    <p class="v2-sub">${t('home.features.sub')}</p>
+  </div>
+  <div class="feat-grid">
+    <div class="v2-card feat-lead">
+      <span class="v2-feature-title">${escapeHtml(lead[0])}</span>
+      <span class="v2-feature-text">${escapeHtml(lead[1])}</span>
+      <div class="ask-card" aria-hidden="true">
+        <div class="ask-head">${mini('plasma', 'happy', 'circle', 28)}<span><span class="v2-strong-text">${ask('who')}</span><br /><span class="v2-dim">${ask('tool')}</span></span></div>
+        <p class="ask-action">${ask('action')}</p>
+        <div class="ask-buttons"><span class="ask-allow">${ask('allow')}</span><span class="ask-deny">${ask('deny')}</span></div>
+      </div>
+    </div>
+    <ol class="feat-list">
+      ${features
+        .map(
+          ([title, text], i) =>
+            `<li><span class="feat-num" aria-hidden="true">${String(i + 2).padStart(2, '0')}</span><span class="feat-copy"><span class="v2-feature-title">${escapeHtml(title)}</span><span class="v2-feature-text">${escapeHtml(text)}</span></span></li>`,
+        )
+        .join('')}
+    </ol>
+  </div>
+</section>
+
 <section id="models" class="v2-band">
   <div class="v2-wrap v2-split">
     <div class="v2-split-text">
@@ -248,35 +281,6 @@ export function home({ root, home, t }) {
           .join('')}
       </div>
     </div>
-  </div>
-</section>
-
-<section id="features" class="v2-wrap v2-section">
-  <div class="v2-section-head">
-    <div class="v2-head-stack">
-      <span class="v2-eyebrow">${t('home.features.eyebrow')}</span>
-      <h2 class="v2-h2">${t('home.features.title')}</h2>
-    </div>
-    <p class="v2-sub">${t('home.features.sub')}</p>
-  </div>
-  <div class="feat-grid">
-    <div class="v2-card feat-lead">
-      <span class="v2-feature-title">${escapeHtml(lead[0])}</span>
-      <span class="v2-feature-text">${escapeHtml(lead[1])}</span>
-      <div class="ask-card" aria-hidden="true">
-        <div class="ask-head">${mini('plasma', 'happy', 'circle', 28)}<span><span class="v2-strong-text">${ask('who')}</span><br /><span class="v2-dim">${ask('tool')}</span></span></div>
-        <p class="ask-action">${ask('action')}</p>
-        <div class="ask-buttons"><span class="ask-allow">${ask('allow')}</span><span class="ask-deny">${ask('deny')}</span></div>
-      </div>
-    </div>
-    <ol class="feat-list">
-      ${features
-        .map(
-          ([title, text], i) =>
-            `<li><span class="feat-num" aria-hidden="true">${String(i + 2).padStart(2, '0')}</span><span class="feat-copy"><span class="v2-feature-title">${escapeHtml(title)}</span><span class="v2-feature-text">${escapeHtml(text)}</span></span></li>`,
-        )
-        .join('')}
-    </ol>
   </div>
 </section>
 
@@ -343,7 +347,7 @@ export function home({ root, home, t }) {
       <p class="v2-body v2-invert-body">${t('home.open.body')}</p>
     </div>
     <div class="v2-invert-actions">
-      <a class="v2-btn v2-btn-invert" href="${REPO}">${t('home.open.star')}</a>
+      <a class="v2-btn v2-btn-invert" href="${REPO}">${t('home.open.github')}</a>
       <a class="v2-btn v2-btn-invert-quiet" href="${home}open-source/">${t('home.open.help')}</a>
     </div>
   </div>

@@ -650,13 +650,16 @@ h3 {
   }
 }
 
+/* The demo button makes way for the links first; the hero and the menu still offer the demo. */
+@media (max-width: 1180px) {
+  .header-actions .ghost {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .header-inner {
     padding: 12px 16px;
-  }
-
-  .header-actions .ghost {
-    display: none;
   }
 }
 
@@ -1585,12 +1588,62 @@ h3 {
   animation-delay: var(--delay);
 }
 
-.hero-tagline {
-  margin: 0;
-  color: var(--accent-text);
-  font-size: clamp(18px, 2.2vw, 22px);
+.release-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+
+.release-pill:hover {
+  border-color: var(--accent-text);
+}
+
+.release-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-text);
+  color: var(--bg);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+}
+
+.release-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.release-link .icon {
+  transition: transform 0.2s ease;
+}
+
+.release-pill:hover .release-link .icon {
+  transform: translateX(2px);
+}
+
+@media (max-width: 420px) {
+  .release-link {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .release-pill,
+  .release-link .icon {
+    transition: none;
+  }
 }
 
 .v2-display {
