@@ -21,8 +21,19 @@ public enum ApprovalDecision { Approve, Deny, Always }
 
 public sealed record DecideRequest(ApprovalDecision Decision);
 
-/// <summary>A conversation in a list. <see cref="Replying"/> says whether an orb is writing a reply in it right now.</summary>
-public sealed record ConversationSummaryDto(Guid Id, Guid OrbId, string Title, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, IReadOnlyList<Guid>? OrbIds = null, bool Replying = false);
+/// <summary>
+/// A conversation in a list. <see cref="Replying"/> says whether an orb is writing a reply in it right now, and
+/// <see cref="WaitingForApproval"/> whether a tool call in it waits for the person's answer.
+/// </summary>
+public sealed record ConversationSummaryDto(
+    Guid Id,
+    Guid OrbId,
+    string Title,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt,
+    IReadOnlyList<Guid>? OrbIds = null,
+    bool Replying = false,
+    bool WaitingForApproval = false);
 
 /// <summary>
 /// A conversation with its newest messages. <see cref="HasMoreMessages"/> says whether older ones exist;

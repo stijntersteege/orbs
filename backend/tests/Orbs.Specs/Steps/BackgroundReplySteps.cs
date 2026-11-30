@@ -35,6 +35,16 @@ public sealed class BackgroundReplySteps(SpecContext context)
         (await Listed()).Replying.ShouldBeFalse();
     }
 
+    [Then("my chats list that chat as waiting for my approval")]
+    public async Task ThenListedAsWaiting() => (await Listed()).WaitingForApproval.ShouldBeTrue();
+
+    [Then("my chats no longer list it as waiting for my approval")]
+    public async Task ThenNoLongerWaiting()
+    {
+        await WaitUntilDone();
+        (await Listed()).WaitingForApproval.ShouldBeFalse();
+    }
+
     [When("the model finishes")]
     public void WhenTheModelFinishes() => context.Factory.Gated.Release();
 

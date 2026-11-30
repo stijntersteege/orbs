@@ -122,6 +122,10 @@ internal sealed class InMemoryStore : IUnitOfWork
     {
         public Task<IReadOnlyList<ToolApproval>> ListPendingAsync(Guid conversationId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<ToolApproval>>([.. Inner.Items.Where(a => a.ConversationId == conversationId && a.Status == ApprovalStatus.Pending)]);
+
+        public Task<IReadOnlySet<Guid>> ListWaitingAsync(IReadOnlyCollection<Guid> conversationIds, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlySet<Guid>>(
+                Inner.Items.Where(a => conversationIds.Contains(a.ConversationId) && a.Status == ApprovalStatus.Pending).Select(a => a.ConversationId).ToHashSet());
     }
 
     private sealed class ConversationRepo(InMemoryRepo<Conversation> inner) : Delegating<Conversation>(inner), IConversationRepository

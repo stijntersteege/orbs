@@ -93,7 +93,11 @@ function ChatsMenu({ orb, current }: { orb: OrbModel; current?: string }) {
                 onClick={popover.close}
               >
                 <span className={styles.modelName}>{c.title}</span>
-                {c.replying && <span className={styles.modelTag}>{t('chats.replying')}</span>}
+                {c.replying ? (
+                  <span className={styles.modelTag}>{t('chats.replying')}</span>
+                ) : (
+                  c.waitingForApproval && <span className={styles.modelTag}>{t('chats.waiting')}</span>
+                )}
               </Link>
             ))}
             <Link

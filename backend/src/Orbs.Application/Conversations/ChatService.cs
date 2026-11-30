@@ -34,7 +34,8 @@ public sealed class ChatService(
     public async Task<IReadOnlyList<ConversationSummaryDto>> ListAsync(Guid? orbId, CancellationToken cancellationToken = default)
     {
         var recent = await conversations.ListRecentAsync(orbId, RecentLimit, cancellationToken);
-        return [.. recent.Select(c => c.ToSummary() with { Replying = hub.IsReplying(c.Id) })];
+        var waiting = await approvals.ListWaitingAsync([.. recent.Select(c => c.Id)], cancellationToken);
+        return [.. recent.Select(c => c.ToSummary() with { Replying = hub.IsReplying(c.Id), WaitingForApproval = waiting.Contains(c.Id) })];
     }
 
     /// <summary>The conversation with its newest <paramref name="limit"/> messages.</summary>

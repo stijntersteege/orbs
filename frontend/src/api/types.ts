@@ -227,6 +227,8 @@ export interface ConversationSummary {
   orbIds?: string[]
   /** True while an orb is writing a reply in this chat. */
   replying?: boolean
+  /** True while a tool call in this chat waits for your approval. */
+  waitingForApproval?: boolean
 }
 
 export interface Conversation extends ConversationSummary {
