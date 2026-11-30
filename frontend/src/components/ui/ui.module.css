@@ -28,7 +28,7 @@
 
 .primary {
   background: var(--plasma);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .primary:hover:not(:disabled) {
@@ -159,7 +159,7 @@ textarea.input {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--on-accent);
   transition: transform var(--dur-settle) var(--ease-pop);
 }
 
