@@ -42,7 +42,7 @@
       "license": "Lizenz",
       "conduct": "Verhaltenskodex",
       "mit": "MIT-Lizenz",
-      "madeBy": "Entwickelt von"
+      "madeWith": "Mit <span role=\"img\" aria-label=\"Liebe\">❤️</span> gemacht von"
     },
     "tryDemo": "Demo ausprobieren"
   },
