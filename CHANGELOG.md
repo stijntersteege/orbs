@@ -5,13 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-01
+
+Orbs keep working when you look away, and they can go online. Replies finish in the background, and the sidebar shows which orb is still writing or waiting for you. Orbs can read web pages and take screenshots, and from this version on the desktop app updates itself.
+
 ### Added
 
-- **Update notices.** When a new version of Orbs is out, admins see a notice in the corner with a download for their computer (desktop app) or the upgrade steps (server), the release notes and a **Later** button. **Settings > General > Updates** shows your version, checks on request and turns automatic checks off. The server asks GitHub at most twice a day and sends nothing about you; `Orbs:Updates:Check=false` turns it off for the whole server.
-- **Install and restart.** The desktop app installs a new version itself: one click downloads it, checks its signature, installs it and opens Orbs again. Your data stays. This works from the next version on; this one you download once more.
 - **Replies keep going in the background.** Open another chat or close the page while an orb answers: it finishes and saves its reply anyway. Come back while it is still writing and you see the reply from its start. While an orb is still answering, the sidebar says **Writing…** under its name and takes you straight to that chat, and the chat lists mark it too. An orb that waits for your approval in a chat you left says **Waiting for you** in the same places. Stop still stops it.
 - **Orbs can go online.** The new **Read a web page** tool opens public pages and reads their text and links, and **Screenshot a web page** shows you a picture of a page right in the chat (it needs Chrome, Edge or Chromium on the server). Both stay off your private network.
 - **See what your orb did, in the chat.** Every tool a reply used shows as a short line above it, such as "Read example.com", with the details one click away. Screenshots show as pictures you can open full size, and a tool that did not work says so, such as "Could not read example.com".
+- **Update notices.** When a new version of Orbs is out, admins see a notice in the corner with a download for their computer (desktop app) or the upgrade steps (server), the release notes and a **Later** button. **Settings > General > Updates** shows your version, checks on request and turns automatic checks off. The server asks GitHub at most twice a day and sends nothing about you; `Orbs:Updates:Check=false` turns it off for the whole server.
+- **Install and restart.** The desktop app installs a new version itself: one click downloads it, checks its signature, installs it and opens Orbs again. Your data stays. This works from 1.3.0 on: coming from an older version, you download 1.3.0 once more.
 - **A better first chat.** A new chat offers a few starter prompts based on what the orb is for and what it can read. Before the first reply, **Activity** already shows the model, the sources and the tools the orb can use.
 - **Faces that show what an orb is doing.** In the chat, the orb's face and a short caption show when it reads a source, uses a tool, writes or waits for your approval.
 - **A fresh website.** The orbs lead the page, the preview shows an orb answering a question, a face builder lets you make an orb right on the page, and a new section shows where your stuff stays. Shared links now get a preview image.
@@ -25,14 +29,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- **Scrolling while an orb answers.** You can scroll up and read while a reply is still being written; the chat only follows new text while you are at the bottom, and **Jump to latest** brings you back. Opening a chat whose orb is still writing, or a reply that arrives in big pieces, keeps following it.
 - Small grey text is easier to read in both light and dark mode.
 - Buttons in the chat and in Settings are at least 44 pixels, so they are easier to tap.
 - Screen readers announce a finished reply once instead of reading the whole chat again, and menus can be used with the arrow keys and return focus to where you were.
 - On the website, the menu on phones opens as a list instead of scrolling sideways, and smooth scrolling is off when you prefer less motion.
-
-### Fixed
-
-- **Scrolling while an orb answers.** You can scroll up and read while a reply is still being written; the chat only follows new text while you are at the bottom, and **Jump to latest** brings you back. Opening a chat whose orb is still writing, or a reply that arrives in big pieces, keeps following it.
 
 ## [1.2.0] - 2026-11-29
 
@@ -205,7 +206,8 @@ A makeover: a cleaner look for the app and the website, your orbs always at hand
 - Documentation: arc42 architecture, ADRs, guides, contribution and security policies.
 - Project website on GitHub Pages with a landing page, the changelog and a live demo that runs on sample data in the browser.
 
-[Unreleased]: https://github.com/stijntersteege/orbs/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/stijntersteege/orbs/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/stijntersteege/orbs/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/stijntersteege/orbs/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/stijntersteege/orbs/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/stijntersteege/orbs/compare/v0.2.0...v1.0.0
