@@ -10,7 +10,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "marked": "18.2.1",
+    "marked": "18.3.0",
     "mermaid": "12.3.0"
   },
   "engines": {
