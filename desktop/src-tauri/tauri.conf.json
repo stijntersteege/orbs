@@ -50,7 +50,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhDREYyM0QwMjg4RTcyRkEKUldUNmNvNG8wQ1BmakRVWVB2cDFmTDJMbEMxNDlJVkEzL1RiVTMreFBtVmNvaXFnMkFhWDVFK1gK",
       "endpoints": [
         "https://github.com/stijntersteege/orbs/releases/latest/download/latest.json"
       ],
