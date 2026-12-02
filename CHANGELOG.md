@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- **The theme switch fits its menu again.** In **Settings and more** at the bottom of the sidebar, the light, dark and system buttons stuck out past the edge of the menu.
+
 ## [1.3.0] - 2026-12-01
 
 Orbs keep working when you look away, and they can go online. Replies finish in the background, and the sidebar shows which orb is still writing or waiting for you. Orbs can read web pages and take screenshots, and from this version on the desktop app updates itself.
