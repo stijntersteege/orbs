@@ -41,6 +41,9 @@ public sealed class ChatService(
     /// <summary>The conversation with its newest <paramref name="limit"/> messages.</summary>
     public async Task<ConversationDto> GetAsync(Guid id, int? limit = null, CancellationToken cancellationToken = default)
     {
+        // Ask before loading the messages: a reply saves its message and only then stops replying, so a conversation
+        // that is no longer replying always already includes its reply.
+        var replying = hub.IsReplying(id);
         var conversation = await LoadAsync(id, cancellationToken);
         var size = PageSize(limit);
         var (messages, hasMore) = (await conversations.ListMessagesAsync(id, null, size + 1, cancellationToken)).ToPage(size);
@@ -50,7 +53,7 @@ public sealed class ChatService(
             Messages = messages,
             HasMoreMessages = hasMore,
             PendingApproval = pending is null ? null : new ApprovalDto(pending.Id, pending.CallId, pending.Tool, pending.Arguments),
-            Replying = hub.IsReplying(id),
+            Replying = replying,
         };
     }
 
